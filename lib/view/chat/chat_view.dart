@@ -44,11 +44,7 @@ class _ChatViewState extends State<ChatView> {
       builder: (context) => VoiceRecordingSheet(
         onTranscribed: (text) {
           setState(() {
-            _messages.add({
-              'isUser': true,
-              'content': text,
-              'type': 'text',
-            });
+            _messages.add({'isUser': true, 'content': text, 'type': 'text'});
           });
         },
       ),
