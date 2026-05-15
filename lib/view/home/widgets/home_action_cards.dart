@@ -22,7 +22,7 @@ class HomeActionCards extends StatelessWidget {
           Positioned(
             left: 0,
             top: 10,
-            width: screenWidth * 0.58,
+            width: screenWidth * 0.50, // Reduced width
             child: GestureDetector(
               onTap: () {
                 Navigator.pushNamed(context, RouteConstants.chat);
@@ -40,7 +40,7 @@ class HomeActionCards extends StatelessWidget {
 
           // 2. Worker (Middle-Right, layered behind Amber Card)
           Positioned(
-            right: -46, // Move him more towards the center
+            left: screenWidth * 0.38, // Adjusted for new card width
             top: -55,
             child: Image.asset(
               'assets/worker.PNG',
@@ -53,7 +53,7 @@ class HomeActionCards extends StatelessWidget {
           Positioned(
             right: 0,
             bottom: 0,
-            width: screenWidth * 0.42,
+            width: screenWidth * 0.44, // Slightly wider to balance
             child: GestureDetector(
               onTap: () {
                 Navigator.push(
