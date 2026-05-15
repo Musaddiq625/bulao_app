@@ -2,29 +2,26 @@ import 'dart:convert';
 import 'package:bulao_app/models/intent_model.dart';
 import 'package:bulao_app/models/provider_model.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:firebase_ai/firebase_ai.dart';
 
 class AiService {
   late GenerativeModel _understandingModel;
   late GenerativeModel _decisionModel;
 
   AiService() {
-    final apiKey = dotenv.env['GEMINI_API_KEY'];
-    if (apiKey == null || apiKey.isEmpty || apiKey == 'YOUR_API_KEY_HERE') {
-      debugPrint("WARNING: GEMINI_API_KEY is not set properly in .env");
-    }
-    // final model = 'gemini-2.0-flash-lite'; // exhausted on 14th May
-    // final model = 'gemini-2.0-flash';
-    final model = 'gemini-2.5-flash-lite';
-    // final model = 'gemini-2.5-flash';
+    // With firebase_ai, you don't necessarily need the API key in code 
+    // if you have configured Firebase correctly with App Check/API restrictions.
+    // However, we'll use the Google AI configuration pattern as a fallback or if configured.
+    
+    final modelName = 'gemini-2.5-flash-lite';
 
-    _understandingModel = GenerativeModel(
-      model: model,
-      apiKey: apiKey ?? '',
+    _understandingModel = FirebaseAI.googleAI().generativeModel(
+      model: modelName,
       systemInstruction: Content.system('''
 You are the "Requirements Gathering Agent" for Bulao App.
 Your goal is to ensure we have three things: 1. service_type, 2. location, 3. time.
+
+IMPORTANT: Always return service_type in Title Case (e.g., "Plumber", "Electrician").
 
 Context: 
 - You will be provided with "existing_slots". These are things we already know.
@@ -47,9 +44,8 @@ Output ONLY JSON:
       generationConfig: GenerationConfig(responseMimeType: 'application/json'),
     );
 
-    _decisionModel = GenerativeModel(
-      model: model,
-      apiKey: apiKey ?? '',
+    _decisionModel = FirebaseAI.googleAI().generativeModel(
+      model: modelName,
       systemInstruction: Content.system('''
 You are the "Decision Agent" for Bulao App.
 Your job is to analyze and rank the top 3 best providers based on user intent.
@@ -94,7 +90,7 @@ Output ONLY JSON:
       return IntentModel.fromJson(jsonDecode(responseText));
     } catch (e) {
       debugPrint("Error in Understanding Agent: $e");
-      throw Exception("AI Understanding failed.");
+      throw Exception("AI Understanding failed: $e");
     }
   }
 
@@ -129,7 +125,7 @@ Providers: ${jsonEncode(providersJson)}
       debugPrint("Decision Agent Output: $responseText");
       return jsonDecode(responseText);
     } catch (e) {
-      // LoggerUtil.logs("Error in Decision Agent: $e");
+      debugPrint("Error in Decision Agent: $e");
       // Fallback: Take top 3 providers if ranking fails
       final fallbackProviders = providers.take(3).toList();
       return {
