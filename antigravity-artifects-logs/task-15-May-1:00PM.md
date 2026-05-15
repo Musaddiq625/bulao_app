@@ -1,0 +1,9 @@
+- [x] Add `google_fonts` dependency
+- [x] Implement `HomeView` in `lib/view/home_view.dart`
+    - [x] Create custom header with curved decoration
+    - [x] Build top navigation/user section
+    - [x] Build greeting section
+    - [x] Implement Action Cards (Large Purple, Small Yellow, Small Black)
+    - [x] Implement Recent Search list
+- [x] Update `lib/main.dart` to use `HomeView`
+- [x] Final visual polish and verification
