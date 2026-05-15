@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:bulao_app/models/provider_model.dart';
-import 'package:bulao_app/src/utils/logger_util.dart';
+import 'package:bulao_app/utils/logger_util.dart';
 
 class ProviderService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;

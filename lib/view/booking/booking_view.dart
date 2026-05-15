@@ -1,8 +1,8 @@
-import 'package:bulao_app/src/cubits/booking/booking_cubit.dart';
-import 'package:bulao_app/src/cubits/booking/booking_state.dart';
-import 'package:bulao_app/src/di/locator.dart';
+import 'package:bulao_app/utils/loading_widget.dart';
+import 'package:bulao_app/view_model/cubits/booking/booking_cubit.dart';
+import 'package:bulao_app/view_model/cubits/booking/booking_state.dart';
+import 'package:bulao_app/view_model/di/locator.dart';
 import 'package:bulao_app/models/provider_model.dart';
-import 'package:bulao_app/src/utils/loading_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qr_flutter/qr_flutter.dart';

@@ -1,8 +1,8 @@
-import 'package:bulao_app/src/routes/generated_routes.dart';
-import 'package:bulao_app/src/routes/route_constants.dart';
-import 'package:bulao_app/src/theme/app_theme.dart';
+import 'package:bulao_app/config/routes/generated_routes.dart';
+import 'package:bulao_app/config/routes/route_constants.dart';
+import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:flutter/material.dart';
-import 'package:bulao_app/src/di/locator.dart';
+import 'package:bulao_app/view_model/di/locator.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:bulao_app/firebase_options.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';

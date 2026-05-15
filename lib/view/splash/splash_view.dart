@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'package:bulao_app/src/routes/route_constants.dart';
-import 'package:bulao_app/src/utils/navigation_util.dart';
+import 'package:bulao_app/config/routes/route_constants.dart';
+import 'package:bulao_app/utils/navigation_util.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 

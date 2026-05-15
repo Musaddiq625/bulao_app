@@ -1,10 +1,10 @@
-import 'package:bulao_app/src/cubits/chat/chat_state.dart';
-import 'package:bulao_app/src/di/locator.dart';
+import 'package:bulao_app/view_model/cubits/chat/chat_state.dart';
+import 'package:bulao_app/view_model/di/locator.dart';
 import 'package:bulao_app/models/intent_model.dart';
 import 'package:bulao_app/models/provider_model.dart';
-import 'package:bulao_app/src/services/ai_service.dart';
-import 'package:bulao_app/src/services/provider_service.dart';
-import 'package:bulao_app/src/utils/logger_util.dart';
+import 'package:bulao_app/view_model/services/ai_service.dart';
+import 'package:bulao_app/view_model/services/provider_service.dart';
+import 'package:bulao_app/utils/logger_util.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ChatCubit extends Cubit<ChatState> {

@@ -1,8 +1,8 @@
-import 'package:bulao_app/src/routes/route_constants.dart';
-import 'package:bulao_app/src/screens/booking/booking_view.dart';
-import 'package:bulao_app/src/screens/chat/chat_screen.dart';
-import 'package:bulao_app/src/screens/splash/splash_view.dart';
-import 'package:bulao_app/src/screens/home/home_view.dart';
+import 'package:bulao_app/config/routes/route_constants.dart';
+import 'package:bulao_app/view/booking/booking_view.dart';
+import 'package:bulao_app/view/chat/chat_screen.dart';
+import 'package:bulao_app/view/splash/splash_view.dart';
+import 'package:bulao_app/view/home/home_view.dart';
 import 'package:flutter/material.dart';
 
 Route<dynamic> onGenerateRoute(RouteSettings settings) {

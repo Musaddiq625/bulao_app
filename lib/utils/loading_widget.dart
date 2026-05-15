@@ -1,7 +1,7 @@
 // ignore_for_file: avoid_redundant_argument_values
 
-import 'package:bulao_app/src/utils/logger_util.dart';
-import 'package:bulao_app/src/utils/navigation_util.dart';
+import 'package:bulao_app/utils/logger_util.dart';
+import 'package:bulao_app/utils/navigation_util.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 

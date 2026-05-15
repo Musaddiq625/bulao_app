@@ -1,10 +1,10 @@
-import 'package:bulao_app/src/cubits/chat/chat_cubit.dart';
-import 'package:bulao_app/src/cubits/chat/chat_state.dart';
-import 'package:bulao_app/src/di/locator.dart';
+import 'package:bulao_app/view_model/cubits/chat/chat_cubit.dart';
+import 'package:bulao_app/view_model/cubits/chat/chat_state.dart';
+import 'package:bulao_app/view_model/di/locator.dart';
 import 'package:bulao_app/models/provider_model.dart';
-import 'package:bulao_app/src/routes/route_constants.dart';
-import 'package:bulao_app/src/services/mock_data_service.dart';
-import 'package:bulao_app/src/utils/navigation_util.dart';
+import 'package:bulao_app/config/routes/route_constants.dart';
+import 'package:bulao_app/view_model/services/mock_data_service.dart';
+import 'package:bulao_app/utils/navigation_util.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
