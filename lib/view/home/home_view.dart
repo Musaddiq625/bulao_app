@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../chat/chat_view.dart';
@@ -137,13 +138,18 @@ class HomeView extends StatelessWidget {
         // Left Large Card
         Expanded(
           flex: 5,
-          child: _buildMainActionCard(
-            color: const Color(0xFFE2DFFF),
-            icon: Icons.mic_none_outlined,
-            title: 'Talk with\nCooper',
-            subtitle: 'Let\'s try it now',
-            iconBg: Colors.white.withValues(alpha: 0.5),
-            height: 300,
+          child: GestureDetector(
+            onTap: () {
+              Navigator.pushNamed(context, RouteConstants.chat);
+            },
+            child: _buildMainActionCard(
+              color: const Color(0xFFE2DFFF),
+              icon: Icons.mic_none_outlined,
+              title: 'Talk with\nCooper',
+              subtitle: 'Let\'s try it now',
+              iconBg: Colors.white.withValues(alpha: 0.5),
+              height: 300,
+            ),
           ),
         ),
         const SizedBox(width: 16),

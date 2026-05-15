@@ -38,7 +38,7 @@ class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
       if (mounted) {
         NavigationUtil.pushReplace(
           context,
-          RouteConstants.chat,
+          RouteConstants.home,
           previousScreen: RouteConstants.splash,
         );
       }
