@@ -1,5 +1,3 @@
-import 'package:bulao_app/view_model/cubits/booking/booking_cubit.dart';
-import 'package:bulao_app/view_model/cubits/chat/chat_cubit.dart';
 import 'package:bulao_app/view_model/services/ai_service.dart';
 import 'package:bulao_app/view_model/services/booking_service.dart';
 import 'package:bulao_app/view_model/services/mock_data_service.dart';
@@ -14,8 +12,4 @@ void setupLocator() {
   getIt.registerLazySingleton<MockDataService>(() => MockDataService());
   getIt.registerLazySingleton<BookingService>(() => BookingService());
   getIt.registerLazySingleton<AiService>(() => AiService());
-  
-  // Cubits
-  getIt.registerFactory<ChatCubit>(() => ChatCubit());
-  getIt.registerFactory<BookingCubit>(() => BookingCubit());
 }

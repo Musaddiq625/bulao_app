@@ -1,21 +1,17 @@
-import 'package:bulao_app/view_model/cubits/chat/chat_cubit.dart';
-import 'package:bulao_app/view_model/cubits/chat/chat_state.dart';
+import 'package:bulao_app/view_model/controllers/chat_provider.dart';
 import 'package:bulao_app/view_model/di/locator.dart';
 import 'package:bulao_app/models/provider_model.dart';
 import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/view_model/services/mock_data_service.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 
 class ChatViewOld extends StatelessWidget {
   const ChatViewOld({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => getIt<ChatCubit>(),
-      child: const _ChatViewOldView(),
-    );
+    return const _ChatViewOldView();
   }
 }
 
@@ -54,19 +50,18 @@ class _ChatViewOldViewState extends State<_ChatViewOldView> {
           child: const Icon(Icons.data_saver_on, color: Colors.white),
         ),
       ),
-      body: BlocConsumer<ChatCubit, ChatState>(
-        listener: (context, state) {
-          if (state is ChatFailure) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.error)));
+      body: Consumer<ChatProvider>(
+        builder: (context, chatProvider, child) {
+          if (chatProvider.status == ChatStatus.failure) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(chatProvider.error ?? 'An error occurred')),
+              );
+            });
           }
-        },
-        builder: (context, state) {
-          final cubit = context.read<ChatCubit>();
           return Column(
             children: [
-              if (state is ChatProcessing)
+              if (chatProvider.status == ChatStatus.processing)
                 LinearProgressIndicator(
                   color: Theme.of(context).colorScheme.secondary,
                 ),
@@ -74,24 +69,24 @@ class _ChatViewOldViewState extends State<_ChatViewOldView> {
                 child: ListView.builder(
                   padding: const EdgeInsets.all(16.0),
                   itemCount:
-                      cubit.messages.length +
-                      (state is ChatProvidersDiscovered ? 1 : 0),
+                      chatProvider.messages.length +
+                      (chatProvider.status == ChatStatus.providersDiscovered ? 1 : 0),
                   itemBuilder: (context, index) {
-                    if (index < cubit.messages.length) {
-                      final msg = cubit.messages[index];
+                    if (index < chatProvider.messages.length) {
+                      final msg = chatProvider.messages[index];
                       return _buildMessageBubble(
                         msg['text'],
                         isUser: msg['isUser'],
                         isTrace: msg['isTrace'] ?? false,
                       );
-                    } else if (state is ChatProvidersDiscovered) {
-                      return _buildProviderCards(state.providers);
+                    } else if (chatProvider.status == ChatStatus.providersDiscovered) {
+                      return _buildProviderCards(chatProvider.providers);
                     }
                     return const SizedBox.shrink();
                   },
                 ),
               ),
-              _buildInputArea(cubit),
+              _buildInputArea(chatProvider),
             ],
           );
         },
@@ -167,7 +162,7 @@ class _ChatViewOldViewState extends State<_ChatViewOldView> {
     );
   }
 
-  Widget _buildInputArea(ChatCubit cubit) {
+  Widget _buildInputArea(ChatProvider provider) {
     return Container(
       padding: const EdgeInsets.all(8.0),
       decoration: BoxDecoration(
@@ -201,7 +196,7 @@ class _ChatViewOldViewState extends State<_ChatViewOldView> {
               icon: const Icon(Icons.send, color: Colors.white),
               onPressed: () {
                 if (_controller.text.trim().isNotEmpty) {
-                  cubit.handleUserMessage(_controller.text.trim());
+                  provider.handleUserMessage(_controller.text.trim());
                   _controller.clear();
                   FocusManager.instance.primaryFocus?.unfocus();
                 }

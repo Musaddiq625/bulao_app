@@ -1,9 +1,8 @@
-import 'package:bulao_app/view_model/cubits/booking/booking_cubit.dart';
-import 'package:bulao_app/view_model/cubits/booking/booking_state.dart';
-import 'package:bulao_app/view_model/di/locator.dart';
+import 'package:bulao_app/view_model/controllers/booking_provider.dart';
+import 'package:bulao_app/models/booking_model.dart';
 import 'package:bulao_app/models/provider_model.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 class BookingView extends StatelessWidget {
@@ -13,10 +12,7 @@ class BookingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => getIt<BookingCubit>(),
-      child: _BookingViewView(args: args),
-    );
+    return _BookingViewView(args: args);
   }
 }
 
@@ -46,30 +42,26 @@ class _BookingViewViewState extends State<_BookingViewView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Confirm Booking')),
-      body: BlocConsumer<BookingCubit, BookingState>(
-        listener: (context, state) {
-          if (state is BookingLoading) {
-            showDialog(
-              context: context,
-              barrierDismissible: false,
-              builder: (context) => const Center(
-                child: CircularProgressIndicator(),
-              ),
-            );
-          } else if (state is BookingSuccess) {
-            Navigator.of(context).pop();
-            // Rebuild with success UI
-          } else if (state is BookingFailure) {
-            Navigator.of(context).pop();
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.error)));
+      body: Consumer<BookingProvider>(
+        builder: (context, bookingProvider, child) {
+          if (bookingProvider.status == BookingStatus.loading) {
+            return const Center(child: CircularProgressIndicator());
           }
-        },
-        builder: (context, state) {
-          if (state is BookingSuccess) {
-            return _buildSuccessView(state);
+
+          if (bookingProvider.status == BookingStatus.failure) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(bookingProvider.error ?? 'Booking failed')),
+              );
+              // Reset status so it doesn't keep showing snackbar on every rebuild
+              bookingProvider.reset();
+            });
           }
+
+          if (bookingProvider.status == BookingStatus.success) {
+            return _buildSuccessView(bookingProvider.booking!);
+          }
+
           return _buildConfirmationView(context);
         },
       ),
@@ -116,7 +108,7 @@ class _BookingViewViewState extends State<_BookingViewView> {
               foregroundColor: Colors.white,
             ),
             onPressed: () {
-              context.read<BookingCubit>().confirmBooking(
+              context.read<BookingProvider>().confirmBooking(
                 providerId: provider.id,
                 providerName: provider.name,
                 serviceType: serviceType,
@@ -133,7 +125,7 @@ class _BookingViewViewState extends State<_BookingViewView> {
     );
   }
 
-  Widget _buildSuccessView(BookingSuccess state) {
+  Widget _buildSuccessView(BookingModel booking) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24.0),
@@ -147,7 +139,7 @@ class _BookingViewViewState extends State<_BookingViewView> {
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            Text('Booking ID: ${state.booking.id}'),
+            Text('Booking ID: ${booking.id}'),
             const SizedBox(height: 32),
             const Text(
               'Scan to Verify Completion',
@@ -158,7 +150,7 @@ class _BookingViewViewState extends State<_BookingViewView> {
               padding: const EdgeInsets.all(16),
               color: Colors.white,
               child: QrImageView(
-                data: state.booking.id,
+                data: booking.id,
                 version: QrVersions.auto,
                 size: 200.0,
               ),
