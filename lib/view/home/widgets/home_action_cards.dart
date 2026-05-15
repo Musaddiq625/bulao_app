@@ -9,52 +9,69 @@ class HomeActionCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Left Large Card
-        Expanded(
-          flex: 5,
-          child: GestureDetector(
-            onTap: () {
-              Navigator.pushNamed(context, RouteConstants.chat);
-            },
-            child: _MainActionCard(
-              color: AppColors.primary,
-              icon: Icons.mic_none_outlined,
-              title: 'Talk with\nBulao AI',
-              subtitle: 'Let\'s try it now',
-              iconBg: Colors.white.withValues(alpha: 0.5),
-              height: 300,
+    final screenWidth =
+        MediaQuery.of(context).size.width -
+        48; // Account for horizontal padding
+
+    return SizedBox(
+      height: 310,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // 1. Lavender Card (Left)
+          Positioned(
+            left: 0,
+            top: 10,
+            width: screenWidth * 0.58,
+            child: GestureDetector(
+              onTap: () {
+                Navigator.pushNamed(context, RouteConstants.chat);
+              },
+              child: const _MainActionCard(
+                color: AppColors.primary,
+                icon: Icons.mic_none_outlined,
+                title: 'Talk with\nBulao AI',
+                subtitle: "Let's try it now",
+                iconBg: Colors.white,
+                height: 300,
+              ),
             ),
           ),
-        ),
-        const SizedBox(width: 16),
-        // Right Small Cards
-        Expanded(
-          flex: 4,
-          child: Column(
-            children: [
-              const SizedBox(height: 100),
-              GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const ChatView()),
-                  );
-                },
-                child: const _SmallActionCard(
-                  color: AppColors.secondary,
-                  icon: Icons.chat_bubble_outline,
-                  title: 'New chat',
-                  showBadge: true,
-                  height: 142,
-                ),
-              ),
-            ],
+
+          // 2. Worker (Middle-Right, layered behind Amber Card)
+          Positioned(
+            right: -46, // Move him more towards the center
+            top: -55,
+            child: Image.asset(
+              'assets/worker.PNG',
+              height: 320,
+              fit: BoxFit.contain,
+            ),
           ),
-        ),
-      ],
+
+          // 3. Amber Card (Right-Bottom, on top of worker)
+          Positioned(
+            right: 0,
+            bottom: 0,
+            width: screenWidth * 0.42,
+            child: GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const ChatView()),
+                );
+              },
+              child: const _SmallActionCard(
+                color: AppColors.secondary,
+                icon: Icons.chat_bubble_outline,
+                title: 'New chat',
+                showBadge: true,
+                height: 115,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -80,31 +97,46 @@ class _MainActionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: height,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(32),
+        borderRadius: BorderRadius.circular(36),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
-            child: Icon(icon, size: 28),
+            decoration: BoxDecoration(
+              color: iconBg,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Icon(icon, size: 28, color: AppColors.textPrimary),
           ),
           const Spacer(),
           Text(
             title,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineMedium?.copyWith(height: 1.2),
+            style: GoogleFonts.outfit(
+              fontSize: 26,
+              fontWeight: FontWeight.w800,
+              height: 1.1,
+              color: AppColors.textPrimary,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           Text(
             subtitle,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.textPrimary.withValues(alpha: 0.6),
+            style: GoogleFonts.outfit(
+              fontSize: 14,
+              color: AppColors.textPrimary.withValues(alpha: 0.4),
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
@@ -131,6 +163,7 @@ class _SmallActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Stack(
+      clipBehavior: Clip.none,
       children: [
         Container(
           width: double.infinity,
@@ -138,17 +171,22 @@ class _SmallActionCard extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(32),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.02),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: AppColors.textPrimary == Colors.white
-                      ? Colors.white.withValues(alpha: 0.1)
-                      : Colors.white.withValues(alpha: 0.5),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(icon, size: 24, color: AppColors.textPrimary),
@@ -156,9 +194,11 @@ class _SmallActionCard extends StatelessWidget {
               const Spacer(),
               Text(
                 title,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(color: AppColors.textPrimary, height: 1.2),
+                style: GoogleFonts.outfit(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ],
           ),
@@ -170,15 +210,15 @@ class _SmallActionCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: AppColors.error.withValues(alpha: 0.8),
-                borderRadius: BorderRadius.circular(12),
+                color: const Color(0xFFF87171).withValues(alpha: 0.9),
+                borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
                 'New',
                 style: GoogleFonts.outfit(
                   color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),

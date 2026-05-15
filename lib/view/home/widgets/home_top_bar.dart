@@ -6,22 +6,20 @@ class HomeTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hour = DateTime.now().hour;
-    final isDay = hour >= 6 && hour <= 18;
-    final weatherIcon = isDay ? Icons.wb_sunny_rounded : Icons.nightlight_round;
-    final cityName = 'San Francisco'; // Example city
+    const cityName = 'San Francisco';
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: Colors.grey.withValues(alpha: 0.05)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
+                color: Colors.black.withValues(alpha: 0.02),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -29,29 +27,45 @@ class HomeTopBar extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(
-                weatherIcon,
-                size: 20,
-                color: isDay ? Colors.orange : Colors.indigo,
+              const Icon(
+                Icons.wb_sunny_rounded,
+                size: 16,
+                color: Colors.orangeAccent,
               ),
               const SizedBox(width: 8),
               Text(
                 cityName,
                 style: GoogleFonts.outfit(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                  color: Colors.black87,
                 ),
               ),
               const SizedBox(width: 6),
-              Icon(Icons.refresh, size: 16, color: Colors.grey[400]),
+              Icon(Icons.refresh, size: 14, color: Colors.grey[300]),
             ],
           ),
         ),
-        const CircleAvatar(
-          radius: 24,
-          backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=james'),
+        Container(
+          padding: const EdgeInsets.all(1.5),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 2),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 12,
+              ),
+            ],
+          ),
+          child: const CircleAvatar(
+            radius: 18,
+            backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=james'),
+          ),
         ),
       ],
     );
   }
 }
+
+

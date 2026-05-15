@@ -1,6 +1,7 @@
 import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class RecentBookings extends StatelessWidget {
   const RecentBookings({super.key});
@@ -20,12 +21,15 @@ class RecentBookings extends StatelessWidget {
   Widget _buildHeader(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Text(
           'Recent Booking',
-          style: Theme.of(
-            context,
-          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+          style: GoogleFonts.outfit(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: AppColors.textPrimary,
+          ),
         ),
         GestureDetector(
           onTap: () {
@@ -33,15 +37,17 @@ class RecentBookings extends StatelessWidget {
           },
           child: Text(
             'See All Bookings',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.textHint,
-              fontWeight: FontWeight.w500,
+            style: GoogleFonts.outfit(
+              fontSize: 14,
+              color: Colors.grey[400],
+              fontWeight: FontWeight.w400,
             ),
           ),
         ),
       ],
     );
   }
+
 
   Widget _buildList(BuildContext context) {
     final List<Map<String, dynamic>> searches = [
@@ -99,10 +105,13 @@ class RecentBookings extends StatelessWidget {
                   search['title'],
                   style: Theme.of(
                     context,
-                  ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+                  ).textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 15,
+                  ),
                 ),
               ),
-              Icon(Icons.more_horiz, color: Colors.grey[400]),
+              Icon(Icons.chevron_right, color: Colors.grey[300], size: 20),
             ],
           ),
         );
@@ -110,3 +119,4 @@ class RecentBookings extends StatelessWidget {
     );
   }
 }
+
