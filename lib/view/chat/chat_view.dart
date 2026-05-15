@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -65,7 +66,7 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
           return Container(
             height: MediaQuery.of(context).size.height * 0.7,
             decoration: const BoxDecoration(
-              color: Color(0xFF121212),
+              color: AppColors.darkSurface,
               borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
             ),
             child: Stack(
@@ -118,13 +119,11 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                           width: 80,
                           height: 80,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE2DFFF),
+                            color: AppColors.primary,
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(
-                                  0xFFE2DFFF,
-                                ).withValues(alpha: 0.3),
+                                color: AppColors.primary.withValues(alpha: 0.3),
                                 blurRadius: 20,
                                 spreadRadius: 5,
                               ),
@@ -146,7 +145,7 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                             icon: const Icon(
                               Icons.check,
                               size: 40,
-                              color: Colors.black87,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -212,21 +211,21 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
               'Cooper 1.7',
               'Advanced reasoning & coding',
               Icons.bolt_rounded,
-              const Color(0xFFE2DFFF),
+              AppColors.primary,
             ),
             const SizedBox(height: 12),
             _buildModelItem(
               'Cooper 1.0',
               'Fast & efficient for daily tasks',
               Icons.flash_on_rounded,
-              const Color(0xFFFEF3C7),
+              AppColors.secondary,
             ),
             const SizedBox(height: 12),
             _buildModelItem(
               'Cooper Pro',
               'Creative writing & deep analysis',
               Icons.auto_awesome_rounded,
-              const Color(0xFF1E1E1E),
+              AppColors.textPrimary,
               isDark: true,
             ),
             const SizedBox(height: 32),
@@ -297,8 +296,8 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: isDark && isSelected
-                          ? Colors.white
-                          : Colors.black87,
+                          ? AppColors.surface
+                          : AppColors.textPrimary,
                     ),
                   ),
                   Text(
@@ -327,7 +326,7 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F8FA),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -441,7 +440,7 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
@@ -492,7 +491,7 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
           constraints: const BoxConstraints(maxWidth: 280),
           padding: const EdgeInsets.all(16),
           decoration: const BoxDecoration(
-            color: Color(0xFFE2DFFF),
+            color: AppColors.primary,
             borderRadius: BorderRadius.only(
               topLeft: Radius.circular(20),
               bottomLeft: Radius.circular(20),
@@ -580,10 +579,10 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              _buildBar(height: 60, color: const Color(0xFFFEF3C7)),
-              _buildBar(height: 100, color: const Color(0xFFE2DFFF)),
-              _buildBar(height: 110, color: const Color(0xFFFEF3C7)),
-              _buildBar(height: 140, color: const Color(0xFFE2DFFF)),
+              _buildBar(height: 60, color: AppColors.secondary),
+              _buildBar(height: 100, color: AppColors.primary),
+              _buildBar(height: 110, color: AppColors.secondary),
+              _buildBar(height: 140, color: AppColors.primary),
             ],
           ),
           const SizedBox(height: 24),
@@ -663,10 +662,10 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: const BoxDecoration(
-              color: Color(0xFFE2DFFF),
+              color: AppColors.primary,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.send_rounded, color: Colors.black87),
+            child: const Icon(Icons.send_rounded, color: AppColors.textPrimary),
           ),
         ],
       ),

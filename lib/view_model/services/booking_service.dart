@@ -1,6 +1,6 @@
 import 'package:bulao_app/models/booking_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:bulao_app/utils/logger_util.dart';
+import 'package:flutter/foundation.dart';
 
 class BookingService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -11,7 +11,7 @@ class BookingService {
     required String serviceType,
     required String scheduledTime,
   }) async {
-    LoggerUtil.logs('Creating booking record in Firestore...');
+    debugPrint('Creating booking record in Firestore...');
     final docRef = _firestore.collection('bookings').doc();
     
     final booking = BookingModel(
@@ -25,7 +25,7 @@ class BookingService {
     );
 
     await docRef.set(booking.toFirestore());
-    LoggerUtil.logs('Firestore document created at: ${docRef.path}');
+    debugPrint('Firestore document created at: ${docRef.path}');
 
     return booking;
   }

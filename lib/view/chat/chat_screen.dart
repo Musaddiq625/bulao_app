@@ -4,30 +4,29 @@ import 'package:bulao_app/view_model/di/locator.dart';
 import 'package:bulao_app/models/provider_model.dart';
 import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/view_model/services/mock_data_service.dart';
-import 'package:bulao_app/utils/navigation_util.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class ChatScreen extends StatelessWidget {
-  const ChatScreen({super.key});
+class ChatViewOld extends StatelessWidget {
+  const ChatViewOld({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => getIt<ChatCubit>(),
-      child: const _ChatScreenView(),
+      child: const _ChatViewOldView(),
     );
   }
 }
 
-class _ChatScreenView extends StatefulWidget {
-  const _ChatScreenView();
+class _ChatViewOldView extends StatefulWidget {
+  const _ChatViewOldView();
 
   @override
-  State<_ChatScreenView> createState() => _ChatScreenViewState();
+  State<_ChatViewOldView> createState() => _ChatViewOldViewState();
 }
 
-class _ChatScreenViewState extends State<_ChatScreenView> {
+class _ChatViewOldViewState extends State<_ChatViewOldView> {
   final TextEditingController _controller = TextEditingController();
 
   @override
@@ -115,11 +114,10 @@ class _ChatScreenViewState extends State<_ChatScreenView> {
             trailing: IconButton(
               icon: const Icon(Icons.arrow_forward),
               onPressed: () {
-                NavigationUtil.push(
+                Navigator.pushNamed(
                   context,
                   RouteConstants.booking,
-                  previousScreen: RouteConstants.chat,
-                  args: {
+                  arguments: {
                     'provider': p,
                     'time': p.availableSlots.isNotEmpty
                         ? p.availableSlots.first

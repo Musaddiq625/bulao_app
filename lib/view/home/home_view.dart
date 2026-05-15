@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:bulao_app/config/routes/route_constants.dart';
+import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../chat/chat_view.dart';
@@ -10,7 +11,7 @@ class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFBFB),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
@@ -43,13 +44,13 @@ class HomeView extends StatelessWidget {
                   children: [
                     _buildTopBar(),
                     const SizedBox(height: 32),
-                    _buildGreeting(),
+                    _buildGreeting(context),
                     const SizedBox(height: 32),
                     _buildActionCards(context),
                     const SizedBox(height: 40),
-                    _buildRecentSearchHeader(),
+                    _buildRecentSearchHeader(context),
                     const SizedBox(height: 16),
-                    _buildRecentSearchList(),
+                    _buildRecentSearchList(context),
                   ],
                 ),
               ),
@@ -110,22 +111,17 @@ class HomeView extends StatelessWidget {
     );
   }
 
-  Widget _buildGreeting() {
+  Widget _buildGreeting(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Hello 👋',
-          style: GoogleFonts.outfit(
-            fontSize: 36,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
+        Text('Hello 👋', style: Theme.of(context).textTheme.displayLarge),
         const SizedBox(height: 4),
         Text(
           'Make your day easy with us',
-          style: GoogleFonts.outfit(fontSize: 18, color: Colors.grey[600]),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
         ),
       ],
     );
@@ -143,7 +139,8 @@ class HomeView extends StatelessWidget {
               Navigator.pushNamed(context, RouteConstants.chat);
             },
             child: _buildMainActionCard(
-              color: const Color(0xFFE2DFFF),
+              context: context,
+              color: AppColors.primary,
               icon: Icons.mic_none_outlined,
               title: 'Talk with\nCooper',
               subtitle: 'Let\'s try it now',
@@ -166,7 +163,8 @@ class HomeView extends StatelessWidget {
                   );
                 },
                 child: _buildSmallActionCard(
-                  color: const Color(0xFFFEF3C7),
+                  context: context,
+                  color: AppColors.secondary,
                   icon: Icons.chat_bubble_outline,
                   title: 'New chat',
                   showBadge: true,
@@ -175,7 +173,8 @@ class HomeView extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _buildSmallActionCard(
-                color: const Color(0xFF1E1E1E),
+                context: context,
+                color: AppColors.textPrimary,
                 icon: Icons.center_focus_weak,
                 title: 'Search by\nimage',
                 textColor: Colors.white,
@@ -189,6 +188,7 @@ class HomeView extends StatelessWidget {
   }
 
   Widget _buildMainActionCard({
+    required BuildContext context,
     required Color color,
     required IconData icon,
     required String title,
@@ -214,17 +214,16 @@ class HomeView extends StatelessWidget {
           const Spacer(),
           Text(
             title,
-            style: GoogleFonts.outfit(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-              height: 1.2,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.headlineMedium?.copyWith(height: 1.2),
           ),
           const SizedBox(height: 8),
           Text(
             subtitle,
-            style: GoogleFonts.outfit(fontSize: 16, color: Colors.black54),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: AppColors.textPrimary.withValues(alpha: 0.6),
+            ),
           ),
         ],
       ),
@@ -232,11 +231,12 @@ class HomeView extends StatelessWidget {
   }
 
   Widget _buildSmallActionCard({
+    required BuildContext context,
     required Color color,
     required IconData icon,
     required String title,
     bool showBadge = false,
-    Color textColor = Colors.black87,
+    Color textColor = AppColors.textPrimary,
     required double height,
   }) {
     return Stack(
@@ -265,12 +265,9 @@ class HomeView extends StatelessWidget {
               const Spacer(),
               Text(
                 title,
-                style: GoogleFonts.outfit(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: textColor,
-                  height: 1.2,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(color: textColor, height: 1.2),
               ),
             ],
           ),
@@ -282,7 +279,7 @@ class HomeView extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFFF87171),
+                color: AppColors.error.withValues(alpha: 0.8),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
@@ -299,36 +296,38 @@ class HomeView extends StatelessWidget {
     );
   }
 
-  Widget _buildRecentSearchHeader() {
+  Widget _buildRecentSearchHeader(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          'Recent Search',
-          style: GoogleFonts.outfit(
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
+          'Recent Booking',
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
-        Text(
-          'See All',
-          style: GoogleFonts.outfit(
-            fontSize: 16,
-            color: Colors.grey[400],
-            fontWeight: FontWeight.w500,
+        GestureDetector(
+          onTap: () {
+            Navigator.pushNamed(context, RouteConstants.booking);
+          },
+          child: Text(
+            'See All Bookings',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: AppColors.textHint,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildRecentSearchList() {
+  Widget _buildRecentSearchList(BuildContext context) {
     final List<Map<String, dynamic>> searches = [
       {
         'title': 'What is a wild animal?',
         'icon': Icons.mic_none_outlined,
-        'color': const Color(0xFFE2DFFF),
+        'color': AppColors.primary,
       },
       {
         'title': 'Scaning images',
@@ -338,12 +337,12 @@ class HomeView extends StatelessWidget {
       {
         'title': 'Analysis my dribbble shot',
         'icon': Icons.chat_bubble_outline,
-        'color': const Color(0xFFFEF3C7),
+        'color': AppColors.secondary,
       },
       {
         'title': 'How show the prototype figma',
         'icon': Icons.mic_none_outlined,
-        'color': const Color(0xFFE2DFFF),
+        'color': AppColors.primary,
       },
     ];
 
@@ -377,11 +376,9 @@ class HomeView extends StatelessWidget {
               Expanded(
                 child: Text(
                   search['title'],
-                  style: GoogleFonts.outfit(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.black87,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
                 ),
               ),
               Icon(Icons.more_horiz, color: Colors.grey[400]),

@@ -1,4 +1,3 @@
-import 'package:bulao_app/utils/loading_widget.dart';
 import 'package:bulao_app/view_model/cubits/booking/booking_cubit.dart';
 import 'package:bulao_app/view_model/cubits/booking/booking_state.dart';
 import 'package:bulao_app/view_model/di/locator.dart';
@@ -50,12 +49,18 @@ class _BookingViewViewState extends State<_BookingViewView> {
       body: BlocConsumer<BookingCubit, BookingState>(
         listener: (context, state) {
           if (state is BookingLoading) {
-            LoadingDialog.show(context);
+            showDialog(
+              context: context,
+              barrierDismissible: false,
+              builder: (context) => const Center(
+                child: CircularProgressIndicator(),
+              ),
+            );
           } else if (state is BookingSuccess) {
-            LoadingDialog.hide(context);
+            Navigator.of(context).pop();
             // Rebuild with success UI
           } else if (state is BookingFailure) {
-            LoadingDialog.hide(context);
+            Navigator.of(context).pop();
             ScaffoldMessenger.of(
               context,
             ).showSnackBar(SnackBar(content: Text(state.error)));

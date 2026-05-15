@@ -16,10 +16,11 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
       return materialRoute(const SplashView());
     case RouteConstants.home:
       return materialRoute(const HomeView());
-    case RouteConstants.chat:
-      return materialRoute(const ChatScreen());
     case RouteConstants.chatNew:
       return materialRoute(const ChatView());
+    case RouteConstants.chat:
+      return materialRoute(const ChatViewOld());
+
     case RouteConstants.booking:
       return materialRoute(
         BookingView(args: settings.arguments as Map<String, dynamic>),

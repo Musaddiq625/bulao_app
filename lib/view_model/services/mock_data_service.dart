@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:bulao_app/utils/logger_util.dart';
+import 'package:flutter/foundation.dart';
 
 class MockDataService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -65,9 +65,9 @@ class MockDataService {
         batch.set(docRef, provider);
       }
       await batch.commit();
-      LoggerUtil.logs('Successfully populated mock providers.');
+      debugPrint('Successfully populated mock providers.');
     } catch (e) {
-      LoggerUtil.logs('Error populating mock providers: $e');
+      debugPrint('Error populating mock providers: $e');
     }
   }
 }

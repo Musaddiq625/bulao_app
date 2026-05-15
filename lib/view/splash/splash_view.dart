@@ -1,9 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:bulao_app/config/routes/route_constants.dart';
-import 'package:bulao_app/utils/navigation_util.dart';
+import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
@@ -36,10 +35,9 @@ class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
 
     Timer(const Duration(seconds: 3), () {
       if (mounted) {
-        NavigationUtil.pushReplace(
+        Navigator.pushReplacementNamed(
           context,
           RouteConstants.home,
-          previousScreen: RouteConstants.splash,
         );
       }
     });
@@ -54,7 +52,7 @@ class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFBFB),
+      backgroundColor: AppColors.background,
       body: FadeTransition(
         opacity: _fadeAnimation,
         child: Stack(
@@ -82,20 +80,15 @@ class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
                   const SizedBox(height: 48),
                   Text(
                     'BULAO AI',
-                    style: GoogleFonts.outfit(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w800,
+                    style: Theme.of(context).textTheme.displayLarge?.copyWith(
                       letterSpacing: 4,
-                      color: Colors.black87,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Coordinating your future',
-                    style: GoogleFonts.outfit(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.black54,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -107,12 +100,11 @@ class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
               right: 0,
               child: Center(
                 child: Text(
-                  'POWERED BY COOPER',
-                  style: GoogleFonts.outfit(
-                    fontSize: 12,
+                  'POWERED BY GEMINI',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.w600,
                     letterSpacing: 2,
-                    color: Colors.black26,
+                    color: AppColors.textHint.withValues(alpha: 0.5),
                   ),
                 ),
               ),
@@ -140,9 +132,9 @@ class SiriOrbPainter extends CustomPainter {
     final baseRadius = size.width / 3;
 
     final layers = [
-      {'color': const Color(0xFF6C63FF).withValues(alpha: 0.6), 'speed': 1.0},
-      {'color': const Color(0xFFE2DFFF).withValues(alpha: 0.5), 'speed': 1.5},
-      {'color': const Color(0xFFFEF3C7).withValues(alpha: 0.4), 'speed': 0.8},
+      {'color': AppColors.accent.withValues(alpha: 0.6), 'speed': 1.0},
+      {'color': AppColors.primary.withValues(alpha: 0.5), 'speed': 1.5},
+      {'color': AppColors.secondary.withValues(alpha: 0.4), 'speed': 0.8},
       {'color': Colors.cyan.withValues(alpha: 0.4), 'speed': 1.2},
     ];
 

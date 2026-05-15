@@ -4,7 +4,7 @@ import 'package:bulao_app/models/intent_model.dart';
 import 'package:bulao_app/models/provider_model.dart';
 import 'package:bulao_app/view_model/services/ai_service.dart';
 import 'package:bulao_app/view_model/services/provider_service.dart';
-import 'package:bulao_app/utils/logger_util.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ChatCubit extends Cubit<ChatState> {
@@ -26,22 +26,22 @@ class ChatCubit extends Cubit<ChatState> {
   List<Map<String, dynamic>> get messages => List.unmodifiable(_messages);
 
   Future<void> handleUserMessage(String text) async {
-    LoggerUtil.logs('User sent message: $text');
+    debugPrint('User sent message: $text');
     _messages.add({"text": text, "isUser": true});
     emit(ChatProcessing("Understanding request..."));
 
     try {
       // Phase 1: Requirements Gathering (Slot Filling)
-      LoggerUtil.logs('Extracting intent with context memory...');
+      debugPrint('Extracting intent with context memory...');
       final intent = await _aiService.extractIntent(
         text,
         previousIntent: _currentIntent,
       );
       _currentIntent = intent;
-      LoggerUtil.logs('Current gathered slots: ${intent.toJson()}');
+      debugPrint('Current gathered slots: ${intent.toJson()}');
 
       if (!intent.isComplete) {
-        LoggerUtil.logs(
+        debugPrint(
           'Information missing. Asking: ${intent.clarificationMessage}',
         );
         _messages.add({
@@ -59,7 +59,7 @@ class ChatCubit extends Cubit<ChatState> {
         _messages.add({"text": intent.summaryMessage!, "isUser": false});
       }
 
-      LoggerUtil.logs(
+      debugPrint(
         'Intent complete. Searching for ${intent.serviceType} in ${intent.location}',
       );
       emit(
@@ -73,7 +73,7 @@ class ChatCubit extends Cubit<ChatState> {
       // await Future.delayed(const Duration(milliseconds: 800));
 
       // 3. Discover Providers
-      LoggerUtil.logs('Discovering providers from Firestore...');
+      debugPrint('Discovering providers from Firestore...');
       emit(ChatProcessing("Discovering providers..."));
 
       // Ensure Title Case for Firestore Query (e.g. "plumber" -> "Plumber")
@@ -82,14 +82,14 @@ class ChatCubit extends Cubit<ChatState> {
                 intent.serviceType.substring(1).toLowerCase()
           : "Unknown";
 
-      LoggerUtil.logs(
+      debugPrint(
         'Querying Firestore for providers with category: $category',
       );
       final providers = await _providerService.getProvidersByCategory(category);
-      LoggerUtil.logs('Found ${providers.length} providers in Firestore.');
+      debugPrint('Found ${providers.length} providers in Firestore.');
 
       if (providers.isEmpty) {
-        LoggerUtil.logs('No providers found for category: $category.');
+        debugPrint('No providers found for category: $category.');
         _messages.add({
           "text":
               "I couldn't find any providers matching your request in ${intent.location}.",
@@ -107,7 +107,7 @@ class ChatCubit extends Cubit<ChatState> {
       emit(ChatProvidersDiscovered(intent, providers));
 
       // Phase 4: Decision Agent Ranking
-      LoggerUtil.logs('Starting Decision Agent ranking...');
+      debugPrint('Starting Decision Agent ranking...');
       emit(ChatProcessing("Decision Agent is evaluating candidates..."));
 
       final decision = await _aiService.rankProviders(intent, providers);
@@ -141,9 +141,9 @@ class ChatCubit extends Cubit<ChatState> {
       _messages.add({"text": reasoningTrace, "isUser": false, "isTrace": true});
 
       emit(ChatProvidersDiscovered(intent, topProviders));
-      LoggerUtil.logs('Ranking complete. Displaying top 3 providers.');
+      debugPrint('Ranking complete. Displaying top 3 providers.');
     } catch (e) {
-      LoggerUtil.logs('Error in ChatCubit: $e');
+      debugPrint('Error in ChatCubit: $e');
       _messages.add({
         "text": "Sorry, I encountered an error: $e",
         "isUser": false,

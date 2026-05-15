@@ -21,10 +21,9 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Bulao AI',
+      title: 'Bulao App',
       theme: AppTheme.lightTheme,
       debugShowCheckedModeBanner: false,
-      debugShowMaterialGrid: false,
       initialRoute: RouteConstants.splash,
       onGenerateRoute: onGenerateRoute,
     );

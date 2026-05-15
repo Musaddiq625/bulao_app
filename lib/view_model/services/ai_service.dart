@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:bulao_app/models/intent_model.dart';
 import 'package:bulao_app/models/provider_model.dart';
-import 'package:bulao_app/utils/logger_util.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 
@@ -12,7 +12,7 @@ class AiService {
   AiService() {
     final apiKey = dotenv.env['GEMINI_API_KEY'];
     if (apiKey == null || apiKey.isEmpty || apiKey == 'YOUR_API_KEY_HERE') {
-      LoggerUtil.logs("WARNING: GEMINI_API_KEY is not set properly in .env");
+      debugPrint("WARNING: GEMINI_API_KEY is not set properly in .env");
     }
     // final model = 'gemini-2.0-flash-lite'; // exhausted on 14th May
     // final model = 'gemini-2.0-flash';
@@ -91,10 +91,10 @@ Output ONLY JSON:
         Content.text(contextPrompt),
       ]);
       final String responseText = response.text ?? '{}';
-      LoggerUtil.logs("Understanding Agent Output: $responseText");
+      debugPrint("Understanding Agent Output: $responseText");
       return IntentModel.fromJson(jsonDecode(responseText));
     } catch (e) {
-      LoggerUtil.logs("Error in Understanding Agent: $e");
+      debugPrint("Error in Understanding Agent: $e");
       throw Exception("AI Understanding failed.");
     }
   }
@@ -127,10 +127,10 @@ Providers: ${jsonEncode(providersJson)}
         Content.text(prompt),
       ]);
       final String responseText = response.text ?? '{}';
-      LoggerUtil.logs("Decision Agent Output: $responseText");
+      debugPrint("Decision Agent Output: $responseText");
       return jsonDecode(responseText);
     } catch (e) {
-      LoggerUtil.logs("Error in Decision Agent: $e");
+      debugPrint("Error in Decision Agent: $e");
       return {
         "recommendations": [
           {
