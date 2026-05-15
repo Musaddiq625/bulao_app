@@ -1,0 +1,47 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "bulao-app-dev-1",
+          "appId": "1:184334785490:android:9ea46e795dc34af668c60b",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "bulao-app-dev-1",
+          "appId": "1:184334785490:ios:7e5e5d123250cb0968c60b",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "macos": {
+        "default": {
+          "projectId": "bulao-app-dev-1",
+          "appId": "1:184334785490:ios:7e5e5d123250cb0968c60b",
+          "uploadDebugSymbols": false,
+          "fileOutput": "macos/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "bulao-app-dev-1",
+          "configurations": {
+            "android": "1:184334785490:android:9ea46e795dc34af668c60b",
+            "ios": "1:184334785490:ios:7e5e5d123250cb0968c60b",
+            "macos": "1:184334785490:ios:7e5e5d123250cb0968c60b",
+            "web": "1:184334785490:web:3ce7541106eeb94368c60b",
+            "windows": "1:184334785490:web:25f0b424adaae9be68c60b"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "database": "(default)",
+    "location": "nam5",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

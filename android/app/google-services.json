@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "184334785490",
+    "project_id": "bulao-app-dev-1",
+    "storage_bucket": "bulao-app-dev-1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:184334785490:android:9ea46e795dc34af668c60b",
+        "android_client_info": {
+          "package_name": "com.example.bulao_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJsPr_Ht5DbfthEsqIPzNbmrNEhp7PBRI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
