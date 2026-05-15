@@ -26,7 +26,6 @@ class AiService {
 You are the "Requirements Gathering Agent" for Bulao App.
 Your goal is to ensure we have three things: 1. service_type, 2. location, 3. time.
 
-
 Context: 
 - You will be provided with "existing_slots". These are things we already know.
 - If a user provides a new detail, update the slots.
@@ -131,16 +130,19 @@ Providers: ${jsonEncode(providersJson)}
       return jsonDecode(responseText);
     } catch (e) {
       LoggerUtil.logs("Error in Decision Agent: $e");
+      // Fallback: Take top 3 providers if ranking fails
+      final fallbackProviders = providers.take(3).toList();
       return {
-        "recommendations": [
-          {
-            "provider_id": providers.first.id,
-            "reasoning": ["Fallback selection due to AI error"],
-            "confidence": 0.5,
-          },
-        ],
-        "overall_analysis":
-            "Error in AI processing, providing top available matches.",
+        "recommendations": fallbackProviders
+            .map(
+              (p) => {
+                "provider_id": p.id,
+                "reasoning": ["Top match based on availability (Fallback)"],
+                "confidence": 0.5,
+              },
+            )
+            .toList(),
+        "overall_analysis": "AI ranking hitch; showing top available matches.",
       };
     }
   }
