@@ -1,3 +1,4 @@
+import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -46,26 +47,31 @@ class HomeTopBar extends StatelessWidget {
             ],
           ),
         ),
-        Container(
-          padding: const EdgeInsets.all(1.5),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 2),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 12,
+        GestureDetector(
+          onTap: () {
+            Navigator.pushNamed(context, RouteConstants.profile);
+          },
+          child: Container(
+            padding: const EdgeInsets.all(1.5),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                ),
+              ],
+            ),
+            child: const CircleAvatar(
+              radius: 18,
+              backgroundImage: NetworkImage(
+                'https://i.pravatar.cc/150?u=james',
               ),
-            ],
-          ),
-          child: const CircleAvatar(
-            radius: 18,
-            backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=james'),
+            ),
           ),
         ),
       ],
     );
   }
 }
-
-

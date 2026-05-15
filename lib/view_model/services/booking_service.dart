@@ -6,6 +6,7 @@ class BookingService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   Future<BookingModel> createBooking({
+    required String userId,
     required String providerId,
     required String providerName,
     required String serviceType,
@@ -16,6 +17,7 @@ class BookingService {
     
     final booking = BookingModel(
       id: docRef.id,
+      userId: userId,
       providerId: providerId,
       providerName: providerName,
       serviceType: serviceType,
@@ -28,5 +30,23 @@ class BookingService {
     debugPrint('Firestore document created at: ${docRef.path}');
 
     return booking;
+  }
+
+  Future<List<BookingModel>> getUserBookings(String userId) async {
+    debugPrint('Fetching bookings for user: $userId');
+    try {
+      final snapshot = await _firestore
+          .collection('bookings')
+          .where('user_id', isEqualTo: userId)
+          .orderBy('created_at', descending: true)
+          .get();
+
+      return snapshot.docs
+          .map((doc) => BookingModel.fromFirestore(doc.data(), doc.id))
+          .toList();
+    } catch (e) {
+      debugPrint('Error fetching bookings: $e');
+      rethrow;
+    }
   }
 }

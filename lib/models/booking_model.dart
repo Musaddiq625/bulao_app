@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class BookingModel {
   final String id;
+  final String userId;
   final String providerId;
   final String providerName;
   final String serviceType;
@@ -11,6 +12,7 @@ class BookingModel {
 
   BookingModel({
     required this.id,
+    required this.userId,
     required this.providerId,
     required this.providerName,
     required this.serviceType,
@@ -21,6 +23,7 @@ class BookingModel {
 
   Map<String, dynamic> toFirestore() {
     return {
+      'user_id': userId,
       'provider_id': providerId,
       'provider_name': providerName,
       'service_type': serviceType,
@@ -33,6 +36,7 @@ class BookingModel {
   factory BookingModel.fromFirestore(Map<String, dynamic> data, String id) {
     return BookingModel(
       id: id,
+      userId: data['user_id'] as String? ?? '',
       providerId: data['provider_id'] as String? ?? '',
       providerName: data['provider_name'] as String? ?? '',
       serviceType: data['service_type'] as String? ?? '',
