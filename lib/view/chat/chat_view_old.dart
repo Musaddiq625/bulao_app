@@ -43,7 +43,7 @@ class _ChatViewOldViewState extends State<_ChatViewOldView> {
               const SnackBar(content: Text('Populating mock data...')),
             );
             await getIt<MockDataService>().populateMockProviders();
-            if (mounted) {
+            if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Mock data populated successfully!'),
