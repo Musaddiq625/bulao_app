@@ -1,0 +1,7 @@
+- [x] Clear Flutter build cache (`flutter clean`)
+- [x] Clear CocoaPods cache (`rm -rf ios/Pods ios/Podfile.lock`)
+- [x] Clear Xcode DerivedData (`rm -rf ~/Library/Developer/Xcode/DerivedData/*`)
+- [x] Remove unavailable simulator data (`xcrun simctl delete unavailable`)
+- [x] Verify disk space
+- [x] Reinstall dependencies (`flutter pub get` and `pod install`)
+- [x] Attempt rebuild (Ready for user to trigger)
