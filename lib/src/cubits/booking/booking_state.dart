@@ -1,4 +1,4 @@
-import 'package:bulao_app/src/models/booking_model.dart';
+import 'package:bulao_app/models/booking_model.dart';
 import 'package:flutter/foundation.dart';
 
 @immutable

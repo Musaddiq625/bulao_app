@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'package:bulao_app/src/models/intent_model.dart';
-import 'package:bulao_app/src/models/provider_model.dart';
+import 'package:bulao_app/models/intent_model.dart';
+import 'package:bulao_app/models/provider_model.dart';
 import 'package:bulao_app/src/utils/logger_util.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';

@@ -1,4 +1,4 @@
-import 'package:bulao_app/src/models/booking_model.dart';
+import 'package:bulao_app/models/booking_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:bulao_app/src/utils/logger_util.dart';
 

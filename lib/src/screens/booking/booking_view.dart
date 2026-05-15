@@ -1,36 +1,36 @@
 import 'package:bulao_app/src/cubits/booking/booking_cubit.dart';
 import 'package:bulao_app/src/cubits/booking/booking_state.dart';
 import 'package:bulao_app/src/di/locator.dart';
-import 'package:bulao_app/src/models/provider_model.dart';
+import 'package:bulao_app/models/provider_model.dart';
 import 'package:bulao_app/src/utils/loading_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-class BookingScreen extends StatelessWidget {
+class BookingView extends StatelessWidget {
   final Map<String, dynamic> args;
 
-  const BookingScreen({super.key, required this.args});
+  const BookingView({super.key, required this.args});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => getIt<BookingCubit>(),
-      child: _BookingScreenView(args: args),
+      child: _BookingViewView(args: args),
     );
   }
 }
 
-class _BookingScreenView extends StatefulWidget {
+class _BookingViewView extends StatefulWidget {
   final Map<String, dynamic> args;
 
-  const _BookingScreenView({required this.args});
+  const _BookingViewView({required this.args});
 
   @override
-  State<_BookingScreenView> createState() => _BookingScreenViewState();
+  State<_BookingViewView> createState() => _BookingViewViewState();
 }
 
-class _BookingScreenViewState extends State<_BookingScreenView> {
+class _BookingViewViewState extends State<_BookingViewView> {
   late final ProviderModel provider;
   late final String timeSlot;
   late final String serviceType;
@@ -46,9 +46,7 @@ class _BookingScreenViewState extends State<_BookingScreenView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Confirm Booking'),
-      ),
+      appBar: AppBar(title: const Text('Confirm Booking')),
       body: BlocConsumer<BookingCubit, BookingState>(
         listener: (context, state) {
           if (state is BookingLoading) {
@@ -58,7 +56,9 @@ class _BookingScreenViewState extends State<_BookingScreenView> {
             // Rebuild with success UI
           } else if (state is BookingFailure) {
             LoadingDialog.hide(context);
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.error)));
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.error)));
           }
         },
         builder: (context, state) {
@@ -77,7 +77,10 @@ class _BookingScreenViewState extends State<_BookingScreenView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Booking Summary', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          const Text(
+            'Booking Summary',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 16),
           Card(
             child: Padding(
@@ -85,9 +88,15 @@ class _BookingScreenViewState extends State<_BookingScreenView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Provider: ${provider.name}', style: const TextStyle(fontSize: 16)),
+                  Text(
+                    'Provider: ${provider.name}',
+                    style: const TextStyle(fontSize: 16),
+                  ),
                   const SizedBox(height: 8),
-                  Text('Service: $serviceType', style: const TextStyle(fontSize: 16)),
+                  Text(
+                    'Service: $serviceType',
+                    style: const TextStyle(fontSize: 16),
+                  ),
                   const SizedBox(height: 8),
                   Text('Time: $timeSlot', style: const TextStyle(fontSize: 16)),
                 ],
@@ -109,7 +118,10 @@ class _BookingScreenViewState extends State<_BookingScreenView> {
                 scheduledTime: timeSlot,
               );
             },
-            child: const Text('Confirm Booking', style: TextStyle(fontSize: 18)),
+            child: const Text(
+              'Confirm Booking',
+              style: TextStyle(fontSize: 18),
+            ),
           ),
         ],
       ),
@@ -132,7 +144,10 @@ class _BookingScreenViewState extends State<_BookingScreenView> {
             const SizedBox(height: 16),
             Text('Booking ID: ${state.booking.id}'),
             const SizedBox(height: 32),
-            const Text('Scan to Verify Completion', style: TextStyle(fontWeight: FontWeight.w600)),
+            const Text(
+              'Scan to Verify Completion',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(16),

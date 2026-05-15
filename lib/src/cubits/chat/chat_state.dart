@@ -1,5 +1,5 @@
-import 'package:bulao_app/src/models/intent_model.dart';
-import 'package:bulao_app/src/models/provider_model.dart';
+import 'package:bulao_app/models/intent_model.dart';
+import 'package:bulao_app/models/provider_model.dart';
 import 'package:flutter/foundation.dart';
 
 @immutable

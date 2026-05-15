@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'chat_view.dart';
+import '../chat/chat_view.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
