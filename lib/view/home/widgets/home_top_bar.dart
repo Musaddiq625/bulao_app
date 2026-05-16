@@ -1,6 +1,9 @@
 import 'package:bulao_app/config/routes/route_constants.dart';
+import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/view_model/services/session_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
 class HomeTopBar extends StatelessWidget {
   const HomeTopBar({super.key});
@@ -47,29 +50,38 @@ class HomeTopBar extends StatelessWidget {
             ],
           ),
         ),
-        GestureDetector(
-          onTap: () {
-            Navigator.pushNamed(context, RouteConstants.profile);
-          },
-          child: Container(
-            padding: const EdgeInsets.all(1.5),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 12,
+        Consumer<SessionController>(
+          builder: (context, sessionController, child) {
+            final user = sessionController.userModel;
+            return GestureDetector(
+              onTap: () {
+                Navigator.pushNamed(context, RouteConstants.profile);
+              },
+              child: Container(
+                padding: const EdgeInsets.all(1.5),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.08),
+                      blurRadius: 12,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            child: const CircleAvatar(
-              radius: 18,
-              backgroundImage: NetworkImage(
-                'https://i.pravatar.cc/150?u=james',
+                child: CircleAvatar(
+                  radius: 18,
+                  backgroundColor: AppColors.background,
+                  backgroundImage: user.profileImage.isNotEmpty
+                      ? NetworkImage(user.profileImage)
+                      : null,
+                  child: user.profileImage.isEmpty
+                      ? const Icon(Icons.person, size: 20)
+                      : null,
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ],
     );

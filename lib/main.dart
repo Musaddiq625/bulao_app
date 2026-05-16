@@ -3,6 +3,8 @@ import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/view_model/controllers/booking_controller.dart';
 import 'package:bulao_app/view_model/controllers/chat_controller.dart';
+import 'package:bulao_app/view_model/controllers/dispute_controller.dart';
+import 'package:bulao_app/view_model/services/session_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:bulao_app/firebase_options.dart';
@@ -15,8 +17,10 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (_) => SessionController()),
         ChangeNotifierProvider(create: (_) => BookingController()),
         ChangeNotifierProvider(create: (_) => ChatController()),
+        ChangeNotifierProvider(create: (_) => DisputeController()),
       ],
       child: const MyApp(),
     ),

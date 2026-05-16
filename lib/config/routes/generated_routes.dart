@@ -4,6 +4,7 @@ import 'package:bulao_app/view/my_bookings/my_bookings_view.dart';
 import 'package:bulao_app/view/profile/profile_view.dart';
 import 'package:bulao_app/view/splash/splash_view.dart';
 import 'package:bulao_app/view/home/home_view.dart';
+import 'package:bulao_app/view/disputes/dispute_view.dart';
 import 'package:flutter/material.dart';
 
 Route<dynamic> onGenerateRoute(RouteSettings settings) {
@@ -22,6 +23,8 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
       return materialRoute(const ProfileView());
     case RouteConstants.myBookings:
       return materialRoute(const MyBookingsView());
+    case RouteConstants.disputes:
+      return materialRoute(const DisputeView());
     default:
       return materialRoute(
         const Scaffold(body: Center(child: Text('Unknown Route'))),

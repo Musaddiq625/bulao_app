@@ -3,7 +3,9 @@ import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/view/splash/widgets/splash_content.dart';
 import 'package:bulao_app/view/splash/widgets/splash_footer.dart';
+import 'package:bulao_app/view_model/services/session_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
@@ -34,14 +36,24 @@ class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
       ),
     );
 
-    Timer(const Duration(seconds: 3), () {
-      if (mounted) {
-        Navigator.pushReplacementNamed(
-          context,
-          RouteConstants.home,
-        );
-      }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initApp();
     });
+  }
+
+  Future<void> _initApp() async {
+    // Initialize User Session
+    await context.read<SessionController>().initialization;
+    
+    // Minimum splash duration
+    await Future.delayed(const Duration(seconds: 2));
+
+    if (mounted) {
+      Navigator.pushReplacementNamed(
+        context,
+        RouteConstants.home,
+      );
+    }
   }
 
   @override
