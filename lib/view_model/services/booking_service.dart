@@ -11,6 +11,7 @@ class BookingService {
     required String providerName,
     required String serviceType,
     required String scheduledTime,
+    String status = 'pending',
   }) async {
     debugPrint('Creating booking record in Firestore...');
     final docRef = _firestore.collection('bookings').doc();
@@ -22,7 +23,7 @@ class BookingService {
       providerName: providerName,
       serviceType: serviceType,
       scheduledTime: scheduledTime,
-      status: 'confirmed',
+      status: status,
       createdAt: DateTime.now(),
     );
 
@@ -45,7 +46,24 @@ class BookingService {
           .map((doc) => BookingModel.fromFirestore(doc.data(), doc.id))
           .toList();
     } catch (e) {
-      debugPrint('Error fetching bookings: $e');
+      debugPrint('Error fetching user bookings: $e');
+      rethrow;
+    }
+  }
+
+  Future<List<BookingModel>> getProviderBookings(String providerId) async {
+    debugPrint('Fetching bookings for provider: $providerId');
+    try {
+      final snapshot = await _firestore
+          .collection('bookings')
+          .where('provider_id', isEqualTo: providerId)
+          .get();
+
+      return snapshot.docs
+          .map((doc) => BookingModel.fromFirestore(doc.data(), doc.id))
+          .toList();
+    } catch (e) {
+      debugPrint('Error fetching provider bookings: $e');
       rethrow;
     }
   }

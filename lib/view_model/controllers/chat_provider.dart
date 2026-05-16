@@ -1,8 +1,11 @@
+import 'package:bulao_app/models/booking_model.dart';
 import 'package:bulao_app/models/intent_model.dart';
 import 'package:bulao_app/models/provider_model.dart';
 import 'package:bulao_app/view_model/di/locator.dart';
 import 'package:bulao_app/view_model/services/ai_service.dart';
+import 'package:bulao_app/view_model/services/booking_service.dart';
 import 'package:bulao_app/view_model/services/provider_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 enum ChatStatus { initial, processing, intentExtracted, providersDiscovered, failure }
@@ -10,6 +13,7 @@ enum ChatStatus { initial, processing, intentExtracted, providersDiscovered, fai
 class ChatProvider extends ChangeNotifier {
   final _providerService = getIt.get<ProviderService>();
   final _aiService = getIt.get<AiService>();
+  final _bookingService = getIt.get<BookingService>();
 
   ChatStatus _status = ChatStatus.initial;
   ChatStatus get status => _status;
@@ -43,14 +47,33 @@ class ChatProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // Phase 1: Requirements Gathering (Slot Filling)
-      debugPrint('Extracting intent with context memory...');
+      // Phase 1: Receptionist Agent (Requirements Gathering & Redundancy Check)
+      debugPrint('Calling Receptionist Agent...');
+      _statusMessage = "Analyzing request...";
+      notifyListeners();
+
+      final userId = FirebaseAuth.instance.currentUser?.uid ?? 'guest_user';
+      final userBookings = await _bookingService.getUserBookings(userId);
+
       final intent = await _aiService.extractIntent(
         text,
         previousIntent: _currentIntent,
+        userBookings: userBookings,
       );
       _currentIntent = intent;
       debugPrint('Current gathered slots: ${intent.toJson()}');
+
+      // Check for Redundancy Interrupt
+      if (intent.intent == 'redundancy_conflict') {
+        debugPrint('Redundancy conflict detected: ${intent.clarificationMessage}');
+        _messages.add({
+          "text": intent.clarificationMessage ?? "You already have a similar booking. Would you like to replace it?",
+          "isUser": false,
+        });
+        _status = ChatStatus.intentExtracted; // Stop here and wait for user reply
+        notifyListeners();
+        return;
+      }
 
       if (!intent.isComplete) {
         debugPrint('Information missing. Asking: ${intent.clarificationMessage}');
@@ -106,25 +129,40 @@ class ChatProvider extends ChangeNotifier {
       }
 
       _messages.add({
-        "text": "I found ${discoveredProviders.length} providers. Decision Agent is analyzing best matches...",
+        "text": "I found ${discoveredProviders.length} providers. Matchmaker Agent is selecting the best Top 3 available...",
         "isUser": false,
       });
       _providers = discoveredProviders;
       _status = ChatStatus.providersDiscovered;
       notifyListeners();
 
-      // Phase 4: Decision Agent Ranking
-      debugPrint('Starting Decision Agent ranking...');
-      _statusMessage = "Decision Agent is evaluating candidates...";
+      // Phase 4: Availability Check & Matchmaker Agent Selection
+      debugPrint('Fetching availability for candidates...');
+      _statusMessage = "Checking provider schedules...";
       _status = ChatStatus.processing;
       notifyListeners();
 
-      final decision = await _aiService.rankProviders(intent, discoveredProviders);
+      // We already have userId and userBookings from Phase 1
+      final Map<String, List<BookingModel>> providerBookingsMap = {};
+      for (var provider in discoveredProviders) {
+        providerBookingsMap[provider.id] = await _bookingService.getProviderBookings(provider.id);
+      }
+
+      debugPrint('Starting Matchmaker Agent selection...');
+      _statusMessage = "Matchmaker Agent is evaluating candidates...";
+      notifyListeners();
+
+      final decision = await _aiService.rankProviders(
+        intent,
+        discoveredProviders,
+        userBookings: userBookings,
+        providerBookingsMap: providerBookingsMap,
+      );
       final recommendations = decision['recommendations'] as List<dynamic>? ?? [];
-      final overallAnalysis = decision['overall_analysis'] as String? ?? "Ranked best matches.";
+      final overallAnalysis = decision['overall_analysis'] as String? ?? "Selected best Top 3 matches.";
 
       final List<ProviderModel> topProviders = [];
-      String reasoningTrace = "✓ Understanding Request\n✓ Extracting Intent\n✓ Discovering Providers\n✓ Ranking Candidates\n\n$overallAnalysis\n\nTop Recommendations:";
+      String reasoningTrace = "✓ Understanding Request\n✓ Logic Check (Redundancy)\n✓ Discovering Providers\n✓ Matchmaker Analysis\n\n$overallAnalysis\n\nTop 3 Recommendations:";
 
       for (var rec in recommendations.take(3)) {
         final providerId = rec['provider_id'];

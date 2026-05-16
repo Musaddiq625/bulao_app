@@ -45,4 +45,7 @@ class BookingModel {
       createdAt: (data['created_at'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
   }
+
+  bool get isPending => status == 'pending';
+  bool get isConfirmed => status == 'confirmed';
 }
