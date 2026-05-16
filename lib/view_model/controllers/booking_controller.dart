@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 
 enum BookingStatus { initial, loading, success, failure }
 
-class BookingProvider extends ChangeNotifier {
+class BookingController extends ChangeNotifier {
   final _bookingService = BookingService();
 
   BookingStatus _status = BookingStatus.initial;
@@ -26,13 +26,15 @@ class BookingProvider extends ChangeNotifier {
     required String serviceType,
     required String scheduledTime,
   }) async {
-    debugPrint('Confirming booking for $providerName ($serviceType) at $scheduledTime');
+    debugPrint(
+      'Confirming booking for $providerName ($serviceType) at $scheduledTime',
+    );
     try {
       _status = BookingStatus.loading;
       notifyListeners();
-      
+
       final userId = FirebaseAuth.instance.currentUser?.uid ?? 'guest_user';
-      
+
       _booking = await _bookingService.createBooking(
         userId: userId,
         providerId: providerId,

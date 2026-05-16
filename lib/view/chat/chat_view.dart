@@ -26,7 +26,7 @@ class _ChatViewState extends State<ChatView> {
   final TextEditingController _controller = TextEditingController();
 
   void _showVoiceRecordingSheet() {
-    final provider = Provider.of<ChatProvider>(context, listen: false);
+    final provider = Provider.of<ChatController>(context, listen: false);
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -165,13 +165,13 @@ class _ChatViewState extends State<ChatView> {
           child: const Icon(Icons.data_saver_on, color: Colors.white),
         ),
       ),
-      body: Consumer<ChatProvider>(
-        builder: (context, chatProvider, child) {
-          if (chatProvider.status == ChatStatus.failure) {
+      body: Consumer<ChatController>(
+        builder: (context, chatController, child) {
+          if (chatController.status == ChatStatus.failure) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(chatProvider.error ?? 'An error occurred'),
+                  content: Text(chatController.error ?? 'An error occurred'),
                 ),
               );
             });
@@ -181,7 +181,7 @@ class _ChatViewState extends State<ChatView> {
               children: [
                 Column(
                   children: [
-                    if (chatProvider.status == ChatStatus.processing)
+                    if (chatController.status == ChatStatus.processing)
                       LinearProgressIndicator(
                         color: Theme.of(context).colorScheme.secondary,
                       ),
@@ -194,8 +194,8 @@ class _ChatViewState extends State<ChatView> {
                           bottom: 120,
                         ),
                         itemCount:
-                            chatProvider.messages.length +
-                            (chatProvider.status ==
+                            chatController.messages.length +
+                            (chatController.status ==
                                     ChatStatus.providersDiscovered
                                 ? 1
                                 : 0) +
@@ -209,8 +209,8 @@ class _ChatViewState extends State<ChatView> {
                           }
                           final msgIndex = index - 1;
 
-                          if (msgIndex < chatProvider.messages.length) {
-                            final msg = chatProvider.messages[msgIndex];
+                          if (msgIndex < chatController.messages.length) {
+                            final msg = chatController.messages[msgIndex];
                             final isUser = msg['isUser'];
                             final content = msg['text'];
                             final isTrace = msg['isTrace'] ?? false;
@@ -237,9 +237,11 @@ class _ChatViewState extends State<ChatView> {
                                 ],
                               );
                             }
-                          } else if (chatProvider.status ==
+                          } else if (chatController.status ==
                               ChatStatus.providersDiscovered) {
-                            return _buildProviderCards(chatProvider.providers);
+                            return _buildProviderCards(
+                              chatController.providers,
+                            );
                           }
                           return const SizedBox.shrink();
                         },
@@ -252,7 +254,7 @@ class _ChatViewState extends State<ChatView> {
                   onVoicePressed: _showVoiceRecordingSheet,
                   onSend: () {
                     if (_controller.text.trim().isNotEmpty) {
-                      chatProvider.handleUserMessage(_controller.text.trim());
+                      chatController.handleUserMessage(_controller.text.trim());
                       _controller.clear();
                       FocusManager.instance.primaryFocus?.unfocus();
                     }

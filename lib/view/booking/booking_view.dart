@@ -42,24 +42,26 @@ class _BookingViewViewState extends State<_BookingViewView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Confirm Booking')),
-      body: Consumer<BookingProvider>(
-        builder: (context, bookingProvider, child) {
-          if (bookingProvider.status == BookingStatus.loading) {
+      body: Consumer<BookingController>(
+        builder: (context, bookingController, child) {
+          if (bookingController.status == BookingStatus.loading) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (bookingProvider.status == BookingStatus.failure) {
+          if (bookingController.status == BookingStatus.failure) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(bookingProvider.error ?? 'Booking failed')),
+                SnackBar(
+                  content: Text(bookingController.error ?? 'Booking failed'),
+                ),
               );
               // Reset status so it doesn't keep showing snackbar on every rebuild
-              bookingProvider.reset();
+              bookingController.reset();
             });
           }
 
-          if (bookingProvider.status == BookingStatus.success) {
-            return _buildSuccessView(bookingProvider.booking!);
+          if (bookingController.status == BookingStatus.success) {
+            return _buildSuccessView(bookingController.booking!);
           }
 
           return _buildConfirmationView(context);
@@ -108,7 +110,7 @@ class _BookingViewViewState extends State<_BookingViewView> {
               foregroundColor: Colors.white,
             ),
             onPressed: () {
-              context.read<BookingProvider>().confirmBooking(
+              context.read<BookingController>().confirmBooking(
                 providerId: provider.id,
                 providerName: provider.name,
                 serviceType: serviceType,

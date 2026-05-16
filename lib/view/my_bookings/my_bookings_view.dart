@@ -16,7 +16,7 @@ class _MyBookingsViewState extends State<MyBookingsView> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<BookingProvider>().fetchUserBookings();
+      context.read<BookingController>().fetchUserBookings();
     });
   }
 
@@ -33,13 +33,15 @@ class _MyBookingsViewState extends State<MyBookingsView> {
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.black,
       ),
-      body: Consumer<BookingProvider>(
+      body: Consumer<BookingController>(
         builder: (context, provider, child) {
-          if (provider.status == BookingStatus.loading && provider.userBookings.isEmpty) {
+          if (provider.status == BookingStatus.loading &&
+              provider.userBookings.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (provider.status == BookingStatus.failure && provider.userBookings.isEmpty) {
+          if (provider.status == BookingStatus.failure &&
+              provider.userBookings.isEmpty) {
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -66,11 +68,19 @@ class _MyBookingsViewState extends State<MyBookingsView> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.calendar_today_outlined, size: 80, color: Colors.grey[400]),
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    size: 80,
+                    color: Colors.grey[400],
+                  ),
                   const SizedBox(height: 24),
                   const Text(
                     'No bookings found',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.grey),
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   const Text(
@@ -107,7 +117,7 @@ class _BookingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dateFormat = DateFormat('MMM dd, yyyy');
-    
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
@@ -126,10 +136,7 @@ class _BookingCard extends StatelessWidget {
         child: IntrinsicHeight(
           child: Row(
             children: [
-              Container(
-                width: 6,
-                color: _getStatusColor(booking.status),
-              ),
+              Container(width: 6, color: _getStatusColor(booking.status)),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
@@ -161,18 +168,32 @@ class _BookingCard extends StatelessWidget {
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          const Icon(Icons.access_time, size: 16, color: Colors.grey),
+                          const Icon(
+                            Icons.access_time,
+                            size: 16,
+                            color: Colors.grey,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             booking.scheduledTime,
-                            style: const TextStyle(color: Colors.grey, fontSize: 13),
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 13,
+                            ),
                           ),
                           const SizedBox(width: 16),
-                          const Icon(Icons.calendar_month, size: 16, color: Colors.grey),
+                          const Icon(
+                            Icons.calendar_month,
+                            size: 16,
+                            color: Colors.grey,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             dateFormat.format(booking.createdAt),
-                            style: const TextStyle(color: Colors.grey, fontSize: 13),
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 13,
+                            ),
                           ),
                         ],
                       ),

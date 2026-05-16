@@ -15,7 +15,7 @@ enum ChatStatus {
   failure,
 }
 
-class ChatProvider extends ChangeNotifier {
+class ChatController extends ChangeNotifier {
   final _providerService = ProviderService();
   final _aiService = AiService();
   final _bookingService = BookingService();
@@ -215,7 +215,7 @@ class ChatProvider extends ChangeNotifier {
       notifyListeners();
       debugPrint('Ranking complete. Displaying top 3 providers.');
     } catch (e) {
-      debugPrint('Error in ChatProvider: $e');
+      debugPrint('Error in ChatController: $e');
       _messages.add({
         "text": "Sorry, I encountered an error: $e",
         "isUser": false,
