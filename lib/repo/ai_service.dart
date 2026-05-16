@@ -115,14 +115,12 @@ Output ONLY JSON:
       final providersJson = providers
           .map(
             (p) => {
-              "id": p.id,
+              "id": p.uid,
               "name": p.name,
               "rating": p.rating,
-              "distance": p.distanceKm,
-              "completed_jobs": p.completedJobs,
-              "verified": p.verified,
+              "total_reviews": p.totalReviews,
               "existing_bookings":
-                  providerBookingsMap[p.id]
+                  providerBookingsMap[p.uid]
                       ?.map((b) => b.scheduledTime)
                       .toList() ??
                   [],
@@ -155,7 +153,7 @@ Candidate Providers: ${jsonEncode(providersJson)}
         "recommendations": fallbackProviders
             .map(
               (p) => {
-                "provider_id": p.id,
+                "provider_id": p.uid,
                 "reasoning": ["Top match based on availability (Fallback)"],
                 "confidence": 0.5,
               },

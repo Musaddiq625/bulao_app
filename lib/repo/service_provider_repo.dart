@@ -19,30 +19,18 @@ class ServiceProviderRepo {
     Query query = _firestore.collection('providers');
 
     if (category != null && category.isNotEmpty) {
-      query = query.where('category', isEqualTo: category);
-    }
-
-    if (isVerified != null) {
-      query = query.where('verified', isEqualTo: isVerified);
+      query = query.where('categories', arrayContains: category.toLowerCase());
     }
 
     if (minRating != null) {
       query = query.where('rating', isGreaterThanOrEqualTo: minRating);
     }
 
-    if (location != null && location.isNotEmpty) {
-      query = query.where('location', isEqualTo: location);
-    }
-
-    if (limit != null) {
-      query = query.limit(limit);
-    }
-
     final snapshot = await query.get();
 
     debugPrint('Firestore returned ${snapshot.docs.length} documents.');
     return snapshot.docs
-        .map((doc) => ServiceProviderModel.fromFirestore(doc.data() as Map<String, dynamic>, doc.id))
+        .map((doc) => ServiceProviderModel.fromFirestore(doc as DocumentSnapshot<Map<String, dynamic>>))
         .toList();
   }
 

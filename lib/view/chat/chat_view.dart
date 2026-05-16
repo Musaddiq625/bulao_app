@@ -60,7 +60,7 @@ class _ChatViewState extends State<ChatView> {
             leading: CircleAvatar(child: Text(p.rating.toString())),
             title: Text(p.name),
             subtitle: Text(
-              '${p.category} • ${p.distanceKm} km away\nCompleted: ${p.completedJobs} jobs',
+              '${p.categories.map((e) => e.name.toUpperCase()).join(', ')} • Rating: ${p.rating}\nTotal Reviews: ${p.totalReviews}',
             ),
             isThreeLine: true,
             trailing: IconButton(
@@ -68,13 +68,11 @@ class _ChatViewState extends State<ChatView> {
               onPressed: () {
                 Navigator.pushNamed(
                   context,
-                  RouteConstants.myBookings,
+                  RouteConstants.myBookings, // Note: This might need to be a different route in a real app
                   arguments: {
                     'provider': p,
-                    'time': p.availableSlots.isNotEmpty
-                        ? p.availableSlots.first
-                        : 'Now',
-                    'service_type': p.category,
+                    'time': 'Now',
+                    'service_type': p.categories.isNotEmpty ? p.categories.first.name : 'Service',
                   },
                 );
               },

@@ -198,7 +198,7 @@ class ChatController extends ChangeNotifier {
         final reasoning = reasoningList.join(", ");
 
         final provider = discoveredProviders.firstWhere(
-          (p) => p.id == providerId,
+          (p) => p.uid == providerId,
           orElse: () => discoveredProviders.first,
         );
 

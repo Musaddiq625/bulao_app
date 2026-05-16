@@ -49,6 +49,9 @@ class ChatInputBar extends StatelessWidget {
                           fontSize: 16,
                         ),
                         border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        filled: false,
                         isDense: true,
                         contentPadding: EdgeInsets.zero,
                       ),
@@ -63,14 +66,14 @@ class ChatInputBar extends StatelessWidget {
                     onTap: onVoicePressed,
                     child: Container(
                       padding: const EdgeInsets.all(12),
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFF1F1F1),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.5),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.mic_none_outlined,
                         size: 22,
-                        color: Colors.black54,
+                        color: AppColors.accent,
                       ),
                     ),
                   ),
