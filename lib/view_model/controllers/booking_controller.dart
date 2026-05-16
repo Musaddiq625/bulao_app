@@ -1,12 +1,12 @@
 import 'package:bulao_app/models/booking_model.dart';
-import 'package:bulao_app/repo/booking_service.dart';
+import 'package:bulao_app/repo/booking_repo.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 enum BookingStatus { initial, loading, success, failure }
 
 class BookingController extends ChangeNotifier {
-  final _bookingService = BookingService();
+  final _bookingRepo = BookingRepo();
 
   BookingStatus _status = BookingStatus.initial;
   BookingStatus get status => _status;
@@ -35,7 +35,7 @@ class BookingController extends ChangeNotifier {
 
       final userId = FirebaseAuth.instance.currentUser?.uid ?? 'guest_user';
 
-      _booking = await _bookingService.createBooking(
+      _booking = await _bookingRepo.createBooking(
         userId: userId,
         providerId: providerId,
         providerName: providerName,
@@ -60,7 +60,7 @@ class BookingController extends ChangeNotifier {
       notifyListeners();
 
       final userId = FirebaseAuth.instance.currentUser?.uid ?? 'guest_user';
-      _userBookings = await _bookingService.getUserBookings(userId);
+      _userBookings = await _bookingRepo.getUserBookings(userId);
 
       _status = BookingStatus.success;
       notifyListeners();

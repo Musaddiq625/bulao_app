@@ -2,7 +2,7 @@ import 'package:bulao_app/models/booking_model.dart';
 import 'package:bulao_app/models/intent_model.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:bulao_app/repo/ai_service.dart';
-import 'package:bulao_app/repo/booking_service.dart';
+import 'package:bulao_app/repo/booking_repo.dart';
 import 'package:bulao_app/repo/service_provider_repo.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
@@ -18,7 +18,7 @@ enum ChatStatus {
 class ChatController extends ChangeNotifier {
   final _providerRepo = ServiceProviderRepo();
   final _aiService = AiService();
-  final _bookingService = BookingService();
+  final _bookingRepo = BookingRepo();
 
   ChatStatus _status = ChatStatus.initial;
   ChatStatus get status => _status;
@@ -59,7 +59,7 @@ class ChatController extends ChangeNotifier {
       notifyListeners();
 
       final userId = FirebaseAuth.instance.currentUser?.uid ?? 'guest_user';
-      final userBookings = await _bookingService.getUserBookings(userId);
+      final userBookings = await _bookingRepo.getUserBookings(userId);
 
       final intent = await _aiService.extractIntent(
         text,
@@ -167,7 +167,7 @@ class ChatController extends ChangeNotifier {
       // We already have userId and userBookings from Phase 1
       final Map<String, List<BookingModel>> providerBookingsMap = {};
       for (var provider in discoveredProviders) {
-        providerBookingsMap[provider.id] = await _bookingService
+        providerBookingsMap[provider.id] = await _bookingRepo
             .getProviderBookings(provider.id);
       }
 
