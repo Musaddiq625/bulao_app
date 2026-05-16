@@ -28,14 +28,12 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: MaterialApp(
-        title: 'Bulao App',
-        theme: AppTheme.lightTheme,
-        debugShowCheckedModeBanner: false,
-        initialRoute: RouteConstants.splash,
-        onGenerateRoute: onGenerateRoute,
-      ),
+    return MaterialApp(
+      title: 'Bulao App',
+      theme: AppTheme.lightTheme,
+      debugShowCheckedModeBanner: false,
+      initialRoute: RouteConstants.splash,
+      onGenerateRoute: onGenerateRoute,
     );
   }
 }

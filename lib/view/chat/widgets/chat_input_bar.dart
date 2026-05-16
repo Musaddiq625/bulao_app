@@ -4,8 +4,15 @@ import 'package:google_fonts/google_fonts.dart';
 
 class ChatInputBar extends StatelessWidget {
   final VoidCallback onVoicePressed;
+  final TextEditingController controller;
+  final VoidCallback onSend;
 
-  const ChatInputBar({super.key, required this.onVoicePressed});
+  const ChatInputBar({
+    super.key,
+    required this.onVoicePressed,
+    required this.controller,
+    required this.onSend,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -33,12 +40,23 @@ class ChatInputBar extends StatelessWidget {
                 children: [
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
-                      'Ask anything here..',
+                    child: TextField(
+                      controller: controller,
+                      decoration: InputDecoration(
+                        hintText: 'Ask anything here..',
+                        hintStyle: GoogleFonts.outfit(
+                          color: Colors.grey[400],
+                          fontSize: 16,
+                        ),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                      ),
                       style: GoogleFonts.outfit(
-                        color: Colors.grey[400],
+                        color: Colors.black87,
                         fontSize: 16,
                       ),
+                      onSubmitted: (_) => onSend(),
                     ),
                   ),
                   GestureDetector(
@@ -61,13 +79,16 @@ class ChatInputBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(
-              color: AppColors.primary,
-              shape: BoxShape.circle,
+          GestureDetector(
+            onTap: onSend,
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
+                color: AppColors.primary,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.send_rounded, color: AppColors.textPrimary),
             ),
-            child: const Icon(Icons.send_rounded, color: AppColors.textPrimary),
           ),
         ],
       ),

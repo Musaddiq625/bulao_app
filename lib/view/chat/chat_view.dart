@@ -4,11 +4,15 @@ import 'package:bulao_app/view/chat/widgets/ai_response_bubble.dart';
 import 'package:bulao_app/view/chat/widgets/chat_input_bar.dart';
 import 'package:bulao_app/view/chat/widgets/date_indicator.dart';
 import 'package:bulao_app/view/chat/widgets/model_selection_sheet.dart';
-import 'package:bulao_app/view/chat/widgets/statistics_card.dart';
 import 'package:bulao_app/view/chat/widgets/user_message_bubble.dart';
 import 'package:bulao_app/view/chat/widgets/voice_recording_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:bulao_app/view_model/controllers/chat_provider.dart';
+import 'package:bulao_app/models/provider_model.dart';
+import 'package:bulao_app/config/routes/route_constants.dart';
+import 'package:bulao_app/view_model/services/mock_data_service.dart';
 
 class ChatView extends StatefulWidget {
   const ChatView({super.key});
@@ -19,33 +23,17 @@ class ChatView extends StatefulWidget {
 
 class _ChatViewState extends State<ChatView> {
   String selectedModel = 'Gemini 3.1 Flash-Lite';
-  final List<Map<String, dynamic>> _messages = [
-    {
-      'isUser': false,
-      'header': 'Gemini',
-      'time': '1 mins ago',
-      'content':
-          'Well, here\'s the latest statistical data on Indonesia\'s population',
-      'type': 'text',
-    },
-    {
-      'isUser': false,
-      'type': 'stats',
-      'year': '2022',
-      'value': '275.5 million',
-    },
-  ];
+  final TextEditingController _controller = TextEditingController();
 
   void _showVoiceRecordingSheet() {
+    final provider = Provider.of<ChatProvider>(context, listen: false);
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => VoiceRecordingSheet(
         onTranscribed: (text) {
-          setState(() {
-            _messages.add({'isUser': true, 'content': text, 'type': 'text'});
-          });
+          provider.handleUserMessage(text);
         },
       ),
     );
@@ -62,6 +50,46 @@ class _ChatViewState extends State<ChatView> {
         },
       ),
     );
+  }
+
+  Widget _buildProviderCards(List<ProviderModel> providers) {
+    return Column(
+      children: providers.map((p) {
+        return Card(
+          margin: const EdgeInsets.symmetric(vertical: 8.0),
+          child: ListTile(
+            leading: CircleAvatar(child: Text(p.rating.toString())),
+            title: Text(p.name),
+            subtitle: Text(
+              '${p.category} • ${p.distanceKm} km away\nCompleted: ${p.completedJobs} jobs',
+            ),
+            isThreeLine: true,
+            trailing: IconButton(
+              icon: const Icon(Icons.arrow_forward),
+              onPressed: () {
+                Navigator.pushNamed(
+                  context,
+                  RouteConstants.booking,
+                  arguments: {
+                    'provider': p,
+                    'time': p.availableSlots.isNotEmpty
+                        ? p.availableSlots.first
+                        : 'Now',
+                    'service_type': p.category,
+                  },
+                );
+              },
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
@@ -115,64 +143,125 @@ class _ChatViewState extends State<ChatView> {
             ),
           ),
         ),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.more_horiz, color: Colors.black),
-          ),
-        ],
       ),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-              children: [
-                const DateIndicator(),
-                const SizedBox(height: 24),
-                const UserMessageBubble(
-                  content:
-                      'Provide statistics on the development of the Indonesian population',
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 80),
+        child: FloatingActionButton(
+          mini: true,
+          backgroundColor: Colors.orangeAccent,
+          onPressed: () async {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Populating mock data...')),
+            );
+            await MockDataService().populateMockProviders();
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Mock data populated successfully!'),
                 ),
-                const SizedBox(height: 24),
-                ..._messages.map((msg) {
-                  if (msg['type'] == 'text') {
-                    if (msg['isUser']) {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 24),
-                        child: UserMessageBubble(content: msg['content']),
-                      );
-                    } else {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AiMessageHeader(
-                            name: msg['header'] ?? 'Gemini',
-                            time: msg['time'] ?? 'Just now',
-                          ),
-                          const SizedBox(height: 12),
-                          AiResponseBubble(content: msg['content']),
-                          const SizedBox(height: 24),
-                        ],
-                      );
-                    }
-                  } else if (msg['type'] == 'stats') {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 24),
-                      child: StatisticsCard(
-                        year: msg['year'] ?? '2022',
-                        value: msg['value'] ?? '',
+              );
+            }
+          },
+          child: const Icon(Icons.data_saver_on, color: Colors.white),
+        ),
+      ),
+      body: Consumer<ChatProvider>(
+        builder: (context, chatProvider, child) {
+          if (chatProvider.status == ChatStatus.failure) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(chatProvider.error ?? 'An error occurred'),
+                ),
+              );
+            });
+          }
+          return SafeArea(
+            child: Stack(
+              children: [
+                Column(
+                  children: [
+                    if (chatProvider.status == ChatStatus.processing)
+                      LinearProgressIndicator(
+                        color: Theme.of(context).colorScheme.secondary,
                       ),
-                    );
-                  }
-                  return const SizedBox();
-                }),
-                const SizedBox(height: 120), // Space for input bar
+                    Expanded(
+                      child: ListView.builder(
+                        padding: const EdgeInsets.only(
+                          left: 20,
+                          right: 20,
+                          top: 24,
+                          bottom: 120,
+                        ),
+                        itemCount:
+                            chatProvider.messages.length +
+                            (chatProvider.status ==
+                                    ChatStatus.providersDiscovered
+                                ? 1
+                                : 0) +
+                            1,
+                        itemBuilder: (context, index) {
+                          if (index == 0) {
+                            return const Padding(
+                              padding: EdgeInsets.only(bottom: 24),
+                              child: DateIndicator(),
+                            );
+                          }
+                          final msgIndex = index - 1;
+
+                          if (msgIndex < chatProvider.messages.length) {
+                            final msg = chatProvider.messages[msgIndex];
+                            final isUser = msg['isUser'];
+                            final content = msg['text'];
+                            final isTrace = msg['isTrace'] ?? false;
+
+                            if (isUser) {
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 24),
+                                child: UserMessageBubble(content: content),
+                              );
+                            } else {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const AiMessageHeader(
+                                    name: 'Bulao Agent',
+                                    time: 'Just now',
+                                  ),
+                                  const SizedBox(height: 12),
+                                  AiResponseBubble(
+                                    content: content,
+                                    isTrace: isTrace,
+                                  ),
+                                  const SizedBox(height: 24),
+                                ],
+                              );
+                            }
+                          } else if (chatProvider.status ==
+                              ChatStatus.providersDiscovered) {
+                            return _buildProviderCards(chatProvider.providers);
+                          }
+                          return const SizedBox.shrink();
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                ChatInputBar(
+                  controller: _controller,
+                  onVoicePressed: _showVoiceRecordingSheet,
+                  onSend: () {
+                    if (_controller.text.trim().isNotEmpty) {
+                      chatProvider.handleUserMessage(_controller.text.trim());
+                      _controller.clear();
+                      FocusManager.instance.primaryFocus?.unfocus();
+                    }
+                  },
+                ),
               ],
             ),
-            ChatInputBar(onVoicePressed: _showVoiceRecordingSheet),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

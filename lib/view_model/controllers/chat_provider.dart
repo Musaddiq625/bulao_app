@@ -7,7 +7,13 @@ import 'package:bulao_app/view_model/services/provider_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
-enum ChatStatus { initial, processing, intentExtracted, providersDiscovered, failure }
+enum ChatStatus {
+  initial,
+  processing,
+  intentExtracted,
+  providersDiscovered,
+  failure,
+}
 
 class ChatProvider extends ChangeNotifier {
   final _providerService = ProviderService();
@@ -31,7 +37,8 @@ class ChatProvider extends ChangeNotifier {
 
   final List<Map<String, dynamic>> _messages = [
     {
-      "text": "Hello! I am your AI service coordinator. How can I help you today?",
+      "text":
+          "Hello! I am your AI service coordinator. How can I help you today?",
       "isUser": false,
     },
   ];
@@ -64,20 +71,28 @@ class ChatProvider extends ChangeNotifier {
 
       // Check for Redundancy Interrupt
       if (intent.intent == 'redundancy_conflict') {
-        debugPrint('Redundancy conflict detected: ${intent.clarificationMessage}');
+        debugPrint(
+          'Redundancy conflict detected: ${intent.clarificationMessage}',
+        );
         _messages.add({
-          "text": intent.clarificationMessage ?? "You already have a similar booking. Would you like to replace it?",
+          "text":
+              intent.clarificationMessage ??
+              "You already have a similar booking. Would you like to replace it?",
           "isUser": false,
         });
-        _status = ChatStatus.intentExtracted; // Stop here and wait for user reply
+        _status =
+            ChatStatus.intentExtracted; // Stop here and wait for user reply
         notifyListeners();
         return;
       }
 
       if (!intent.isComplete) {
-        debugPrint('Information missing. Asking: ${intent.clarificationMessage}');
+        debugPrint(
+          'Information missing. Asking: ${intent.clarificationMessage}',
+        );
         _messages.add({
-          "text": intent.clarificationMessage ??
+          "text":
+              intent.clarificationMessage ??
               "Could you provide more details (service, location, or time)?",
           "isUser": false,
         });
@@ -92,8 +107,11 @@ class ChatProvider extends ChangeNotifier {
         _messages.add({"text": intent.summaryMessage!, "isUser": false});
       }
 
-      debugPrint('Intent complete. Searching for ${intent.serviceType} in ${intent.location}');
-      _statusMessage = "Request confirmed. Searching for ${intent.serviceType}s in ${intent.location}...";
+      debugPrint(
+        'Intent complete. Searching for ${intent.serviceType} in ${intent.location}',
+      );
+      _statusMessage =
+          "Request confirmed. Searching for ${intent.serviceType}s in ${intent.location}...";
       _status = ChatStatus.processing;
       notifyListeners();
 
@@ -108,17 +126,21 @@ class ChatProvider extends ChangeNotifier {
 
       // Ensure Title Case for Firestore Query (e.g. "plumber" -> "Plumber")
       final category = intent.serviceType.isNotEmpty
-          ? intent.serviceType[0].toUpperCase() + intent.serviceType.substring(1).toLowerCase()
+          ? intent.serviceType[0].toUpperCase() +
+                intent.serviceType.substring(1).toLowerCase()
           : "Unknown";
 
       debugPrint('Querying Firestore for providers with category: $category');
-      final discoveredProviders = await _providerService.getProvidersByCategory(category);
+      final discoveredProviders = await _providerService.getProvidersByCategory(
+        category,
+      );
       debugPrint('Found ${discoveredProviders.length} providers in Firestore.');
 
       if (discoveredProviders.isEmpty) {
         debugPrint('No providers found for category: $category.');
         _messages.add({
-          "text": "I couldn't find any providers matching your request in ${intent.location}.",
+          "text":
+              "I couldn't find any providers matching your request in ${intent.location}.",
           "isUser": false,
         });
         _providers = [];
@@ -128,7 +150,8 @@ class ChatProvider extends ChangeNotifier {
       }
 
       _messages.add({
-        "text": "I found ${discoveredProviders.length} providers. Matchmaker Agent is selecting the best Top 3 available...",
+        "text":
+            "I found ${discoveredProviders.length} providers. Matchmaker Agent is selecting the best Top 3 available...",
         "isUser": false,
       });
       _providers = discoveredProviders;
@@ -144,7 +167,8 @@ class ChatProvider extends ChangeNotifier {
       // We already have userId and userBookings from Phase 1
       final Map<String, List<BookingModel>> providerBookingsMap = {};
       for (var provider in discoveredProviders) {
-        providerBookingsMap[provider.id] = await _bookingService.getProviderBookings(provider.id);
+        providerBookingsMap[provider.id] = await _bookingService
+            .getProviderBookings(provider.id);
       }
 
       debugPrint('Starting Matchmaker Agent selection...');
@@ -157,15 +181,20 @@ class ChatProvider extends ChangeNotifier {
         userBookings: userBookings,
         providerBookingsMap: providerBookingsMap,
       );
-      final recommendations = decision['recommendations'] as List<dynamic>? ?? [];
-      final overallAnalysis = decision['overall_analysis'] as String? ?? "Selected best Top 3 matches.";
+      final recommendations =
+          decision['recommendations'] as List<dynamic>? ?? [];
+      final overallAnalysis =
+          decision['overall_analysis'] as String? ??
+          "Selected best Top 3 matches.";
 
       final List<ProviderModel> topProviders = [];
-      String reasoningTrace = "✓ Understanding Request\n✓ Logic Check (Redundancy)\n✓ Discovering Providers\n✓ Matchmaker Analysis\n\n$overallAnalysis\n\nTop 3 Recommendations:";
+      String reasoningTrace =
+          "✓ Understanding Request\n✓ Logic Check (Redundancy)\n✓ Discovering Providers\n✓ Matchmaker Analysis\n\n$overallAnalysis\n\nTop 3 Recommendations:";
 
       for (var rec in recommendations.take(3)) {
         final providerId = rec['provider_id'];
-        final reasoningList = rec['reasoning'] as List<dynamic>? ?? ["Matched requirements"];
+        final reasoningList =
+            rec['reasoning'] as List<dynamic>? ?? ["Matched requirements"];
         final reasoning = reasoningList.join(", ");
 
         final provider = discoveredProviders.firstWhere(
@@ -175,7 +204,8 @@ class ChatProvider extends ChangeNotifier {
 
         if (!topProviders.contains(provider)) {
           topProviders.add(provider);
-          reasoningTrace += "\n\n${topProviders.length}. ${provider.name}\n- $reasoning";
+          reasoningTrace +=
+              "\n\n${topProviders.length}. ${provider.name}\n- $reasoning";
         }
       }
 
