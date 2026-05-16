@@ -1,5 +1,4 @@
 import 'package:bulao_app/config/routes/route_constants.dart';
-import 'package:bulao_app/view/booking/booking_view.dart';
 import 'package:bulao_app/view/chat/chat_view.dart';
 import 'package:bulao_app/view/my_bookings/my_bookings_view.dart';
 import 'package:bulao_app/view/profile/profile_view.dart';
@@ -19,10 +18,6 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
       return materialRoute(const HomeView());
     case RouteConstants.chat:
       return materialRoute(const ChatView());
-    case RouteConstants.booking:
-      return materialRoute(
-        BookingView(args: settings.arguments as Map<String, dynamic>),
-      );
     case RouteConstants.profile:
       return materialRoute(const ProfileView());
     case RouteConstants.myBookings:

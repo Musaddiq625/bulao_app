@@ -33,7 +33,7 @@ class RecentBookings extends StatelessWidget {
         ),
         GestureDetector(
           onTap: () {
-            Navigator.pushNamed(context, RouteConstants.booking);
+            Navigator.pushNamed(context, RouteConstants.myBookings);
           },
           child: Text(
             'See All Bookings',
