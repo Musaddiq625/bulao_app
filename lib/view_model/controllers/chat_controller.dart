@@ -167,8 +167,8 @@ class ChatController extends ChangeNotifier {
       // We already have userId and userBookings from Phase 1
       final Map<String, List<BookingModel>> providerBookingsMap = {};
       for (var provider in discoveredProviders) {
-        providerBookingsMap[provider.id] = await _bookingRepo
-            .getProviderBookings(provider.id);
+        providerBookingsMap[provider.uid] = await _bookingRepo
+            .getProviderBookings(provider.uid);
       }
 
       debugPrint('Starting Matchmaker Agent selection...');

@@ -111,7 +111,7 @@ class _BookingViewViewState extends State<_BookingViewView> {
             ),
             onPressed: () {
               context.read<BookingController>().confirmBooking(
-                providerId: provider.id,
+                providerId: provider.uid,
                 providerName: provider.name,
                 serviceType: serviceType,
                 scheduledTime: timeSlot,

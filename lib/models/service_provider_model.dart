@@ -1,37 +1,208 @@
-class ServiceProviderModel {
-  final String id;
-  final String name;
-  final String category;
-  final double rating;
-  final bool verified;
-  final double distanceKm;
-  final List<String> availableSlots;
-  final int completedJobs;
-  final String location;
+import 'package:cloud_firestore/cloud_firestore.dart';
 
-  ServiceProviderModel({
-    required this.id,
-    required this.name,
-    required this.category,
-    required this.rating,
-    required this.verified,
-    required this.distanceKm,
-    required this.availableSlots,
-    required this.completedJobs,
-    required this.location,
+enum ServiceCategory {
+  plumber,
+  electrician,
+  acTechnician,
+  mechanic,
+  cleaner,
+  tutor,
+  beautician,
+  carpenter,
+  painter,
+  driver,
+  applianceRepair,
+  other,
+}
+
+class ServiceProviderModel {
+  final String uid;
+  final String userId;
+
+  final String name;
+  final String? businessName;
+
+  final String phone;
+  final String? email;
+
+  /// default:
+  /// https://i.pravatar.cc/80
+  final String profileImage;
+
+  final String description;
+
+  /// services
+  final List<ServiceCategory> categories;
+
+  /// example:
+  /// ["AC Repair", "AC Installation"]
+  final List<String> services;
+
+  /// matching factors
+  final double rating;
+  final int totalReviews;
+
+  final double reliabilityScore;
+  final double onTimeScore;
+  final double cancellationRate;
+
+  /// pricing
+  final double basePrice;
+  final double hourlyRate;
+
+  final bool emergencyAvailable;
+
+  /// location
+  final double latitude;
+  final double longitude;
+
+  /// skills
+  final List<String> skills;
+
+  /// example:
+  /// [
+  ///   {
+  ///     "day": "Monday",
+  ///     "from": "09:00",
+  ///     "to": "13:00"
+  ///   }
+  /// ]
+  final List<Map<String, dynamic>> availability;
+
+  const ServiceProviderModel({
+    this.uid = '',
+    this.userId = '',
+    this.name = '',
+    this.businessName,
+    this.phone = '',
+    this.email,
+    this.profileImage = 'https://i.pravatar.cc/80',
+    this.description = '',
+    this.categories = const [],
+    this.services = const [],
+    this.rating = 0,
+    this.totalReviews = 0,
+    this.reliabilityScore = 0,
+    this.onTimeScore = 0,
+    this.cancellationRate = 0,
+    this.basePrice = 0,
+    this.hourlyRate = 0,
+    this.emergencyAvailable = false,
+    this.latitude = 0,
+    this.longitude = 0,
+    this.skills = const [],
+    this.availability = const [],
   });
 
-  factory ServiceProviderModel.fromFirestore(Map<String, dynamic> json, String id) {
+  factory ServiceProviderModel.fromJson(
+    Map<String, dynamic>? json, {
+    String uid = '',
+  }) {
     return ServiceProviderModel(
-      id: id,
-      name: json['name'] as String? ?? '',
-      category: json['category'] as String? ?? '',
-      rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
-      verified: json['verified'] as bool? ?? false,
-      distanceKm: (json['distance_km'] as num?)?.toDouble() ?? 0.0,
-      availableSlots: (json['available_slots'] as List<dynamic>?)?.map((e) => e as String).toList() ?? [],
-      completedJobs: json['completed_jobs'] as int? ?? 0,
-      location: json['location'] as String? ?? '',
+      uid: uid,
+
+      userId: json?['user_id'] ?? '',
+
+      name: json?['name'] ?? '',
+
+      businessName: json?['business_name'],
+
+      phone: json?['phone'] ?? '',
+
+      email: json?['email'],
+
+      profileImage: json?['profile_image'] ?? 'https://i.pravatar.cc/80',
+
+      description: json?['description'] ?? '',
+
+      categories: (json?['categories'] as List<dynamic>? ?? [])
+          .map(
+            (e) => ServiceCategory.values.firstWhere(
+              (x) => x.name == e,
+              orElse: () => ServiceCategory.other,
+            ),
+          )
+          .toList(),
+
+      services: List<String>.from(json?['services'] ?? []),
+
+      rating: (json?['rating'] as num?)?.toDouble() ?? 0,
+
+      totalReviews: json?['total_reviews'] ?? 0,
+
+      reliabilityScore: (json?['reliability_score'] as num?)?.toDouble() ?? 0,
+
+      onTimeScore: (json?['on_time_score'] as num?)?.toDouble() ?? 0,
+
+      cancellationRate: (json?['cancellation_rate'] as num?)?.toDouble() ?? 0,
+
+      basePrice: (json?['base_price'] as num?)?.toDouble() ?? 0,
+
+      hourlyRate: (json?['hourly_rate'] as num?)?.toDouble() ?? 0,
+
+      emergencyAvailable: json?['emergency_available'] ?? false,
+
+      latitude: (json?['latitude'] as num?)?.toDouble() ?? 0,
+
+      longitude: (json?['longitude'] as num?)?.toDouble() ?? 0,
+
+      skills: List<String>.from(json?['skills'] ?? []),
+
+      availability: List<Map<String, dynamic>>.from(
+        json?['availability'] ?? [],
+      ),
     );
+  }
+
+  factory ServiceProviderModel.fromFirestore(
+    DocumentSnapshot<Map<String, dynamic>> doc,
+  ) {
+    return ServiceProviderModel.fromJson(doc.data(), uid: doc.id);
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'user_id': userId,
+
+      'name': name,
+
+      'business_name': businessName,
+
+      'phone': phone,
+
+      'email': email,
+
+      'profile_image': profileImage,
+
+      'description': description,
+
+      'categories': categories.map((e) => e.name).toList(),
+
+      'services': services,
+
+      'rating': rating,
+
+      'total_reviews': totalReviews,
+
+      'reliability_score': reliabilityScore,
+
+      'on_time_score': onTimeScore,
+
+      'cancellation_rate': cancellationRate,
+
+      'base_price': basePrice,
+
+      'hourly_rate': hourlyRate,
+
+      'emergency_available': emergencyAvailable,
+
+      'latitude': latitude,
+
+      'longitude': longitude,
+
+      'skills': skills,
+
+      'availability': availability,
+    };
   }
 }
