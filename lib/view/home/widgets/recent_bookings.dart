@@ -33,7 +33,7 @@ class RecentBookings extends StatelessWidget {
         ),
         GestureDetector(
           onTap: () {
-            Navigator.pushNamed(context, RouteConstants.myBookings);
+            Navigator.pushNamed(context, RouteConstants.bookings);
           },
           child: Text(
             'See All Bookings',
@@ -47,7 +47,6 @@ class RecentBookings extends StatelessWidget {
       ],
     );
   }
-
 
   Widget _buildList(BuildContext context) {
     final List<Map<String, dynamic>> searches = [
@@ -103,9 +102,7 @@ class RecentBookings extends StatelessWidget {
               Expanded(
                 child: Text(
                   search['title'],
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyLarge?.copyWith(
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.w500,
                     fontSize: 15,
                   ),
@@ -119,4 +116,3 @@ class RecentBookings extends StatelessWidget {
     );
   }
 }
-

@@ -1,4 +1,5 @@
 import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/repo/service_provider_repo.dart';
 import 'package:bulao_app/view/home/widgets/home_action_cards.dart';
 import 'package:bulao_app/view/home/widgets/home_greeting.dart';
 import 'package:bulao_app/view/home/widgets/home_top_bar.dart';
@@ -12,6 +13,20 @@ class HomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () async {
+          await ServiceProviderRepo().seedProviders();
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Mock providers seeded successfully!'),
+              ),
+            );
+          }
+        },
+        backgroundColor: AppColors.primary,
+        child: const Icon(Icons.data_saver_on, color: Colors.white),
+      ),
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(

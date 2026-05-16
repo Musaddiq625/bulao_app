@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:bulao_app/models/booking_model.dart';
-import 'package:bulao_app/models/intent_model.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_ai/firebase_ai.dart';
@@ -74,9 +73,9 @@ Output ONLY JSON:
     );
   }
 
-  Future<IntentModel> extractIntent(
+  Future<Map<String, dynamic>> extractIntent(
     String userText, {
-    IntentModel? previousIntent,
+    Map<String, dynamic>? previousIntent,
     List<BookingModel> userBookings = const [],
   }) async {
     try {
@@ -90,7 +89,7 @@ Output ONLY JSON:
 
       if (previousIntent != null) {
         contextPrompt +=
-            "\nExisting slots: ${jsonEncode(previousIntent.toJson())}";
+            "\nExisting slots: ${jsonEncode(previousIntent)}";
       }
 
       final response = await _understandingModel.generateContent([
@@ -98,7 +97,7 @@ Output ONLY JSON:
       ]);
       final String responseText = response.text ?? '{}';
       debugPrint("Understanding Agent Output: $responseText");
-      return IntentModel.fromJson(jsonDecode(responseText));
+      return jsonDecode(responseText) as Map<String, dynamic>;
     } catch (e) {
       debugPrint("Error in Understanding Agent: $e");
       throw Exception("AI Understanding failed: $e");
@@ -106,7 +105,7 @@ Output ONLY JSON:
   }
 
   Future<Map<String, dynamic>> rankProviders(
-    IntentModel intent,
+    Map<String, dynamic> intent,
     List<ServiceProviderModel> providers, {
     List<BookingModel> userBookings = const [],
     Map<String, List<BookingModel>> providerBookingsMap = const {},
@@ -134,7 +133,7 @@ Output ONLY JSON:
 
       final prompt =
           '''
-User Intent: ${jsonEncode(intent.toJson())}
+User Intent: ${jsonEncode(intent)}
 User Existing Bookings: ${jsonEncode(userBookingsJson)}
 Candidate Providers: ${jsonEncode(providersJson)}
 ''';

@@ -1,10 +1,9 @@
 import 'package:bulao_app/models/booking_model.dart';
-import 'package:bulao_app/models/intent_model.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
-import 'package:bulao_app/repo/ai_service.dart';
+import 'package:bulao_app/view_model/services/ai_service.dart';
 import 'package:bulao_app/repo/booking_repo.dart';
 import 'package:bulao_app/repo/service_provider_repo.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:bulao_app/view_model/services/session_controller.dart';
 import 'package:flutter/foundation.dart';
 
 enum ChatStatus {
@@ -26,8 +25,8 @@ class ChatController extends ChangeNotifier {
   String _statusMessage = "";
   String get statusMessage => _statusMessage;
 
-  IntentModel? _currentIntent;
-  IntentModel? get currentIntent => _currentIntent;
+  Map<String, dynamic>? _currentIntent;
+  Map<String, dynamic>? get currentIntent => _currentIntent;
 
   List<ServiceProviderModel> _providers = [];
   List<ServiceProviderModel> get providers => _providers;
@@ -58,7 +57,9 @@ class ChatController extends ChangeNotifier {
       _statusMessage = "Analyzing request...";
       notifyListeners();
 
-      final userId = FirebaseAuth.instance.currentUser?.uid ?? 'guest_user';
+      final userId = SessionController().userModel.uid.isNotEmpty
+          ? SessionController().userModel.uid
+          : SessionController.sessionUid;
       final userBookings = await _bookingRepo.getUserBookings(userId);
 
       final intent = await _aiService.extractIntent(
@@ -67,16 +68,16 @@ class ChatController extends ChangeNotifier {
         userBookings: userBookings,
       );
       _currentIntent = intent;
-      debugPrint('Current gathered slots: ${intent.toJson()}');
+      debugPrint('Current gathered slots: $intent');
 
       // Check for Redundancy Interrupt
-      if (intent.intent == 'redundancy_conflict') {
+      if (intent['intent'] == 'redundancy_conflict') {
         debugPrint(
-          'Redundancy conflict detected: ${intent.clarificationMessage}',
+          'Redundancy conflict detected: ${intent['clarification_message']}',
         );
         _messages.add({
           "text":
-              intent.clarificationMessage ??
+              intent['clarification_message'] as String? ??
               "You already have a similar booking. Would you like to replace it?",
           "isUser": false,
         });
@@ -86,13 +87,17 @@ class ChatController extends ChangeNotifier {
         return;
       }
 
-      if (!intent.isComplete) {
+      final isComplete = (intent['service_type'] ?? 'Unknown') != 'Unknown' &&
+          (intent['location'] as String? ?? '').isNotEmpty &&
+          (intent['time'] as String? ?? '').isNotEmpty;
+
+      if (!isComplete) {
         debugPrint(
-          'Information missing. Asking: ${intent.clarificationMessage}',
+          'Information missing. Asking: ${intent['clarification_message']}',
         );
         _messages.add({
           "text":
-              intent.clarificationMessage ??
+              intent['clarification_message'] as String? ??
               "Could you provide more details (service, location, or time)?",
           "isUser": false,
         });
@@ -103,15 +108,18 @@ class ChatController extends ChangeNotifier {
       }
 
       // Phase 2: Confirming and Proceeding
-      if (intent.summaryMessage != null) {
-        _messages.add({"text": intent.summaryMessage!, "isUser": false});
+      if (intent['summary_message'] != null) {
+        _messages.add({"text": intent['summary_message'] as String, "isUser": false});
       }
 
+      final serviceType = intent['service_type'] as String? ?? 'Unknown';
+      final location = intent['location'] as String? ?? 'Unknown';
+
       debugPrint(
-        'Intent complete. Searching for ${intent.serviceType} in ${intent.location}',
+        'Intent complete. Searching for $serviceType in $location',
       );
       _statusMessage =
-          "Request confirmed. Searching for ${intent.serviceType}s in ${intent.location}...";
+          "Request confirmed. Searching for ${serviceType}s in $location...";
       _status = ChatStatus.processing;
       notifyListeners();
 
@@ -125,9 +133,10 @@ class ChatController extends ChangeNotifier {
       notifyListeners();
 
       // Ensure Title Case for Firestore Query (e.g. "plumber" -> "Plumber")
-      final category = intent.serviceType.isNotEmpty
-          ? intent.serviceType[0].toUpperCase() +
-                intent.serviceType.substring(1).toLowerCase()
+      final intentServiceType = intent['service_type'] as String? ?? "Unknown";
+      final category = intentServiceType.isNotEmpty
+          ? intentServiceType[0].toUpperCase() +
+                intentServiceType.substring(1).toLowerCase()
           : "Unknown";
 
       debugPrint('Querying Firestore for providers with category: $category');
@@ -140,7 +149,7 @@ class ChatController extends ChangeNotifier {
         debugPrint('No providers found for category: $category.');
         _messages.add({
           "text":
-              "I couldn't find any providers matching your request in ${intent.location}.",
+              "I couldn't find any providers matching your request in ${intent['location']}.",
           "isUser": false,
         });
         _providers = [];

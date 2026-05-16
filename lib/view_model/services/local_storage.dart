@@ -20,7 +20,7 @@ class LocalStorage {
 
   /// Clears the value associated with the given key from the local storage.
   ///
-  /// Returns a Future<bool> indicating the success of the operation.
+  /// Returns a `Future<bool>` indicating the success of the operation.
   Future<bool> clearValue(String key) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     return await prefs.remove(key);

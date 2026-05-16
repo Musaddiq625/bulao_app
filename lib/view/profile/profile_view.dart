@@ -1,4 +1,5 @@
 import 'package:bulao_app/config/routes/route_constants.dart';
+import 'package:bulao_app/components/network_image_widget.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/models/dispute_model.dart';
 import 'package:bulao_app/models/user_model.dart';
@@ -26,9 +27,15 @@ class _ProfileViewState extends State<ProfileView> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final user = Provider.of<SessionController>(context, listen: false).userModel;
+      final user = Provider.of<SessionController>(
+        context,
+        listen: false,
+      ).userModel;
       if (user.uid.isNotEmpty) {
-        Provider.of<DisputeController>(context, listen: false).fetchUserDisputes(user.uid);
+        Provider.of<DisputeController>(
+          context,
+          listen: false,
+        ).fetchUserDisputes(user.uid);
       }
     });
   }
@@ -39,7 +46,7 @@ class _ProfileViewState extends State<ProfileView> {
       path: _supportEmail,
       query: 'subject=Support Request from Bulao App',
     );
-    
+
     if (await canLaunchUrl(emailLaunchUri)) {
       await launchUrl(emailLaunchUri);
     } else {
@@ -67,13 +74,16 @@ class _ProfileViewState extends State<ProfileView> {
     return Consumer2<SessionController, DisputeController>(
       builder: (context, sessionController, disputeController, child) {
         final user = sessionController.userModel;
-        
+
         return Scaffold(
           backgroundColor: AppColors.background,
           body: SafeArea(
             child: SingleChildScrollView(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24.0,
+                  vertical: 16.0,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -124,7 +134,11 @@ class _ProfileViewState extends State<ProfileView> {
                 ),
               ],
             ),
-            child: const Icon(Icons.arrow_back_ios_new, size: 18, color: AppColors.textPrimary),
+            child: const Icon(
+              Icons.arrow_back_ios_new,
+              size: 18,
+              color: AppColors.textPrimary,
+            ),
           ),
         ),
         Text(
@@ -157,10 +171,11 @@ class _ProfileViewState extends State<ProfileView> {
                 ),
               ],
             ),
-            child: CircleAvatar(
-              radius: 54,
-              backgroundColor: Colors.white,
-              backgroundImage: NetworkImage(user.profileImage),
+            child: NetworkImageWidget(
+              imageUrl: user.profileImage,
+              width: 108,
+              height: 108,
+              isCircle: true,
             ),
           ),
           const SizedBox(height: 20),
@@ -227,7 +242,11 @@ class _ProfileViewState extends State<ProfileView> {
               color: Colors.white,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.star_rounded, color: Colors.orangeAccent, size: 30),
+            child: const Icon(
+              Icons.star_rounded,
+              color: Colors.orangeAccent,
+              size: 30,
+            ),
           ),
           const SizedBox(width: 20),
           Expanded(
@@ -289,7 +308,7 @@ class _ProfileViewState extends State<ProfileView> {
           _buildMinimalTile(
             'My Bookings',
             Icons.history_rounded,
-            () => Navigator.pushNamed(context, RouteConstants.myBookings),
+            () => Navigator.pushNamed(context, RouteConstants.bookings),
           ),
           _buildDivider(),
           _buildMinimalTile(
@@ -311,7 +330,13 @@ class _ProfileViewState extends State<ProfileView> {
   }
 
   Widget _buildDisputeCard(DisputeController disputeController) {
-    final activeDisputes = disputeController.disputes.where((d) => d.status != DisputeStatus.resolved && d.status != DisputeStatus.rejected).length;
+    final activeDisputes = disputeController.disputes
+        .where(
+          (d) =>
+              d.status != DisputeStatus.resolved &&
+              d.status != DisputeStatus.rejected,
+        )
+        .length;
 
     return Container(
       decoration: BoxDecoration(
@@ -331,18 +356,24 @@ class _ProfileViewState extends State<ProfileView> {
             'Open Disputes',
             Icons.gavel_rounded,
             () => Navigator.pushNamed(context, RouteConstants.disputes),
-            iconColor: activeDisputes > 0 ? AppColors.error : AppColors.textPrimary,
+            iconColor: activeDisputes > 0
+                ? AppColors.error
+                : AppColors.textPrimary,
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: activeDisputes > 0 ? AppColors.error.withValues(alpha: 0.1) : AppColors.background,
+                color: activeDisputes > 0
+                    ? AppColors.error.withValues(alpha: 0.1)
+                    : AppColors.background,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
                 '$activeDisputes Active',
                 style: GoogleFonts.outfit(
                   fontSize: 11,
-                  color: activeDisputes > 0 ? AppColors.error : AppColors.textHint,
+                  color: activeDisputes > 0
+                      ? AppColors.error
+                      : AppColors.textHint,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -390,7 +421,13 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
-  Widget _buildMinimalTile(String title, IconData icon, VoidCallback onTap, {Widget? trailing, Color? iconColor}) {
+  Widget _buildMinimalTile(
+    String title,
+    IconData icon,
+    VoidCallback onTap, {
+    Widget? trailing,
+    Color? iconColor,
+  }) {
     return ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
@@ -410,7 +447,9 @@ class _ProfileViewState extends State<ProfileView> {
           color: AppColors.textPrimary,
         ),
       ),
-      trailing: trailing ?? Icon(Icons.chevron_right_rounded, color: Colors.grey[300]),
+      trailing:
+          trailing ??
+          Icon(Icons.chevron_right_rounded, color: Colors.grey[300]),
     );
   }
 

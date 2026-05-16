@@ -21,8 +21,8 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
       return materialRoute(const ChatView());
     case RouteConstants.profile:
       return materialRoute(const ProfileView());
-    case RouteConstants.myBookings:
-      return materialRoute(const MyBookingsView());
+    case RouteConstants.bookings:
+      return materialRoute(const BookingsView());
     case RouteConstants.disputes:
       return materialRoute(const DisputeView());
     default:

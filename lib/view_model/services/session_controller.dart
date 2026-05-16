@@ -5,10 +5,16 @@ import 'package:bulao_app/repo/user_repo.dart';
 import 'package:flutter/material.dart';
 
 class SessionController extends ChangeNotifier {
+  static final SessionController _instance = SessionController._internal();
+  factory SessionController() => _instance;
+
+  SessionController._internal() {
+    initialization = _loadSessionData();
+  }
+
   final LocalStorage _localStorage = LocalStorage();
   final UserRepo _userRepo = UserRepo();
 
-  // Constant UID for this app session/demo as requested
   static const String sessionUid = '1234567890';
 
   UserModel _userModel = UserModel();
@@ -18,10 +24,6 @@ class SessionController extends ChangeNotifier {
   ValueNotifier<UserModel?> get userModelNotifier => _userModelNotifier;
 
   late Future<void> initialization;
-
-  SessionController() {
-    initialization = _loadSessionData();
-  }
 
   Future<void> _loadSessionData() async {
     try {

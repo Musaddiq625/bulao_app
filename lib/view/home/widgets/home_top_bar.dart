@@ -1,5 +1,5 @@
+import 'package:bulao_app/components/network_image_widget.dart';
 import 'package:bulao_app/config/routes/route_constants.dart';
-import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/view_model/services/session_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -69,15 +69,12 @@ class HomeTopBar extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: CircleAvatar(
-                  radius: 18,
-                  backgroundColor: AppColors.background,
-                  backgroundImage: user.profileImage.isNotEmpty
-                      ? NetworkImage(user.profileImage)
-                      : null,
-                  child: user.profileImage.isEmpty
-                      ? const Icon(Icons.person, size: 20)
-                      : null,
+                child: NetworkImageWidget(
+                  imageUrl: user.profileImage,
+                  width: 36,
+                  height: 36,
+                  isCircle: true,
+                  errorWidget: const Icon(Icons.person, size: 20),
                 ),
               ),
             );

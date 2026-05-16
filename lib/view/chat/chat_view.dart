@@ -68,11 +68,14 @@ class _ChatViewState extends State<ChatView> {
               onPressed: () {
                 Navigator.pushNamed(
                   context,
-                  RouteConstants.myBookings, // Note: This might need to be a different route in a real app
+                  RouteConstants
+                      .bookings, // Note: This might need to be a different route in a real app
                   arguments: {
                     'provider': p,
                     'time': 'Now',
-                    'service_type': p.categories.isNotEmpty ? p.categories.first.name : 'Service',
+                    'service_type': p.categories.isNotEmpty
+                        ? p.categories.first.name
+                        : 'Service',
                   },
                 );
               },

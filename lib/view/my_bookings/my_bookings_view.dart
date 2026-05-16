@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
-class MyBookingsView extends StatefulWidget {
-  const MyBookingsView({super.key});
+class BookingsView extends StatefulWidget {
+  const BookingsView({super.key});
 
   @override
-  State<MyBookingsView> createState() => _MyBookingsViewState();
+  State<BookingsView> createState() => _MyBookingsViewState();
 }
 
-class _MyBookingsViewState extends State<MyBookingsView> {
+class _MyBookingsViewState extends State<BookingsView> {
   @override
   void initState() {
     super.initState();
