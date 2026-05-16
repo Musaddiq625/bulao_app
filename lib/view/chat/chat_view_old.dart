@@ -1,5 +1,4 @@
 import 'package:bulao_app/view_model/controllers/chat_provider.dart';
-import 'package:bulao_app/view_model/di/locator.dart';
 import 'package:bulao_app/models/provider_model.dart';
 import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/view_model/services/mock_data_service.dart';
@@ -38,7 +37,7 @@ class _ChatViewOldViewState extends State<_ChatViewOldView> {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Populating mock data...')),
             );
-            await getIt<MockDataService>().populateMockProviders();
+            await MockDataService().populateMockProviders();
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(

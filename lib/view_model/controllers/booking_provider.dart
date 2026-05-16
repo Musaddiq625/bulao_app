@@ -1,5 +1,4 @@
 import 'package:bulao_app/models/booking_model.dart';
-import 'package:bulao_app/view_model/di/locator.dart';
 import 'package:bulao_app/view_model/services/booking_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
@@ -7,7 +6,7 @@ import 'package:flutter/foundation.dart';
 enum BookingStatus { initial, loading, success, failure }
 
 class BookingProvider extends ChangeNotifier {
-  final _bookingService = getIt.get<BookingService>();
+  final _bookingService = BookingService();
 
   BookingStatus _status = BookingStatus.initial;
   BookingStatus get status => _status;

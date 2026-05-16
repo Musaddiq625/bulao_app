@@ -1,7 +1,6 @@
 import 'package:bulao_app/models/booking_model.dart';
 import 'package:bulao_app/models/intent_model.dart';
 import 'package:bulao_app/models/provider_model.dart';
-import 'package:bulao_app/view_model/di/locator.dart';
 import 'package:bulao_app/view_model/services/ai_service.dart';
 import 'package:bulao_app/view_model/services/booking_service.dart';
 import 'package:bulao_app/view_model/services/provider_service.dart';
@@ -11,9 +10,9 @@ import 'package:flutter/foundation.dart';
 enum ChatStatus { initial, processing, intentExtracted, providersDiscovered, failure }
 
 class ChatProvider extends ChangeNotifier {
-  final _providerService = getIt.get<ProviderService>();
-  final _aiService = getIt.get<AiService>();
-  final _bookingService = getIt.get<BookingService>();
+  final _providerService = ProviderService();
+  final _aiService = AiService();
+  final _bookingService = BookingService();
 
   ChatStatus _status = ChatStatus.initial;
   ChatStatus get status => _status;
