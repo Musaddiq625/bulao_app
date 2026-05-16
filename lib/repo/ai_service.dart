@@ -81,7 +81,7 @@ Output ONLY JSON:
   }) async {
     try {
       final userBookingsJson = userBookings
-          .map((b) => "${b.scheduledTime} (${b.serviceType})")
+          .map((b) => "${b.scheduledAt} (${b.serviceName})")
           .toList();
 
       String contextPrompt = "User input: $userText";
@@ -121,7 +121,7 @@ Output ONLY JSON:
               "total_reviews": p.totalReviews,
               "existing_bookings":
                   providerBookingsMap[p.uid]
-                      ?.map((b) => b.scheduledTime)
+                      ?.map((b) => b.scheduledAt)
                       .toList() ??
                   [],
             },
@@ -129,7 +129,7 @@ Output ONLY JSON:
           .toList();
 
       final userBookingsJson = userBookings
-          .map((b) => b.scheduledTime)
+          .map((b) => b.scheduledAt)
           .toList();
 
       final prompt =

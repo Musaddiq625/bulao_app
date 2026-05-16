@@ -8,26 +8,28 @@ class BookingRepo {
   Future<BookingModel> createBooking({
     required String userId,
     required String providerId,
-    required String providerName,
-    required String serviceType,
-    required String scheduledTime,
-    String status = 'pending',
+    required String serviceName,
+    required DateTime scheduledAt,
+    String address = '',
+    double totalPrice = 0,
+    BookingStatus status = BookingStatus.confirmed,
   }) async {
     debugPrint('Creating booking record in Firestore...');
     final docRef = _firestore.collection('bookings').doc();
     
     final booking = BookingModel(
-      id: docRef.id,
+      bookingId: docRef.id,
       userId: userId,
       providerId: providerId,
-      providerName: providerName,
-      serviceType: serviceType,
-      scheduledTime: scheduledTime,
+      serviceName: serviceName,
+      scheduledAt: scheduledAt,
+      address: address,
+      totalPrice: totalPrice,
       status: status,
       createdAt: DateTime.now(),
     );
 
-    await docRef.set(booking.toFirestore());
+    await docRef.set(booking.toJson());
     debugPrint('Firestore document created at: ${docRef.path}');
 
     return booking;
@@ -43,7 +45,7 @@ class BookingRepo {
           .get();
 
       return snapshot.docs
-          .map((doc) => BookingModel.fromFirestore(doc.data(), doc.id))
+          .map((doc) => BookingModel.fromFirestore(doc))
           .toList();
     } catch (e) {
       debugPrint('Error fetching user bookings: $e');
@@ -60,7 +62,7 @@ class BookingRepo {
           .get();
 
       return snapshot.docs
-          .map((doc) => BookingModel.fromFirestore(doc.data(), doc.id))
+          .map((doc) => BookingModel.fromFirestore(doc))
           .toList();
     } catch (e) {
       debugPrint('Error fetching provider bookings: $e');

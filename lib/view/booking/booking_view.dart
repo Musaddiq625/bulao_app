@@ -44,11 +44,11 @@ class _BookingViewViewState extends State<_BookingViewView> {
       appBar: AppBar(title: const Text('Confirm Booking')),
       body: Consumer<BookingController>(
         builder: (context, bookingController, child) {
-          if (bookingController.status == BookingStatus.loading) {
+          if (bookingController.status == BookingUIStatus.loading) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (bookingController.status == BookingStatus.failure) {
+          if (bookingController.status == BookingUIStatus.failure) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
@@ -60,7 +60,7 @@ class _BookingViewViewState extends State<_BookingViewView> {
             });
           }
 
-          if (bookingController.status == BookingStatus.success) {
+          if (bookingController.status == BookingUIStatus.success) {
             return _buildSuccessView(bookingController.booking!);
           }
 
@@ -110,12 +110,19 @@ class _BookingViewViewState extends State<_BookingViewView> {
               foregroundColor: Colors.white,
             ),
             onPressed: () {
+              // Parse timeSlot to DateTime if possible, or use current time for demo
+              DateTime scheduledAt;
+              try {
+                scheduledAt = DateTime.parse(timeSlot);
+              } catch (e) {
+                scheduledAt = DateTime.now().add(const Duration(hours: 2));
+              }
+
               context.read<BookingController>().confirmBooking(
-                providerId: provider.uid,
-                providerName: provider.name,
-                serviceType: serviceType,
-                scheduledTime: timeSlot,
-              );
+                    providerId: provider.uid,
+                    serviceName: serviceType,
+                    scheduledAt: scheduledAt,
+                  );
             },
             child: const Text(
               'Confirm Booking',
@@ -141,7 +148,7 @@ class _BookingViewViewState extends State<_BookingViewView> {
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            Text('Booking ID: ${booking.id}'),
+            Text('Booking ID: ${booking.bookingId}'),
             const SizedBox(height: 32),
             const Text(
               'Scan to Verify Completion',
@@ -152,7 +159,7 @@ class _BookingViewViewState extends State<_BookingViewView> {
               padding: const EdgeInsets.all(16),
               color: Colors.white,
               child: QrImageView(
-                data: booking.id,
+                data: booking.bookingId,
                 version: QrVersions.auto,
                 size: 200.0,
               ),

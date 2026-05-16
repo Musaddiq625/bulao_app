@@ -7,9 +7,9 @@ import 'package:flutter/material.dart';
 class SessionController extends ChangeNotifier {
   final LocalStorage _localStorage = LocalStorage();
   final UserRepo _userRepo = UserRepo();
-  
+
   // Constant UID for this app session/demo as requested
-  static const String sessionUid = 'bepgTDmLjvbvYxC5rLdr53F1iWt2';
+  static const String sessionUid = '1234567890';
 
   UserModel _userModel = UserModel();
   UserModel get userModel => _userModel;
@@ -36,20 +36,20 @@ class SessionController extends ChangeNotifier {
 
       // 2. Fetch fresh user data from Firestore using the consistent UID
       String uid = _userModel.uid.isNotEmpty ? _userModel.uid : sessionUid;
-      
+
       UserModel? freshUser = await _userRepo.getUser(uid);
-      
+
       if (freshUser != null) {
         _userModel = freshUser;
         _userModelNotifier.value = _userModel;
-        
+
         // 3. Cache the fresh data in local storage
         await _localStorage.setValue('user', jsonEncode(_userModel.toJson()));
         debugPrint("User data updated from Firestore: $_userModel");
       } else {
         debugPrint("User document does not exist in Firestore for UID: $uid");
       }
-      
+
       notifyListeners();
     } catch (e) {
       debugPrint("Error loading user session: $e");
@@ -61,10 +61,7 @@ class SessionController extends ChangeNotifier {
       _userModel = userModel;
       _userModelNotifier.value = _userModel;
 
-      await _localStorage.setValue(
-        'user',
-        jsonEncode(userModel.toJson()),
-      );
+      await _localStorage.setValue('user', jsonEncode(userModel.toJson()));
       debugPrint("User data saved locally: $_userModel");
 
       if (userModel.uid.isNotEmpty) {

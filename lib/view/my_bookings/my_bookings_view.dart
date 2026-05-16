@@ -35,12 +35,12 @@ class _MyBookingsViewState extends State<MyBookingsView> {
       ),
       body: Consumer<BookingController>(
         builder: (context, provider, child) {
-          if (provider.status == BookingStatus.loading &&
+          if (provider.status == BookingUIStatus.loading &&
               provider.userBookings.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (provider.status == BookingStatus.failure &&
+          if (provider.status == BookingUIStatus.failure &&
               provider.userBookings.isEmpty) {
             return Center(
               child: Column(
@@ -147,7 +147,7 @@ class _BookingCard extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            booking.serviceType,
+                            booking.serviceName,
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -159,7 +159,7 @@ class _BookingCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        booking.providerName,
+                        'Provider ID: ${booking.providerId}',
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -175,7 +175,7 @@ class _BookingCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            booking.scheduledTime,
+                            DateFormat('hh:mm a').format(booking.scheduledAt),
                             style: const TextStyle(
                               color: Colors.grey,
                               fontSize: 13,
@@ -216,45 +216,41 @@ class _BookingCard extends StatelessWidget {
     );
   }
 
-  Color _getStatusColor(String status) {
-    switch (status.toLowerCase()) {
-      case 'confirmed':
+  Color _getStatusColor(BookingStatus status) {
+    switch (status) {
+      case BookingStatus.confirmed:
         return Colors.green;
-      case 'pending':
-        return Colors.orange;
-      case 'cancelled':
-        return Colors.red;
-      case 'completed':
+      case BookingStatus.completed:
         return Colors.blue;
-      default:
-        return Colors.grey;
+      case BookingStatus.cancelled:
+        return Colors.red;
+      case BookingStatus.disputed:
+        return Colors.orange;
     }
   }
 }
 
 class _StatusBadge extends StatelessWidget {
-  final String status;
+  final BookingStatus status;
 
   const _StatusBadge({required this.status});
 
   @override
   Widget build(BuildContext context) {
     Color color;
-    switch (status.toLowerCase()) {
-      case 'confirmed':
+    switch (status) {
+      case BookingStatus.confirmed:
         color = Colors.green;
         break;
-      case 'pending':
-        color = Colors.orange;
-        break;
-      case 'cancelled':
-        color = Colors.red;
-        break;
-      case 'completed':
+      case BookingStatus.completed:
         color = Colors.blue;
         break;
-      default:
-        color = Colors.grey;
+      case BookingStatus.cancelled:
+        color = Colors.red;
+        break;
+      case BookingStatus.disputed:
+        color = Colors.orange;
+        break;
     }
 
     return Container(
@@ -264,7 +260,7 @@ class _StatusBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        status.toUpperCase(),
+        status.name.toUpperCase(),
         style: TextStyle(
           color: color,
           fontSize: 10,

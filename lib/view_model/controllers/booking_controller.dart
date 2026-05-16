@@ -3,13 +3,13 @@ import 'package:bulao_app/repo/booking_repo.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
-enum BookingStatus { initial, loading, success, failure }
+enum BookingUIStatus { initial, loading, success, failure }
 
 class BookingController extends ChangeNotifier {
   final _bookingRepo = BookingRepo();
 
-  BookingStatus _status = BookingStatus.initial;
-  BookingStatus get status => _status;
+  BookingUIStatus _status = BookingUIStatus.initial;
+  BookingUIStatus get status => _status;
 
   BookingModel? _booking;
   BookingModel? get booking => _booking;
@@ -22,15 +22,16 @@ class BookingController extends ChangeNotifier {
 
   Future<void> confirmBooking({
     required String providerId,
-    required String providerName,
-    required String serviceType,
-    required String scheduledTime,
+    required String serviceName,
+    required DateTime scheduledAt,
+    String address = '',
+    double totalPrice = 0,
   }) async {
     debugPrint(
-      'Confirming booking for $providerName ($serviceType) at $scheduledTime',
+      'Confirming booking for $serviceName at $scheduledAt',
     );
     try {
-      _status = BookingStatus.loading;
+      _status = BookingUIStatus.loading;
       notifyListeners();
 
       final userId = FirebaseAuth.instance.currentUser?.uid ?? 'guest_user';
@@ -38,42 +39,43 @@ class BookingController extends ChangeNotifier {
       _booking = await _bookingRepo.createBooking(
         userId: userId,
         providerId: providerId,
-        providerName: providerName,
-        serviceType: serviceType,
-        scheduledTime: scheduledTime,
+        serviceName: serviceName,
+        scheduledAt: scheduledAt,
+        address: address,
+        totalPrice: totalPrice,
       );
 
-      debugPrint('Booking successful. ID: ${_booking?.id}');
-      _status = BookingStatus.success;
+      debugPrint('Booking successful. ID: ${_booking?.bookingId}');
+      _status = BookingUIStatus.success;
       notifyListeners();
     } catch (e) {
       debugPrint('Booking failed: $e');
       _error = e.toString();
-      _status = BookingStatus.failure;
+      _status = BookingUIStatus.failure;
       notifyListeners();
     }
   }
 
   Future<void> fetchUserBookings() async {
     try {
-      _status = BookingStatus.loading;
+      _status = BookingUIStatus.loading;
       notifyListeners();
 
       final userId = FirebaseAuth.instance.currentUser?.uid ?? 'guest_user';
       _userBookings = await _bookingRepo.getUserBookings(userId);
 
-      _status = BookingStatus.success;
+      _status = BookingUIStatus.success;
       notifyListeners();
     } catch (e) {
       debugPrint('Error fetching user bookings: $e');
       _error = e.toString();
-      _status = BookingStatus.failure;
+      _status = BookingUIStatus.failure;
       notifyListeners();
     }
   }
 
   void reset() {
-    _status = BookingStatus.initial;
+    _status = BookingUIStatus.initial;
     _booking = null;
     _error = null;
     notifyListeners();
