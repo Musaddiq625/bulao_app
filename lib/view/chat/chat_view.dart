@@ -9,10 +9,10 @@ import 'package:bulao_app/view/chat/widgets/voice_recording_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:bulao_app/view_model/controllers/chat_provider.dart';
+import 'package:bulao_app/view_model/controllers/chat_controller.dart';
 import 'package:bulao_app/models/provider_model.dart';
 import 'package:bulao_app/config/routes/route_constants.dart';
-import 'package:bulao_app/view_model/services/mock_data_service.dart';
+import 'package:bulao_app/repo/mock_data_service.dart';
 
 class ChatView extends StatefulWidget {
   const ChatView({super.key});

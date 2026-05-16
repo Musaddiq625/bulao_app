@@ -1,5 +1,5 @@
 import 'package:bulao_app/models/booking_model.dart';
-import 'package:bulao_app/view_model/controllers/booking_provider.dart';
+import 'package:bulao_app/view_model/controllers/booking_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';

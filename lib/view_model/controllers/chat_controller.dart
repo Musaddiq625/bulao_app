@@ -1,9 +1,9 @@
 import 'package:bulao_app/models/booking_model.dart';
 import 'package:bulao_app/models/intent_model.dart';
 import 'package:bulao_app/models/provider_model.dart';
-import 'package:bulao_app/view_model/services/ai_service.dart';
-import 'package:bulao_app/view_model/services/booking_service.dart';
-import 'package:bulao_app/view_model/services/provider_service.dart';
+import 'package:bulao_app/repo/ai_service.dart';
+import 'package:bulao_app/repo/booking_service.dart';
+import 'package:bulao_app/repo/provider_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 

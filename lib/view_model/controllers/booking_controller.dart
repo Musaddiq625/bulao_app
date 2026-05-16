@@ -1,5 +1,5 @@
 import 'package:bulao_app/models/booking_model.dart';
-import 'package:bulao_app/view_model/services/booking_service.dart';
+import 'package:bulao_app/repo/booking_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
