@@ -1,6 +1,6 @@
 import 'package:bulao_app/view_model/controllers/booking_controller.dart';
 import 'package:bulao_app/models/booking_model.dart';
-import 'package:bulao_app/models/provider_model.dart';
+import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -26,14 +26,14 @@ class _BookingViewView extends StatefulWidget {
 }
 
 class _BookingViewViewState extends State<_BookingViewView> {
-  late final ProviderModel provider;
+  late final ServiceProviderModel provider;
   late final String timeSlot;
   late final String serviceType;
 
   @override
   void initState() {
     super.initState();
-    provider = widget.args['provider'] as ProviderModel;
+    provider = widget.args['provider'] as ServiceProviderModel;
     timeSlot = widget.args['time'] as String;
     serviceType = widget.args['service_type'] as String;
   }

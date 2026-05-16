@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:bulao_app/models/booking_model.dart';
 import 'package:bulao_app/models/intent_model.dart';
-import 'package:bulao_app/models/provider_model.dart';
+import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_ai/firebase_ai.dart';
 
@@ -107,7 +107,7 @@ Output ONLY JSON:
 
   Future<Map<String, dynamic>> rankProviders(
     IntentModel intent,
-    List<ProviderModel> providers, {
+    List<ServiceProviderModel> providers, {
     List<BookingModel> userBookings = const [],
     Map<String, List<BookingModel>> providerBookingsMap = const {},
   }) async {

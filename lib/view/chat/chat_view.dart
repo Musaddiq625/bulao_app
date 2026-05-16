@@ -10,9 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:bulao_app/view_model/controllers/chat_controller.dart';
-import 'package:bulao_app/models/provider_model.dart';
+import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:bulao_app/config/routes/route_constants.dart';
-import 'package:bulao_app/repo/mock_data_service.dart';
 
 class ChatView extends StatefulWidget {
   const ChatView({super.key});
@@ -52,7 +51,7 @@ class _ChatViewState extends State<ChatView> {
     );
   }
 
-  Widget _buildProviderCards(List<ProviderModel> providers) {
+  Widget _buildProviderCards(List<ServiceProviderModel> providers) {
     return Column(
       children: providers.map((p) {
         return Card(
@@ -142,27 +141,6 @@ class _ChatViewState extends State<ChatView> {
               ],
             ),
           ),
-        ),
-      ),
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 80),
-        child: FloatingActionButton(
-          mini: true,
-          backgroundColor: Colors.orangeAccent,
-          onPressed: () async {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Populating mock data...')),
-            );
-            await MockDataService().populateMockProviders();
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Mock data populated successfully!'),
-                ),
-              );
-            }
-          },
-          child: const Icon(Icons.data_saver_on, color: Colors.white),
         ),
       ),
       body: Consumer<ChatController>(

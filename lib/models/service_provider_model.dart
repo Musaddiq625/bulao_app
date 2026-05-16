@@ -1,4 +1,4 @@
-class ProviderModel {
+class ServiceProviderModel {
   final String id;
   final String name;
   final String category;
@@ -9,7 +9,7 @@ class ProviderModel {
   final int completedJobs;
   final String location;
 
-  ProviderModel({
+  ServiceProviderModel({
     required this.id,
     required this.name,
     required this.category,
@@ -21,8 +21,8 @@ class ProviderModel {
     required this.location,
   });
 
-  factory ProviderModel.fromFirestore(Map<String, dynamic> json, String id) {
-    return ProviderModel(
+  factory ServiceProviderModel.fromFirestore(Map<String, dynamic> json, String id) {
+    return ServiceProviderModel(
       id: id,
       name: json['name'] as String? ?? '',
       category: json['category'] as String? ?? '',

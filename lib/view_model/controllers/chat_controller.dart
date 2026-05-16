@@ -1,9 +1,9 @@
 import 'package:bulao_app/models/booking_model.dart';
 import 'package:bulao_app/models/intent_model.dart';
-import 'package:bulao_app/models/provider_model.dart';
+import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:bulao_app/repo/ai_service.dart';
 import 'package:bulao_app/repo/booking_service.dart';
-import 'package:bulao_app/repo/provider_service.dart';
+import 'package:bulao_app/repo/service_provider_repo.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
@@ -16,7 +16,7 @@ enum ChatStatus {
 }
 
 class ChatController extends ChangeNotifier {
-  final _providerService = ProviderService();
+  final _providerRepo = ServiceProviderRepo();
   final _aiService = AiService();
   final _bookingService = BookingService();
 
@@ -29,8 +29,8 @@ class ChatController extends ChangeNotifier {
   IntentModel? _currentIntent;
   IntentModel? get currentIntent => _currentIntent;
 
-  List<ProviderModel> _providers = [];
-  List<ProviderModel> get providers => _providers;
+  List<ServiceProviderModel> _providers = [];
+  List<ServiceProviderModel> get providers => _providers;
 
   String? _error;
   String? get error => _error;
@@ -131,8 +131,8 @@ class ChatController extends ChangeNotifier {
           : "Unknown";
 
       debugPrint('Querying Firestore for providers with category: $category');
-      final discoveredProviders = await _providerService.getProvidersByCategory(
-        category,
+      final discoveredProviders = await _providerRepo.getServiceProviders(
+        category: category,
       );
       debugPrint('Found ${discoveredProviders.length} providers in Firestore.');
 
@@ -187,7 +187,7 @@ class ChatController extends ChangeNotifier {
           decision['overall_analysis'] as String? ??
           "Selected best Top 3 matches.";
 
-      final List<ProviderModel> topProviders = [];
+      final List<ServiceProviderModel> topProviders = [];
       String reasoningTrace =
           "✓ Understanding Request\n✓ Logic Check (Redundancy)\n✓ Discovering Providers\n✓ Matchmaker Analysis\n\n$overallAnalysis\n\nTop 3 Recommendations:";
 
