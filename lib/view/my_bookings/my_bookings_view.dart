@@ -3,6 +3,9 @@ import 'package:bulao_app/view_model/controllers/booking_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/config/routes/route_constants.dart';
 
 class BookingsView extends StatefulWidget {
   const BookingsView({super.key});
@@ -20,90 +23,132 @@ class _MyBookingsViewState extends State<BookingsView> {
     });
   }
 
+  Widget _buildTopBar(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          GestureDetector(
+            onTap: () => Navigator.pop(context),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.arrow_back_ios_new,
+                size: 18,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          Text(
+            'My Bookings',
+            style: GoogleFonts.outfit(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(width: 42), // Spacer to balance back button
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
-      appBar: AppBar(
-        title: const Text(
-          'My Bookings',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        elevation: 0,
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.black,
-      ),
-      body: Consumer<BookingController>(
-        builder: (context, provider, child) {
-          if (provider.status == BookingUIStatus.loading &&
-              provider.userBookings.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildTopBar(context),
+            Expanded(
+              child: Consumer<BookingController>(
+                builder: (context, provider, child) {
+                  if (provider.status == BookingUIStatus.loading &&
+                      provider.userBookings.isEmpty) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-          if (provider.status == BookingUIStatus.failure &&
-              provider.userBookings.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.error_outline, size: 60, color: Colors.red),
-                  const SizedBox(height: 16),
-                  Text(provider.error ?? 'Something went wrong'),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () => provider.fetchUserBookings(),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Theme.of(context).primaryColor,
-                      foregroundColor: Colors.white,
+                  if (provider.status == BookingUIStatus.failure &&
+                      provider.userBookings.isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.error_outline, size: 60, color: Colors.red),
+                          const SizedBox(height: 16),
+                          Text(provider.error ?? 'Something went wrong'),
+                          const SizedBox(height: 16),
+                          ElevatedButton(
+                            onPressed: () => provider.fetchUserBookings(),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                            ),
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
+                  if (provider.userBookings.isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.calendar_today_outlined,
+                            size: 80,
+                            color: Colors.grey[400],
+                          ),
+                          const SizedBox(height: 24),
+                          Text(
+                            'No bookings found',
+                            style: GoogleFonts.outfit(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Your scheduled services will appear here.',
+                            style: GoogleFonts.outfit(color: AppColors.textSecondary),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
+                  return RefreshIndicator(
+                    onRefresh: () => provider.fetchUserBookings(),
+                    child: ListView.builder(
+                      padding: const EdgeInsets.only(left: 24, right: 24, top: 8, bottom: 24),
+                      itemCount: provider.userBookings.length,
+                      itemBuilder: (context, index) {
+                        final booking = provider.userBookings[index];
+                        return _BookingCard(booking: booking);
+                      },
                     ),
-                    child: const Text('Retry'),
-                  ),
-                ],
+                  );
+                },
               ),
-            );
-          }
-
-          if (provider.userBookings.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.calendar_today_outlined,
-                    size: 80,
-                    color: Colors.grey[400],
-                  ),
-                  const SizedBox(height: 24),
-                  const Text(
-                    'No bookings found',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Your scheduled services will appear here.',
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          return RefreshIndicator(
-            onRefresh: () => provider.fetchUserBookings(),
-            child: ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: provider.userBookings.length,
-              itemBuilder: (context, index) {
-                final booking = provider.userBookings[index];
-                return _BookingCard(booking: booking);
-              },
             ),
-          );
-        },
+          ],
+        ),
       ),
     );
   }
@@ -114,119 +159,98 @@ class _BookingCard extends StatelessWidget {
 
   const _BookingCard({required this.booking});
 
+  IconData _getIconForService(String serviceName) {
+    final name = serviceName.toLowerCase();
+    if (name.contains('clean')) return Icons.cleaning_services_outlined;
+    if (name.contains('electric')) return Icons.electrical_services_outlined;
+    if (name.contains('plumb')) return Icons.plumbing_outlined;
+    if (name.contains('paint')) return Icons.format_paint_outlined;
+    if (name.contains('repair') || name.contains('ac')) return Icons.build_outlined;
+    return Icons.handyman_outlined;
+  }
+
   @override
   Widget build(BuildContext context) {
     final dateFormat = DateFormat('MMM dd, yyyy');
+    final icon = _getIconForService(booking.serviceName);
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: IntrinsicHeight(
-          child: Row(
-            children: [
-              Container(width: 6, color: _getStatusColor(booking.status)),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    return GestureDetector(
+      onTap: () {
+        Navigator.pushNamed(
+          context,
+          RouteConstants.bookingDetail,
+          arguments: booking,
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.02),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF1F1F1),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Icon(icon, size: 24, color: AppColors.textPrimary),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    booking.serviceName,
+                    style: GoogleFonts.outfit(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            booking.serviceName,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.blueAccent,
-                            ),
-                          ),
-                          _StatusBadge(status: booking.status),
-                        ],
+                      Icon(
+                        Icons.calendar_today_outlined, 
+                        size: 14, 
+                        color: AppColors.textSecondary.withValues(alpha: 0.6),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(width: 6),
                       Text(
-                        'Provider ID: ${booking.providerId}',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                        dateFormat.format(booking.scheduledAt),
+                        style: GoogleFonts.outfit(
+                          fontSize: 13,
+                          color: AppColors.textSecondary.withValues(alpha: 0.8),
+                          fontWeight: FontWeight.w500,
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.access_time,
-                            size: 16,
-                            color: Colors.grey,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            DateFormat('hh:mm a').format(booking.scheduledAt),
-                            style: const TextStyle(
-                              color: Colors.grey,
-                              fontSize: 13,
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          const Icon(
-                            Icons.calendar_month,
-                            size: 16,
-                            color: Colors.grey,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            dateFormat.format(booking.createdAt),
-                            style: const TextStyle(
-                              color: Colors.grey,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
                       ),
                     ],
                   ),
-                ),
+                ],
               ),
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Icon(
-                  Icons.arrow_forward_ios,
-                  size: 16,
-                  color: Colors.grey[400],
-                ),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 12),
+            _StatusBadge(status: booking.status),
+          ],
         ),
       ),
     );
-  }
-
-  Color _getStatusColor(BookingStatus status) {
-    switch (status) {
-      case BookingStatus.confirmed:
-        return Colors.green;
-      case BookingStatus.completed:
-        return Colors.blue;
-      case BookingStatus.cancelled:
-        return Colors.red;
-      case BookingStatus.disputed:
-        return Colors.orange;
-    }
   }
 }
 
@@ -235,18 +259,23 @@ class _StatusBadge extends StatelessWidget {
 
   const _StatusBadge({required this.status});
 
+  String _capitalize(String text) {
+    if (text.isEmpty) return text;
+    return text[0].toUpperCase() + text.substring(1).toLowerCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     Color color;
     switch (status) {
       case BookingStatus.confirmed:
-        color = Colors.green;
+        color = AppColors.success;
         break;
       case BookingStatus.completed:
-        color = Colors.blue;
+        color = AppColors.secondary;
         break;
       case BookingStatus.cancelled:
-        color = Colors.red;
+        color = AppColors.error;
         break;
       case BookingStatus.disputed:
         color = Colors.orange;
@@ -254,17 +283,17 @@ class _StatusBadge extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        status.name.toUpperCase(),
-        style: TextStyle(
+        _capitalize(status.name),
+        style: GoogleFonts.outfit(
           color: color,
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
