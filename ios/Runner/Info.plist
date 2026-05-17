@@ -71,5 +71,9 @@
 		<string>https</string>
 		<string>mailto</string>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>This app needs access to your location to fetch nearby home service providers and set your service address.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>This app needs access to your location to track booking status and set your service address.</string>
 </dict>
 </plist>

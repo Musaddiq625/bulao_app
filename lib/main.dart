@@ -4,6 +4,7 @@ import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/view_model/controllers/booking_controller.dart';
 import 'package:bulao_app/view_model/controllers/chat_controller.dart';
 import 'package:bulao_app/view_model/controllers/dispute_controller.dart';
+import 'package:bulao_app/view_model/controllers/location_controller.dart';
 import 'package:bulao_app/view_model/services/session_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -18,6 +19,7 @@ void main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => SessionController()),
+        ChangeNotifierProvider(create: (_) => LocationController()),
         ChangeNotifierProvider(create: (_) => BookingController()),
         ChangeNotifierProvider(create: (_) => ChatController()),
         ChangeNotifierProvider(create: (_) => DisputeController()),

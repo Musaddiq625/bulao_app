@@ -77,6 +77,28 @@ class SessionController extends ChangeNotifier {
     }
   }
 
+  /// Updates the user's location coordinates locally (in local storage and state)
+  /// and remotely in Firestore using the UserRepo.
+  Future<void> updateUserLocation(double latitude, double longitude) async {
+    try {
+      _userModel = _userModel.copyWith(latitude: latitude, longitude: longitude);
+      _userModelNotifier.value = _userModel;
+
+      // 1. Cache the updated model in local storage
+      await _localStorage.setValue('user', jsonEncode(_userModel.toJson()));
+      debugPrint("User location updated locally: ($latitude, $longitude)");
+
+      // 2. Update Firestore using the UID
+      String uid = _userModel.uid.isNotEmpty ? _userModel.uid : sessionUid;
+      await _userRepo.updateUserLocation(uid, latitude, longitude);
+      debugPrint("User location updated in Firestore for UID: $uid");
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error updating user location: $e");
+    }
+  }
+
   Future<void> clearUserFromPreference() async {
     _userModel = UserModel();
     _userModelNotifier.value = null;
