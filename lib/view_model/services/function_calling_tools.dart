@@ -120,6 +120,12 @@ class FunctionCallingTools {
     },
   );
 
+  static final getRecentBookingsTool = FunctionDeclaration(
+    'get_recent_bookings',
+    'Fetch the user\'s most recent bookings. Use this to automatically find the booking ID and service details when a user wants to raise a dispute or inquire about a past service. NEVER ask the user for a Booking ID.',
+    parameters: {},
+  );
+
   /// Group all tools to pass to the GenerativeModel
   static List<Tool> get allTools => [
     Tool.functionDeclarations([
@@ -129,6 +135,7 @@ class FunctionCallingTools {
       cancelBookingTool,
       completeServiceAndRateTool,
       raiseDisputeTool,
+      getRecentBookingsTool,
     ]),
   ];
 
@@ -300,6 +307,26 @@ class FunctionCallingTools {
           return {
             'status': 'success',
             'message': 'Dispute raised and assigned to resolution team.',
+          };
+
+        case 'get_recent_bookings':
+          final userId = SessionController().userModel.uid.isNotEmpty
+              ? SessionController().userModel.uid
+              : SessionController.sessionUid;
+          
+          final bookings = await _bookingRepo.getUserBookings(userId);
+
+          return {
+            'status': 'success',
+            'bookings': bookings.take(5).map((b) {
+              return {
+                'bookingId': b.bookingId,
+                'serviceName': b.serviceName,
+                'scheduledTime': b.scheduledAt.toIso8601String(),
+                'status': b.status.name,
+                'providerId': b.providerId,
+              };
+            }).toList(),
           };
 
         default:
