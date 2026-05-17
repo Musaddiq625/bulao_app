@@ -3,6 +3,7 @@ import 'package:bulao_app/models/dispute_model.dart';
 import 'package:bulao_app/repo/booking_repo.dart';
 import 'package:bulao_app/repo/dispute_repo.dart';
 import 'package:bulao_app/repo/service_provider_repo.dart';
+import 'package:bulao_app/view_model/services/session_controller.dart';
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:flutter/foundation.dart';
 
@@ -202,7 +203,9 @@ class FunctionCallingTools {
           };
 
         case 'book_service':
-          final userId = call.args['userId'] as String;
+          final userId = SessionController().userModel.uid.isNotEmpty
+              ? SessionController().userModel.uid
+              : SessionController.sessionUid;
           final providerId = call.args['providerId'] as String;
           final serviceName = call.args['serviceName'] as String;
           final timeStr = call.args['scheduledTime'] as String;
@@ -268,7 +271,9 @@ class FunctionCallingTools {
 
         case 'raise_dispute':
           final bookingId = call.args['bookingId'] as String;
-          final userId = call.args['userId'] as String;
+          final userId = SessionController().userModel.uid.isNotEmpty
+              ? SessionController().userModel.uid
+              : SessionController.sessionUid;
           final providerId = call.args['providerId'] as String;
           final typeStr = call.args['type'] as String;
           final title = call.args['title'] as String;
