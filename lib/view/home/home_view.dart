@@ -13,25 +13,28 @@ class HomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          await ServiceProviderRepo().seedProviders();
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Mock providers seeded successfully!'),
-              ),
-            );
-          }
-        },
-        backgroundColor: AppColors.primary,
-        child: const Icon(Icons.data_saver_on, color: Colors.white),
-      ),
+      // floatingActionButton: FloatingActionButton(
+      //   onPressed: () async {
+      //     await ServiceProviderRepo().seedProviders();
+      //     if (context.mounted) {
+      //       ScaffoldMessenger.of(context).showSnackBar(
+      //         const SnackBar(
+      //           content: Text('Mock providers seeded successfully!'),
+      //         ),
+      //       );
+      //     }
+      //   },
+      //   backgroundColor: AppColors.primary,
+      //   child: const Icon(Icons.data_saver_on, color: Colors.white),
+      // ),
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 24.0,
+              vertical: 16.0,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: const [
@@ -43,7 +46,6 @@ class HomeView extends StatelessWidget {
                 SizedBox(height: 48),
                 RecentBookings(),
               ],
-
             ),
           ),
         ),
@@ -51,4 +53,3 @@ class HomeView extends StatelessWidget {
     );
   }
 }
-
