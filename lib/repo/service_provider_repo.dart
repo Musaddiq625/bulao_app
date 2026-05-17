@@ -273,9 +273,49 @@ class ServiceProviderRepo {
         basePrice: 1500,
         hourlyRate: 800,
         emergencyAvailable: false,
-        latitude: 31.4500,
+        latitude: 31.4500, // Lahore
         longitude: 74.3000,
         skills: ['Inverter AC Expert', 'Duct Cleaning'],
+      ),
+      // Islamabad AC Technician
+      ServiceProviderModel(
+        name: 'Tariq Mehmood',
+        businessName: 'Capital Coolers',
+        phone: '03331112222',
+        email: 'tariq@capitalcoolers.com',
+        profileImage: 'https://i.pravatar.cc/150?u=tariq_m',
+        description: 'Islamabad\'s top rated AC repair and maintenance.',
+        categories: [ServiceCategory.acTechnician],
+        services: ['AC Servicing', 'AC Installation'],
+        rating: 4.8,
+        totalReviews: 45,
+        reliabilityScore: 0.96,
+        basePrice: 2000,
+        hourlyRate: 1000,
+        emergencyAvailable: true,
+        latitude: 33.6844, // Islamabad
+        longitude: 73.0479,
+        skills: ['Split AC', 'Window AC'],
+      ),
+      // Hyderabad AC Technician
+      ServiceProviderModel(
+        name: 'Kamran Sindhi',
+        businessName: 'Hyderabad Chillers',
+        phone: '03114449999',
+        email: 'kamran@hydchillers.com',
+        profileImage: 'https://i.pravatar.cc/150?u=kamran_s',
+        description: 'Fast and reliable AC services across Hyderabad.',
+        categories: [ServiceCategory.acTechnician],
+        services: ['AC Servicing', 'Gas Refill'],
+        rating: 4.6,
+        totalReviews: 32,
+        reliabilityScore: 0.92,
+        basePrice: 1200,
+        hourlyRate: 700,
+        emergencyAvailable: false,
+        latitude: 25.3960, // Hyderabad
+        longitude: 68.3578,
+        skills: ['Gas Refill Specialist'],
       ),
       // Cleaners
       ServiceProviderModel(
@@ -293,7 +333,7 @@ class ServiceProviderRepo {
         basePrice: 2000,
         hourlyRate: 1000,
         emergencyAvailable: false,
-        latitude: 31.5500,
+        latitude: 31.5500, // Lahore
         longitude: 74.4000,
         skills: ['Organic Products', 'Fast Service'],
       ),
@@ -313,7 +353,7 @@ class ServiceProviderRepo {
         basePrice: 1000,
         hourlyRate: 600,
         emergencyAvailable: true,
-        latitude: 31.5000,
+        latitude: 31.5000, // Lahore
         longitude: 74.3300,
         skills: ['Engine Specialist', 'Diagnostic Expert'],
       ),
