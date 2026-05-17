@@ -10,7 +10,10 @@ class UserRepo {
   Future<void> saveUser(UserModel user) async {
     try {
       debugPrint('Saving user to Firestore: ${user.uid}');
-      await _firestore.collection(collectionPath).doc(user.uid).set(user.toJson(), SetOptions(merge: true));
+      await _firestore
+          .collection(collectionPath)
+          .doc(user.uid)
+          .set(user.toJson(), SetOptions(merge: true));
     } catch (e) {
       debugPrint('Error saving user: $e');
       rethrow;
@@ -28,6 +31,61 @@ class UserRepo {
       return null;
     } catch (e) {
       debugPrint('Error fetching user: $e');
+      rethrow;
+    }
+  }
+
+  /// Real-time stream of a user's data
+  Stream<UserModel?> getUserStream(String uid) {
+    return _firestore.collection(collectionPath).doc(uid).snapshots().map((
+      doc,
+    ) {
+      if (!doc.exists) return null;
+      return UserModel.fromFirestore(doc);
+    });
+  }
+
+  /// Updates the user's location coordinates dynamically
+  Future<void> updateUserLocation(
+    String uid,
+    double latitude,
+    double longitude,
+  ) async {
+    debugPrint('Updating location for user $uid to ($latitude, $longitude)');
+    try {
+      await _firestore.collection(collectionPath).doc(uid).update({
+        'latitude': latitude,
+        'longitude': longitude,
+      });
+      debugPrint('User location updated successfully.');
+    } catch (e) {
+      debugPrint('Error updating user location: $e');
+      rethrow;
+    }
+  }
+
+  /// Updates the customer's average rating based on service feedback loops
+  Future<void> updateUserRating(String uid, double rating) async {
+    debugPrint('Updating user rating for $uid to: $rating');
+    try {
+      await _firestore.collection(collectionPath).doc(uid).update({
+        'user_rating': rating,
+      });
+      debugPrint('User rating updated successfully.');
+    } catch (e) {
+      debugPrint('Error updating user rating: $e');
+      rethrow;
+    }
+  }
+
+  /// Deletes a user profile from database
+  Future<void> deleteUser(String uid) async {
+    debugPrint('Deleting user profile $uid from Firestore...');
+    try {
+      await _firestore.collection(collectionPath).doc(uid).delete();
+      debugPrint('User deleted successfully.');
+    } catch (e) {
+      debugPrint('Error deleting user: $e');
       rethrow;
     }
   }

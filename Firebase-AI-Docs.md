@@ -684,7 +684,7 @@ gemini-3-pro-image-preview (aka "Nano Banana Pro")
 gemini-3.1-flash-image-preview (aka "Nano Banana 2")
 gemini-2.5-pro
 gemini-2.5-flash
-gemini-2.5-flash-lite
+gemini-3-flash-preview
 Supported languages
 
 See supported languages for Gemini models.
@@ -878,7 +878,7 @@ gemini-3-flash-preview
 gemini-3.1-flash-lite
 gemini-2.5-pro
 gemini-2.5-flash
-gemini-2.5-flash-lite
+gemini-3-flash-preview
 Supported languages
 
 See supported languages for Gemini models.

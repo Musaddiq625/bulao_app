@@ -21,7 +21,6 @@ class ChatView extends StatefulWidget {
 }
 
 class _ChatViewState extends State<ChatView> {
-  String selectedModel = 'Gemini 3.1 Flash-Lite';
   final TextEditingController _controller = TextEditingController();
 
   void _showVoiceRecordingSheet() {
@@ -39,13 +38,14 @@ class _ChatViewState extends State<ChatView> {
   }
 
   void _showModelSelectionSheet() {
+    final chatController = Provider.of<ChatController>(context, listen: false);
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) => ModelSelectionSheet(
-        selectedModel: selectedModel,
+        selectedModel: chatController.selectedModel,
         onModelSelected: (model) {
-          setState(() => selectedModel = model);
+          chatController.updateModel(model);
         },
       ),
     );
@@ -94,6 +94,7 @@ class _ChatViewState extends State<ChatView> {
 
   @override
   Widget build(BuildContext context) {
+    final chatController = Provider.of<ChatController>(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -127,7 +128,7 @@ class _ChatViewState extends State<ChatView> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  selectedModel,
+                  chatController.selectedModel,
                   style: GoogleFonts.outfit(
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
