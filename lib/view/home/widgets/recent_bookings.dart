@@ -1,6 +1,5 @@
 import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
-import 'package:bulao_app/models/booking_model.dart';
 import 'package:bulao_app/view_model/controllers/booking_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -24,7 +23,7 @@ class _RecentBookingsState extends State<RecentBookings> {
 
   Map<String, dynamic> _getServiceStyle(String serviceName, int index) {
     final name = serviceName.toLowerCase();
-    
+
     IconData icon = Icons.handyman_outlined;
     Color color = AppColors.primary;
 
@@ -44,7 +43,11 @@ class _RecentBookingsState extends State<RecentBookings> {
       icon = Icons.build_outlined;
       color = Colors.teal;
     } else {
-      final colors = [AppColors.primary, const Color(0xFFF1F1F1), AppColors.secondary];
+      final colors = [
+        AppColors.primary,
+        const Color(0xFFF1F1F1),
+        AppColors.secondary,
+      ];
       color = colors[index % colors.length];
       if (color == const Color(0xFFF1F1F1)) {
         icon = Icons.home_repair_service_outlined;
@@ -54,11 +57,7 @@ class _RecentBookingsState extends State<RecentBookings> {
     final isLight = color == const Color(0xFFF1F1F1);
     final iconColor = isLight ? Colors.black87 : Colors.white;
 
-    return {
-      'icon': icon,
-      'color': color,
-      'iconColor': iconColor,
-    };
+    return {'icon': icon, 'color': color, 'iconColor': iconColor};
   }
 
   @override
@@ -106,7 +105,8 @@ class _RecentBookingsState extends State<RecentBookings> {
   Widget _buildList(BuildContext context) {
     return Consumer<BookingController>(
       builder: (context, provider, child) {
-        if (provider.status == BookingUIStatus.loading && provider.userBookings.isEmpty) {
+        if (provider.status == BookingUIStatus.loading &&
+            provider.userBookings.isEmpty) {
           return const Center(
             child: Padding(
               padding: EdgeInsets.all(24.0),
@@ -132,7 +132,11 @@ class _RecentBookingsState extends State<RecentBookings> {
             ),
             child: Column(
               children: [
-                Icon(Icons.calendar_today_outlined, size: 48, color: Colors.grey[300]),
+                Icon(
+                  Icons.calendar_today_outlined,
+                  size: 48,
+                  color: Colors.grey[300],
+                ),
                 const SizedBox(height: 16),
                 Text(
                   'No recent bookings',
@@ -158,14 +162,17 @@ class _RecentBookingsState extends State<RecentBookings> {
             return GestureDetector(
               onTap: () {
                 Navigator.pushNamed(
-                  context, 
+                  context,
                   RouteConstants.bookingDetail,
                   arguments: booking,
                 );
               },
               child: Container(
                 margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
@@ -185,7 +192,11 @@ class _RecentBookingsState extends State<RecentBookings> {
                         color: style['color'],
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(style['icon'], size: 20, color: style['iconColor']),
+                      child: Icon(
+                        style['icon'],
+                        size: 20,
+                        color: style['iconColor'],
+                      ),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -198,7 +209,11 @@ class _RecentBookingsState extends State<RecentBookings> {
                         ),
                       ),
                     ),
-                    Icon(Icons.chevron_right, color: Colors.grey[300], size: 20),
+                    Icon(
+                      Icons.chevron_right,
+                      color: Colors.grey[300],
+                      size: 20,
+                    ),
                   ],
                 ),
               ),
