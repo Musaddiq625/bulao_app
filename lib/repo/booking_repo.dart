@@ -41,6 +41,13 @@ class BookingRepo {
       await docRef.set(booking.toJson());
       debugPrint('Firestore document created at: ${docRef.path}');
 
+      // Log user booking activity performance silently
+      await _logUserPerformance(userId, docRef.id, 'booking_created', details: {
+        'service_name': serviceName,
+        'provider_id': providerId,
+        'scheduled_at': scheduledAt.toIso8601String(),
+      });
+
       return booking;
     } catch (e) {
       debugPrint('Error creating booking: $e');
@@ -188,6 +195,7 @@ class BookingRepo {
   ) async {
     debugPrint('Updating booking $bookingId status to: ${status.name}');
     try {
+      final booking = await getBookingById(bookingId);
       final updates = <String, dynamic>{
         'status': status.name,
       };
@@ -198,6 +206,19 @@ class BookingRepo {
 
       await _firestore.collection('bookings').doc(bookingId).update(updates);
       debugPrint('Booking status updated successfully.');
+
+      if (booking != null) {
+        String action = 'booking_updated';
+        if (status == BookingStatus.cancelled) {
+          action = 'booking_cancelled';
+        } else if (status == BookingStatus.completed) {
+          action = 'booking_completed';
+        }
+        await _logUserPerformance(booking.userId, bookingId, action, details: {
+          'previous_status': booking.status.name,
+          'new_status': status.name,
+        });
+      }
     } catch (e) {
       debugPrint('Error updating booking status: $e');
       rethrow;
@@ -236,6 +257,7 @@ class BookingRepo {
   ) async {
     debugPrint('Updating details for booking $bookingId...');
     try {
+      final booking = await getBookingById(bookingId);
       // Map Dart DateTime to Firestore Timestamp
       final processedUpdates = updates.map((key, value) {
         if (value is DateTime) {
@@ -246,6 +268,10 @@ class BookingRepo {
 
       await _firestore.collection('bookings').doc(bookingId).update(processedUpdates);
       debugPrint('Booking details updated successfully.');
+
+      if (booking != null) {
+        await _logUserPerformance(booking.userId, bookingId, 'booking_updated', details: updates);
+      }
     } catch (e) {
       debugPrint('Error updating booking details: $e');
       rethrow;
@@ -260,6 +286,61 @@ class BookingRepo {
       debugPrint('Booking deleted successfully.');
     } catch (e) {
       debugPrint('Error deleting booking: $e');
+      rethrow;
+    }
+  }
+
+  /// Logs performance activity of the user silently to Firestore.
+  Future<void> _logUserPerformance(
+    String userId,
+    String bookingId,
+    String action, {
+    Map<String, dynamic>? details,
+  }) async {
+    try {
+      await _firestore.collection('user_performance_history').add({
+        'user_id': userId,
+        'booking_id': bookingId,
+        'action': action,
+        'timestamp': FieldValue.serverTimestamp(),
+        'details': details ?? {},
+      });
+      debugPrint('Logged performance event: $action for user $userId');
+    } catch (e) {
+      debugPrint('Error logging user performance: $e');
+    }
+  }
+
+  /// Checks if the user has any cancelled booking, and at least one other active or completed booking.
+  Future<bool> hasUserCancelledAndSwitched(String userId) async {
+    try {
+      final bookings = await getUserBookings(userId);
+      final hasCancellation = bookings.any((b) => b.status == BookingStatus.cancelled);
+      final hasOtherActiveOrCompleted = bookings.any((b) => 
+          b.status == BookingStatus.confirmed || b.status == BookingStatus.completed);
+      return hasCancellation && hasOtherActiveOrCompleted;
+    } catch (e) {
+      debugPrint('Error checking user cancellation/switching history: $e');
+      return false;
+    }
+  }
+
+  /// Records the user's feedback when they switch a provider.
+  Future<void> recordSwitchFeedback({
+    required String userId,
+    required String reason,
+    String? explanation,
+  }) async {
+    try {
+      await _firestore.collection('switch_feedbacks').add({
+        'user_id': userId,
+        'reason': reason,
+        'explanation': explanation ?? '',
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+      debugPrint('Logged switch feedback for user $userId: reason=$reason');
+    } catch (e) {
+      debugPrint('Error recording switch feedback: $e');
       rethrow;
     }
   }

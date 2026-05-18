@@ -83,7 +83,7 @@ class BookingModel {
       description: json?['description'] ?? '',
 
       scheduledAt:
-          (json?['scheduled_at'] as Timestamp?)?.toDate() ??
+          (json?['scheduled_at'] as Timestamp?)?.toDate().toLocal() ??
           DateTime.now(),
 
       address: json?['address'] ?? '',
@@ -106,11 +106,11 @@ class BookingModel {
           json?['support_transferred'] ?? false,
 
       createdAt:
-          (json?['created_at'] as Timestamp?)?.toDate() ??
+          (json?['created_at'] as Timestamp?)?.toDate().toLocal() ??
           DateTime.now(),
 
       completedAt:
-          (json?['completed_at'] as Timestamp?)?.toDate(),
+          (json?['completed_at'] as Timestamp?)?.toDate().toLocal(),
     );
   }
 

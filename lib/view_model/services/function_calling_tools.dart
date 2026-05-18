@@ -8,9 +8,39 @@ import 'package:firebase_ai/firebase_ai.dart';
 import 'package:flutter/foundation.dart';
 
 class FunctionCallingTools {
+  static int cancellationWindowMinutes = 120;
   static final _providerRepo = ServiceProviderRepo();
   static final _bookingRepo = BookingRepo();
   static final _disputeRepo = DisputeRepo();
+
+  static Future<List<Map<String, dynamic>>> _detectConflicts(
+    String userId,
+    DateTime proposedTime,
+  ) async {
+    final bookings = await _bookingRepo.getUserBookings(userId);
+    final activeBookings = bookings.where((b) =>
+        b.status == BookingStatus.confirmed ||
+        b.status == BookingStatus.disputed);
+
+    final conflicts = <Map<String, dynamic>>[];
+    for (final b in activeBookings) {
+      final differenceMins = b.scheduledAt.difference(proposedTime).inMinutes.abs();
+      if (differenceMins < 60) {
+        final now = DateTime.now();
+        final minsUntilBooking = b.scheduledAt.difference(now).inMinutes;
+        final canCancel = minsUntilBooking >= cancellationWindowMinutes;
+        conflicts.add({
+          'bookingId': b.bookingId,
+          'serviceName': b.serviceName,
+          'scheduledTime': b.scheduledAt.toIso8601String(),
+          'providerId': b.providerId,
+          'canCancel': canCancel,
+          'lockInMinutes': cancellationWindowMinutes,
+        });
+      }
+    }
+    return conflicts;
+  }
 
   // ---------------------------------------------------------------------------
   // 1. Tool Declarations
@@ -63,6 +93,41 @@ class FunctionCallingTools {
       ),
       'scheduledTime': Schema.string(
         description: 'The scheduled time in ISO8601 format.',
+      ),
+      'address': Schema.string(
+        description: 'The physical address for the service.',
+      ),
+      'ignoreConflicts': Schema.boolean(
+        description: 'Set to true to bypass conflict checking and double-book if requested by the user.',
+      ),
+    },
+  );
+
+  static final checkBookingConflictsTool = FunctionDeclaration(
+    'check_booking_conflicts',
+    'Check if the user already has active bookings scheduled around the proposed time. Returns a list of conflicts.',
+    parameters: {
+      'scheduledTime': Schema.string(
+        description: 'The proposed scheduled time in ISO8601 format.',
+      ),
+    },
+  );
+
+  static final switchBookingTool = FunctionDeclaration(
+    'switch_booking',
+    'Switch an existing conflicting booking to a new service and provider, and cancel the previous one.',
+    parameters: {
+      'oldBookingId': Schema.string(
+        description: 'The UID of the existing booking to cancel.',
+      ),
+      'providerId': Schema.string(
+        description: 'The UID of the new service provider to book.',
+      ),
+      'serviceName': Schema.string(
+        description: 'A short name describing the new service requested.',
+      ),
+      'scheduledTime': Schema.string(
+        description: 'The new scheduled time in ISO8601 format.',
       ),
       'address': Schema.string(
         description: 'The physical address for the service.',
@@ -126,6 +191,20 @@ class FunctionCallingTools {
     parameters: {},
   );
 
+  static final recordSwitchFeedbackTool = FunctionDeclaration(
+    'record_switch_feedback',
+    'Record customer feedback explaining why they cancelled/switched to a new service provider. MUST only be used when they complete a service and the agent asks them can we ask why you switched to another provider.',
+    parameters: {
+      'reason': Schema.enumString(
+        enumValues: ['lowerPrice', 'higherRating', 'somethingElse'],
+        description: 'Selected reason for switching providers.',
+      ),
+      'explanation': Schema.string(
+        description: 'A brief text explanation from the user if reason is "somethingElse".',
+      ),
+    },
+  );
+
   /// Group all tools to pass to the GenerativeModel
   static List<Tool> get allTools => [
     Tool.functionDeclarations([
@@ -136,6 +215,9 @@ class FunctionCallingTools {
       completeServiceAndRateTool,
       raiseDisputeTool,
       getRecentBookingsTool,
+      checkBookingConflictsTool,
+      switchBookingTool,
+      recordSwitchFeedbackTool,
     ]),
   ];
 
@@ -217,10 +299,20 @@ class FunctionCallingTools {
           final serviceName = call.args['serviceName'] as String;
           final timeStr = call.args['scheduledTime'] as String;
           final address = call.args['address'] as String? ?? '';
+          final ignoreConflicts = call.args['ignoreConflicts'] as bool? ?? false;
 
-          final scheduledAt =
-              DateTime.tryParse(timeStr) ??
-              DateTime.now().add(const Duration(hours: 2));
+          final scheduledAt = _parseDateTime(timeStr);
+
+          if (!ignoreConflicts) {
+            final conflicts = await _detectConflicts(userId, scheduledAt);
+            if (conflicts.isNotEmpty) {
+              return {
+                'status': 'conflict',
+                'message': 'A booking conflict was detected around this time.',
+                'conflicts': conflicts,
+              };
+            }
+          }
 
           final booking = await _bookingRepo.createBooking(
             userId: userId,
@@ -233,7 +325,81 @@ class FunctionCallingTools {
           return {
             'status': 'success',
             'bookingId': booking.bookingId,
-            'message': 'Booking confirmed and scheduled.',
+            'message': 'Booking confirmed and scheduled. Note: You can cancel or update your booking up to $cancellationWindowMinutes minutes before the scheduled time.',
+          };
+
+        case 'check_booking_conflicts':
+          final userId = SessionController().userModel.uid.isNotEmpty
+              ? SessionController().userModel.uid
+              : SessionController.sessionUid;
+          final timeStr = call.args['scheduledTime'] as String;
+          final proposedTime = _parseDateTime(timeStr);
+
+          final conflicts = await _detectConflicts(userId, proposedTime);
+
+          return {
+            'status': 'success',
+            'hasConflict': conflicts.isNotEmpty,
+            'conflicts': conflicts,
+          };
+
+        case 'switch_booking':
+          final userId = SessionController().userModel.uid.isNotEmpty
+              ? SessionController().userModel.uid
+              : SessionController.sessionUid;
+          final oldBookingId = call.args['oldBookingId'] as String;
+          final providerId = call.args['providerId'] as String;
+          final serviceName = call.args['serviceName'] as String;
+          final timeStr = call.args['scheduledTime'] as String;
+          final address = call.args['address'] as String? ?? '';
+
+          final scheduledAt = _parseDateTime(timeStr);
+
+          final oldBooking = await _bookingRepo.getBookingById(oldBookingId);
+          if (oldBooking == null) {
+            return {
+              'status': 'error',
+              'message': 'The booking to switch ($oldBookingId) was not found.',
+            };
+          }
+
+          if (oldBooking.status == BookingStatus.cancelled) {
+            return {
+              'status': 'error',
+              'message': 'The booking is already cancelled.',
+            };
+          }
+
+          // Check cancel window
+          final now = DateTime.now();
+          final minsUntilBooking = oldBooking.scheduledAt.difference(now).inMinutes;
+          if (minsUntilBooking < cancellationWindowMinutes) {
+            return {
+              'status': 'error',
+              'message': 'Cannot switch booking because the existing service starts in less than $cancellationWindowMinutes minutes.',
+            };
+          }
+
+          // Cancel the old booking
+          await _bookingRepo.updateBookingStatus(
+            oldBookingId,
+            BookingStatus.cancelled,
+          );
+
+          // Create the new booking
+          final newBooking = await _bookingRepo.createBooking(
+            userId: userId,
+            providerId: providerId,
+            serviceName: serviceName,
+            scheduledAt: scheduledAt,
+            address: address,
+          );
+
+          return {
+            'status': 'success',
+            'cancelledBookingId': oldBookingId,
+            'newBookingId': newBooking.bookingId,
+            'message': 'Successfully switched booking! Cancelled the old booking and confirmed the new one. Note: You can cancel or update your new booking up to $cancellationWindowMinutes minutes before the scheduled time.',
           };
 
         case 'cancel_booking':
@@ -271,9 +437,33 @@ class FunctionCallingTools {
             );
           }
 
+          final userId = SessionController().userModel.uid.isNotEmpty
+              ? SessionController().userModel.uid
+              : SessionController.sessionUid;
+          final hadPastSwitchOrCancellation = await _bookingRepo.hasUserCancelledAndSwitched(userId);
+
           return {
             'status': 'success',
-            'message': 'Service completed. Rating applied to provider.',
+            'hadPastSwitchOrCancellation': hadPastSwitchOrCancellation,
+            'message': 'Service completed. Rating applied to provider. ${hadPastSwitchOrCancellation ? "User has past cancellations/switches." : ""}',
+          };
+
+        case 'record_switch_feedback':
+          final userId = SessionController().userModel.uid.isNotEmpty
+              ? SessionController().userModel.uid
+              : SessionController.sessionUid;
+          final reason = call.args['reason'] as String;
+          final explanation = call.args['explanation'] as String?;
+
+          await _bookingRepo.recordSwitchFeedback(
+            userId: userId,
+            reason: reason,
+            explanation: explanation,
+          );
+
+          return {
+            'status': 'success',
+            'message': 'Thank you! Your switch feedback has been successfully recorded silently.',
           };
 
         case 'raise_dispute':
@@ -336,5 +526,15 @@ class FunctionCallingTools {
       debugPrint('Error executing tool ${call.name}: $e');
       return {'error': 'Execution failed: ${e.toString()}'};
     }
+  }
+
+  static DateTime _parseDateTime(String timeStr) {
+    try {
+      final parsed = DateTime.tryParse(timeStr);
+      if (parsed != null) {
+        return parsed.isUtc ? parsed.toLocal() : parsed;
+      }
+    } catch (_) {}
+    return DateTime.now().add(const Duration(hours: 2));
   }
 }

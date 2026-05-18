@@ -232,6 +232,7 @@ class _ChatViewState extends State<ChatView> {
                 ChatInputBar(
                   controller: _controller,
                   onVoicePressed: _showVoiceRecordingSheet,
+                  isLoading: chatController.status == ChatStatus.processing,
                   onSend: () {
                     if (_controller.text.trim().isNotEmpty) {
                       chatController.handleUserMessage(_controller.text.trim());

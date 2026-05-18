@@ -20,10 +20,15 @@ class ServiceProviderRepo {
       'category=$category, minRating=$minRating, location=$location',
     );
 
-    Query query = _firestore.collection(collectionPath);
-
+    Query query;
     if (category != null && category.isNotEmpty) {
-      query = query.where('categories', arrayContains: category.toLowerCase());
+      final serviceId = _getServiceIdFromString(category);
+      query = _firestore
+          .collection('categorized_providers')
+          .doc(serviceId)
+          .collection('providers');
+    } else {
+      query = _firestore.collectionGroup('providers');
     }
 
     if (minRating != null) {
@@ -50,9 +55,16 @@ class ServiceProviderRepo {
   Future<ServiceProviderModel?> getServiceProviderById(String uid) async {
     try {
       debugPrint('Fetching service provider: $uid');
-      final doc = await _firestore.collection(collectionPath).doc(uid).get();
-      if (doc.exists) {
-        return ServiceProviderModel.fromFirestore(doc);
+      final snapshot = await _firestore
+          .collectionGroup('providers')
+          .where(FieldPath.documentId, isEqualTo: uid)
+          .limit(1)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        return ServiceProviderModel.fromFirestore(
+          snapshot.docs.first as DocumentSnapshot<Map<String, dynamic>>,
+        );
       }
       return null;
     } catch (e) {
@@ -64,21 +76,28 @@ class ServiceProviderRepo {
   /// Real-time stream of a single service provider
   Stream<ServiceProviderModel?> getServiceProviderStream(String uid) {
     return _firestore
-        .collection(collectionPath)
-        .doc(uid)
+        .collectionGroup('providers')
+        .where(FieldPath.documentId, isEqualTo: uid)
         .snapshots()
-        .map((doc) {
-          if (!doc.exists) return null;
-          return ServiceProviderModel.fromFirestore(doc);
+        .map((snapshot) {
+          if (snapshot.docs.isEmpty) return null;
+          return ServiceProviderModel.fromFirestore(
+            snapshot.docs.first as DocumentSnapshot<Map<String, dynamic>>,
+          );
         });
   }
 
   /// Real-time stream of service providers with optional category filter
   Stream<List<ServiceProviderModel>> getServiceProvidersStream({String? category}) {
-    Query query = _firestore.collection(collectionPath);
-
+    Query query;
     if (category != null && category.isNotEmpty) {
-      query = query.where('categories', arrayContains: category.toLowerCase());
+      final serviceId = _getServiceIdFromString(category);
+      query = _firestore
+          .collection('categorized_providers')
+          .doc(serviceId)
+          .collection('providers');
+    } else {
+      query = _firestore.collectionGroup('providers');
     }
 
     return query.snapshots().map((snapshot) => snapshot.docs
@@ -92,15 +111,22 @@ class ServiceProviderRepo {
   Future<void> saveServiceProvider(ServiceProviderModel provider) async {
     try {
       debugPrint('Saving service provider to Firestore: ${provider.uid}');
+      final category = provider.categories.isNotEmpty 
+          ? provider.categories.first.name 
+          : ServiceCategory.other.name;
+      final serviceId = _getServiceIdFromString(category);
+
+      final providersCol = _firestore
+          .collection('categorized_providers')
+          .doc(serviceId)
+          .collection('providers');
+
       if (provider.uid.isEmpty) {
-        final docRef = _firestore.collection(collectionPath).doc();
+        final docRef = providersCol.doc();
         final newProvider = provider.copyWith(uid: docRef.id);
         await docRef.set(newProvider.toJson());
       } else {
-        await _firestore
-            .collection(collectionPath)
-            .doc(provider.uid)
-            .set(provider.toJson(), SetOptions(merge: true));
+        await providersCol.doc(provider.uid).set(provider.toJson(), SetOptions(merge: true));
       }
       debugPrint('Service provider saved successfully.');
     } catch (e) {
@@ -170,14 +196,24 @@ class ServiceProviderRepo {
     try {
       final Map<String, dynamic> updates = {};
       if (rating != null) updates['rating'] = rating;
-      if (totalReviews != null) updates['total_reviews'] = totalReviews;
-      if (reliabilityScore != null) updates['reliability_score'] = reliabilityScore;
-      if (onTimeScore != null) updates['on_time_score'] = onTimeScore;
-      if (cancellationRate != null) updates['cancellation_rate'] = cancellationRate;
+      if (totalReviews != null) updates['totalReviews'] = totalReviews;
+      if (reliabilityScore != null) updates['reliabilityScore'] = reliabilityScore;
+      if (onTimeScore != null) updates['onTimeScore'] = onTimeScore;
+      if (cancellationRate != null) updates['cancellationRate'] = cancellationRate;
 
       if (updates.isNotEmpty) {
-        await _firestore.collection(collectionPath).doc(uid).update(updates);
-        debugPrint('Provider stats updated successfully: $updates');
+        final snapshot = await _firestore
+            .collectionGroup('providers')
+            .where(FieldPath.documentId, isEqualTo: uid)
+            .limit(1)
+            .get();
+
+        if (snapshot.docs.isNotEmpty) {
+          await snapshot.docs.first.reference.update(updates);
+          debugPrint('Provider stats updated successfully: $updates');
+        } else {
+          debugPrint('Provider $uid not found for stats update.');
+        }
       }
     } catch (e) {
       debugPrint('Error updating provider stats: $e');
@@ -192,10 +228,20 @@ class ServiceProviderRepo {
   ) async {
     debugPrint('Updating calendar availability slots for provider $uid');
     try {
-      await _firestore.collection(collectionPath).doc(uid).update({
-        'availability': availability,
-      });
-      debugPrint('Provider calendar availability updated successfully.');
+      final snapshot = await _firestore
+          .collectionGroup('providers')
+          .where(FieldPath.documentId, isEqualTo: uid)
+          .limit(1)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        await snapshot.docs.first.reference.update({
+          'availability': availability,
+        });
+        debugPrint('Provider calendar availability updated successfully.');
+      } else {
+        debugPrint('Provider $uid not found for availability update.');
+      }
     } catch (e) {
       debugPrint('Error updating provider availability: $e');
       rethrow;
@@ -206,8 +252,18 @@ class ServiceProviderRepo {
   Future<void> deleteServiceProvider(String uid) async {
     debugPrint('Deleting service provider record $uid...');
     try {
-      await _firestore.collection(collectionPath).doc(uid).delete();
-      debugPrint('Service provider deleted successfully.');
+      final snapshot = await _firestore
+          .collectionGroup('providers')
+          .where(FieldPath.documentId, isEqualTo: uid)
+          .limit(1)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        await snapshot.docs.first.reference.delete();
+        debugPrint('Service provider deleted successfully.');
+      } else {
+        debugPrint('Provider $uid not found for deletion.');
+      }
     } catch (e) {
       debugPrint('Error deleting service provider: $e');
       rethrow;
@@ -370,5 +426,269 @@ class ServiceProviderRepo {
 
     await batch.commit();
     debugPrint('Successfully seeded mock providers.');
+  }
+
+  /// Seeding category-wise mock providers into Firestore
+  Future<void> seedCategorizedProviders() async {
+    final List<ServiceProviderModel> mockProviders = [
+      // Plumbers
+      ServiceProviderModel(
+        name: 'Ahmed Khan',
+        businessName: 'Khan Plumbing Works',
+        phone: '03001234567',
+        email: 'ahmed@khanplumbing.com',
+        profileImage: 'https://i.pravatar.cc/150?u=ahmed_k',
+        description: 'Expert in leak repairs and bathroom installations.',
+        categories: [ServiceCategory.plumber],
+        services: ['Leak Repair', 'Pipe Installation', 'Drain Unblocking'],
+        rating: 4.7,
+        totalReviews: 45,
+        reliabilityScore: 0.95,
+        basePrice: 500,
+        hourlyRate: 300,
+        emergencyAvailable: true,
+        latitude: 31.4800,
+        longitude: 74.3200,
+        skills: ['Pipe Fitting', 'Gas Repairs'],
+      ),
+      // Electricians
+      ServiceProviderModel(
+        name: 'Saad Ali',
+        businessName: 'Ali Electric Solutions',
+        phone: '03112223344',
+        email: 'saad@alielectric.com',
+        profileImage: 'https://i.pravatar.cc/150?u=saad_a',
+        description: 'Professional electrician for home and office wiring.',
+        categories: [ServiceCategory.electrician],
+        services: ['Wiring', 'Fan Repair', 'UPS Installation'],
+        rating: 4.9,
+        totalReviews: 89,
+        reliabilityScore: 0.98,
+        basePrice: 800,
+        hourlyRate: 500,
+        emergencyAvailable: true,
+        latitude: 31.5200,
+        longitude: 74.3500,
+        skills: ['Solar Installation', 'Safety Audit'],
+      ),
+      // AC Technicians
+      ServiceProviderModel(
+        name: 'Imran Sheikh',
+        businessName: 'Ice Cold AC Services',
+        phone: '03224445566',
+        email: 'imran@icecold.com',
+        profileImage: 'https://i.pravatar.cc/150?u=imran_s',
+        description: 'Stay cool with our expert AC servicing and gas refills.',
+        categories: [ServiceCategory.acTechnician],
+        services: ['AC Servicing', 'Gas Refill', 'AC Installation'],
+        rating: 4.5,
+        totalReviews: 120,
+        reliabilityScore: 0.90,
+        basePrice: 1500,
+        hourlyRate: 800,
+        emergencyAvailable: false,
+        latitude: 31.4500,
+        longitude: 74.3000,
+        skills: ['Inverter AC Expert', 'Duct Cleaning'],
+      ),
+      // Islamabad AC Technician
+      ServiceProviderModel(
+        name: 'Tariq Mehmood',
+        businessName: 'Capital Coolers',
+        phone: '03331112222',
+        email: 'tariq@capitalcoolers.com',
+        profileImage: 'https://i.pravatar.cc/150?u=tariq_m',
+        description: 'Islamabad\'s top rated AC repair and maintenance.',
+        categories: [ServiceCategory.acTechnician],
+        services: ['AC Servicing', 'AC Installation'],
+        rating: 4.8,
+        totalReviews: 45,
+        reliabilityScore: 0.96,
+        basePrice: 2000,
+        hourlyRate: 1000,
+        emergencyAvailable: true,
+        latitude: 33.6844,
+        longitude: 73.0479,
+        skills: ['Split AC', 'Window AC'],
+      ),
+      // Hyderabad AC Technician
+      ServiceProviderModel(
+        name: 'Kamran Sindhi',
+        businessName: 'Hyderabad Chillers',
+        phone: '03114449999',
+        email: 'kamran@hydchillers.com',
+        profileImage: 'https://i.pravatar.cc/150?u=kamran_s',
+        description: 'Fast and reliable AC services across Hyderabad.',
+        categories: [ServiceCategory.acTechnician],
+        services: ['AC Servicing', 'Gas Refill'],
+        rating: 4.6,
+        totalReviews: 32,
+        reliabilityScore: 0.92,
+        basePrice: 1200,
+        hourlyRate: 700,
+        emergencyAvailable: false,
+        latitude: 25.3960,
+        longitude: 68.3578,
+        skills: ['Gas Refill Specialist'],
+      ),
+      // Cleaners
+      ServiceProviderModel(
+        name: 'Fatima Zahra',
+        businessName: 'Sparkle Cleaners',
+        phone: '03335556677',
+        email: 'fatima@sparkle.com',
+        profileImage: 'https://i.pravatar.cc/150?u=fatima_z',
+        description: 'Eco-friendly deep cleaning services for your home.',
+        categories: [ServiceCategory.cleaner],
+        services: ['Deep Cleaning', 'Sofa Cleaning', 'Carpet Wash'],
+        rating: 4.8,
+        totalReviews: 210,
+        reliabilityScore: 0.96,
+        basePrice: 2000,
+        hourlyRate: 1000,
+        emergencyAvailable: false,
+        latitude: 31.5500,
+        longitude: 74.4000,
+        skills: ['Organic Products', 'Fast Service'],
+      ),
+      // Mechanics
+      ServiceProviderModel(
+        name: 'Bilal Butt',
+        businessName: 'Auto Care Mechanics',
+        phone: '03447778899',
+        email: 'bilal@autocare.com',
+        profileImage: 'https://i.pravatar.cc/150?u=bilal_b',
+        description: 'On-site car repair and maintenance services.',
+        categories: [ServiceCategory.mechanic],
+        services: ['Car Tuning', 'Oil Change', 'Brake Repair'],
+        rating: 4.6,
+        totalReviews: 67,
+        reliabilityScore: 0.92,
+        basePrice: 1000,
+        hourlyRate: 600,
+        emergencyAvailable: true,
+        latitude: 31.5000,
+        longitude: 74.3300,
+        skills: ['Engine Specialist', 'Diagnostic Expert'],
+      ),
+    ];
+
+    debugPrint('Seeding ${mockProviders.length} providers in category-wise sections...');
+
+    final WriteBatch batch = _firestore.batch();
+    final Set<String> seededServiceIds = {};
+
+    for (var provider in mockProviders) {
+      for (var category in provider.categories) {
+        final serviceId = _getServiceId(category);
+        final displayName = _getCategoryDisplayName(category);
+
+        // 1. Seed the /services/{serviceId} document if not done in this batch
+        if (!seededServiceIds.contains(serviceId)) {
+          final serviceDocRef = _firestore.collection('services').doc(serviceId);
+          batch.set(serviceDocRef, {'name': displayName});
+
+          // 2. Establish the parent document in /categorized_providers/{serviceId}
+          final parentDocRef = _firestore.collection('categorized_providers').doc(serviceId);
+          batch.set(parentDocRef, <String, dynamic>{}); // Empty parent document
+
+          seededServiceIds.add(serviceId);
+        }
+
+        // 3. Seed /categorized_providers/{serviceId}/providers/{providerId}
+        final providerId = _firestore.collection('categorized_providers').doc(serviceId).collection('providers').doc().id;
+        final providerDocRef = _firestore
+            .collection('categorized_providers')
+            .doc(serviceId)
+            .collection('providers')
+            .doc(providerId);
+
+        final Map<String, dynamic> data = {
+          'name': provider.name,
+          'businessName': provider.businessName,
+          'phone': provider.phone,
+          'email': provider.email,
+          'profileImage': provider.profileImage,
+          'description': provider.description,
+          'categories': provider.categories.map((c) => c.name).toList(),
+          'services': provider.services,
+          'rating': provider.rating,
+          'totalReviews': provider.totalReviews,
+          'reliabilityScore': provider.reliabilityScore,
+          'basePrice': provider.basePrice,
+          'hourlyRate': provider.hourlyRate,
+          'emergencyAvailable': provider.emergencyAvailable,
+          'latitude': provider.latitude,
+          'longitude': provider.longitude,
+          'skills': provider.skills,
+        };
+
+        batch.set(providerDocRef, data);
+      }
+    }
+
+    await batch.commit();
+    debugPrint('Successfully seeded category-wise mock providers.');
+  }
+
+  String _getServiceId(ServiceCategory category) {
+    final name = category.name;
+    final snakeCase = name.replaceAllMapped(
+      RegExp(r'(?<=[a-z])[A-Z]'),
+      (Match m) => '_${m.group(0)!.toLowerCase()}',
+    ).toLowerCase();
+    return '${snakeCase}_svc_id';
+  }
+
+  String _getServiceIdFromString(String categoryName) {
+    final lower = categoryName.toLowerCase();
+    String name = categoryName;
+    if (lower == 'plumber') { name = 'plumber'; }
+    else if (lower == 'electrician') { name = 'electrician'; }
+    else if (lower == 'actechnician' || lower == 'ac technician' || lower == 'ac_technician') { name = 'acTechnician'; }
+    else if (lower == 'mechanic') { name = 'mechanic'; }
+    else if (lower == 'cleaner') { name = 'cleaner'; }
+    else if (lower == 'tutor') { name = 'tutor'; }
+    else if (lower == 'beautician') { name = 'beautician'; }
+    else if (lower == 'carpenter') { name = 'carpenter'; }
+    else if (lower == 'painter') { name = 'painter'; }
+    else if (lower == 'driver') { name = 'driver'; }
+    else if (lower == 'appliancerepair' || lower == 'appliance repair' || lower == 'appliance_repair') { name = 'applianceRepair'; }
+    else { name = 'other'; }
+
+    final snakeCase = name.replaceAllMapped(
+      RegExp(r'(?<=[a-z])[A-Z]'),
+      (Match m) => '_${m.group(0)!.toLowerCase()}',
+    ).toLowerCase();
+    return '${snakeCase}_svc_id';
+  }
+
+  String _getCategoryDisplayName(ServiceCategory category) {
+    switch (category) {
+      case ServiceCategory.plumber:
+        return 'Plumber';
+      case ServiceCategory.electrician:
+        return 'Electrician';
+      case ServiceCategory.acTechnician:
+        return 'AC Technician';
+      case ServiceCategory.mechanic:
+        return 'Mechanic';
+      case ServiceCategory.cleaner:
+        return 'Cleaner';
+      case ServiceCategory.tutor:
+        return 'Tutor';
+      case ServiceCategory.beautician:
+        return 'Beautician';
+      case ServiceCategory.carpenter:
+        return 'Carpenter';
+      case ServiceCategory.painter:
+        return 'Painter';
+      case ServiceCategory.driver:
+        return 'Driver';
+      case ServiceCategory.applianceRepair:
+        return 'Appliance Repair';
+      case ServiceCategory.other:
+        return 'Other';
+    }
   }
 }
