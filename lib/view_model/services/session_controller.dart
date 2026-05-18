@@ -1,107 +1,144 @@
 import 'dart:convert';
+import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:bulao_app/models/user_model.dart';
 import 'package:bulao_app/view_model/services/local_storage.dart';
 import 'package:bulao_app/repo/user_repo.dart';
 import 'package:flutter/material.dart';
 
+enum AppRole { none, customer, provider, admin }
+
 class SessionController extends ChangeNotifier {
   static final SessionController _instance = SessionController._internal();
   factory SessionController() => _instance;
 
-  SessionController._internal() {
-    initialization = _loadSessionData();
-  }
+  SessionController._internal();
 
   final LocalStorage _localStorage = LocalStorage();
   final UserRepo _userRepo = UserRepo();
 
-  static const String sessionUid = '1234567890';
+  /// Static customer UID (existing demo user)
+  static const String customerUid = '1234567890';
+
+  /// Static admin ID
+  static const String adminUid = 'admin_1234567890';
 
   UserModel _userModel = UserModel();
   UserModel get userModel => _userModel;
 
-  final ValueNotifier<UserModel?> _userModelNotifier = ValueNotifier(null);
-  ValueNotifier<UserModel?> get userModelNotifier => _userModelNotifier;
+  ServiceProviderModel? _providerModel;
+  ServiceProviderModel? get providerModel => _providerModel;
 
-  late Future<void> initialization;
+  AppRole _role = AppRole.none;
+  AppRole get role => _role;
 
-  Future<void> _loadSessionData() async {
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
+
+  // ─── Customer ──────────────────────────────────────────────────────────────
+
+  Future<void> initAsCustomer() async {
+    _isLoading = true;
+    notifyListeners();
     try {
-      // 1. First try to load cached user data from local storage
-      var userData = await _localStorage.readValue('user');
-      if (userData != null && userData.isNotEmpty) {
-        _userModel = UserModel.fromJson(jsonDecode(userData));
-        _userModelNotifier.value = _userModel;
+      _role = AppRole.customer;
+      _providerModel = null;
+
+      // Try cache first
+      final cached = await _localStorage.readValue('user');
+      if (cached != null && cached.isNotEmpty) {
+        _userModel = UserModel.fromJson(jsonDecode(cached));
         notifyListeners();
-        debugPrint("User data loaded from local storage: $_userModel");
       }
 
-      // 2. Fetch fresh user data from Firestore using the consistent UID
-      String uid = _userModel.uid.isNotEmpty ? _userModel.uid : sessionUid;
-
-      UserModel? freshUser = await _userRepo.getUser(uid);
-
-      if (freshUser != null) {
-        _userModel = freshUser;
-        _userModelNotifier.value = _userModel;
-
-        // 3. Cache the fresh data in local storage
+      // Fetch from Firestore
+      final fresh = await _userRepo.getUser(customerUid);
+      if (fresh != null) {
+        _userModel = fresh;
         await _localStorage.setValue('user', jsonEncode(_userModel.toJson()));
-        debugPrint("User data updated from Firestore: $_userModel");
-      } else {
-        debugPrint("User document does not exist in Firestore for UID: $uid");
       }
+    } catch (e) {
+      debugPrint('initAsCustomer error: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 
+  // ─── Provider ──────────────────────────────────────────────────────────────
+
+  Future<void> initAsProvider(ServiceProviderModel provider) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      _role = AppRole.provider;
+      _providerModel = provider;
+
+      // Build a UserModel view from the provider doc so existing widgets
+      // that rely on userModel still have a name / avatar
+      _userModel = UserModel(
+        uid: provider.uid,
+        name: provider.name,
+        email: provider.email ?? '',
+        phone: provider.phone,
+        profileImage: provider.profileImage,
+        latitude: provider.latitude,
+        longitude: provider.longitude,
+        userRating: provider.rating,
+      );
+    } catch (e) {
+      debugPrint('initAsProvider error: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  // ─── Admin ─────────────────────────────────────────────────────────────────
+
+  Future<void> initAsAdmin() async {
+    _role = AppRole.admin;
+    _providerModel = null;
+    _userModel = const UserModel(
+      uid: adminUid,
+      name: 'Admin',
+      email: 'admin@bulao.app',
+      profileImage: 'https://i.pravatar.cc/80?u=bulao_admin',
+    );
+    notifyListeners();
+  }
+
+  // ─── Shared helpers ────────────────────────────────────────────────────────
+
+  Future<void> updateUserLocation(double latitude, double longitude) async {
+    try {
+      _userModel = _userModel.copyWith(latitude: latitude, longitude: longitude);
+      await _localStorage.setValue('user', jsonEncode(_userModel.toJson()));
+      if (_role == AppRole.customer) {
+        await _userRepo.updateUserLocation(customerUid, latitude, longitude);
+      }
       notifyListeners();
     } catch (e) {
-      debugPrint("Error loading user session: $e");
+      debugPrint('updateUserLocation error: $e');
     }
   }
 
   Future<void> saveUserInPreference(UserModel userModel) async {
     try {
       _userModel = userModel;
-      _userModelNotifier.value = _userModel;
-
       await _localStorage.setValue('user', jsonEncode(userModel.toJson()));
-      debugPrint("User data saved locally: $_userModel");
-
       if (userModel.uid.isNotEmpty) {
         await _userRepo.saveUser(userModel);
-        debugPrint("User data saved to Firestore: ${userModel.uid}");
       }
-
       notifyListeners();
     } catch (e) {
-      debugPrint("Error saving user data: $e");
+      debugPrint('saveUserInPreference error: $e');
     }
   }
 
-  /// Updates the user's location coordinates locally (in local storage and state)
-  /// and remotely in Firestore using the UserRepo.
-  Future<void> updateUserLocation(double latitude, double longitude) async {
-    try {
-      _userModel = _userModel.copyWith(latitude: latitude, longitude: longitude);
-      _userModelNotifier.value = _userModel;
-
-      // 1. Cache the updated model in local storage
-      await _localStorage.setValue('user', jsonEncode(_userModel.toJson()));
-      debugPrint("User location updated locally: ($latitude, $longitude)");
-
-      // 2. Update Firestore using the UID
-      String uid = _userModel.uid.isNotEmpty ? _userModel.uid : sessionUid;
-      await _userRepo.updateUserLocation(uid, latitude, longitude);
-      debugPrint("User location updated in Firestore for UID: $uid");
-
-      notifyListeners();
-    } catch (e) {
-      debugPrint("Error updating user location: $e");
-    }
-  }
-
-  Future<void> clearUserFromPreference() async {
+  Future<void> clearSession() async {
     _userModel = UserModel();
-    _userModelNotifier.value = null;
+    _providerModel = null;
+    _role = AppRole.none;
     await _localStorage.clearValue('user');
     notifyListeners();
   }

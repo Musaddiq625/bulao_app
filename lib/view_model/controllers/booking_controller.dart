@@ -36,7 +36,7 @@ class BookingController extends ChangeNotifier {
 
       final userId = SessionController().userModel.uid.isNotEmpty
           ? SessionController().userModel.uid
-          : SessionController.sessionUid;
+          : SessionController.customerUid;
 
       _booking = await _bookingRepo.createBooking(
         userId: userId,
@@ -65,7 +65,7 @@ class BookingController extends ChangeNotifier {
 
       final userId = SessionController().userModel.uid.isNotEmpty
           ? SessionController().userModel.uid
-          : SessionController.sessionUid;
+          : SessionController.customerUid;
       _userBookings = await _bookingRepo.getUserBookings(userId);
 
       _status = BookingUIStatus.success;

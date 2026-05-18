@@ -149,7 +149,27 @@ class _ProfileViewState extends State<ProfileView> {
             color: AppColors.textPrimary,
           ),
         ),
-        const SizedBox(width: 42), // Spacer to balance back button
+        GestureDetector(
+          onTap: () {
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              RouteConstants.roleSelection,
+              (route) => false,
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: AppColors.error.withValues(alpha: 0.08),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.logout_rounded,
+              size: 18,
+              color: AppColors.error,
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -415,6 +435,19 @@ class _ProfileViewState extends State<ProfileView> {
             'Privacy & Terms',
             Icons.shield_rounded,
             () => _launchUrl(_privacyUrl),
+          ),
+          _buildDivider(),
+          _buildMinimalTile(
+            'Sign Out',
+            Icons.logout_rounded,
+            () {
+              Navigator.pushNamedAndRemoveUntil(
+                context,
+                RouteConstants.roleSelection,
+                (route) => false,
+              );
+            },
+            iconColor: AppColors.error,
           ),
         ],
       ),

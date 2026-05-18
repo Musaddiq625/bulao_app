@@ -1,9 +1,8 @@
 import 'package:bulao_app/config/theme/app_theme.dart';
-import 'package:bulao_app/repo/service_provider_repo.dart';
-import 'package:bulao_app/view/home/widgets/home_action_cards.dart';
-import 'package:bulao_app/view/home/widgets/home_greeting.dart';
-import 'package:bulao_app/view/home/widgets/home_top_bar.dart';
-import 'package:bulao_app/view/home/widgets/recent_bookings.dart';
+import 'package:bulao_app/view/used_dashboard/home/widgets/home_action_cards.dart';
+import 'package:bulao_app/view/used_dashboard/home/widgets/home_greeting.dart';
+import 'package:bulao_app/view/used_dashboard/home/widgets/home_top_bar.dart';
+import 'package:bulao_app/view/used_dashboard/home/widgets/recent_bookings.dart';
 import 'package:flutter/material.dart';
 
 class HomeView extends StatelessWidget {

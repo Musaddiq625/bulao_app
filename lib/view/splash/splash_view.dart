@@ -3,10 +3,7 @@ import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/view/splash/widgets/splash_content.dart';
 import 'package:bulao_app/view/splash/widgets/splash_footer.dart';
-import 'package:bulao_app/view_model/controllers/location_controller.dart';
-import 'package:bulao_app/view_model/services/session_controller.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
@@ -37,30 +34,12 @@ class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
       ),
     );
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _initApp();
+    // Just wait then go to Role Selection — no session init here
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) {
+        Navigator.pushReplacementNamed(context, RouteConstants.roleSelection);
+      }
     });
-  }
-
-  Future<void> _initApp() async {
-    // Initialize User Session
-    await context.read<SessionController>().initialization;
-    
-    if (mounted) {
-      // Start fetching user location in the background (runs asynchronously)
-      final sessionController = context.read<SessionController>();
-      context.read<LocationController>().fetchUserLocation(context, sessionController);
-    }
-    
-    // Minimum splash duration
-    await Future.delayed(const Duration(seconds: 2));
-
-    if (mounted) {
-      Navigator.pushReplacementNamed(
-        context,
-        RouteConstants.home,
-      );
-    }
   }
 
   @override

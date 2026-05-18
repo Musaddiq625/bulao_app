@@ -212,7 +212,7 @@ class FunctionCallingTools {
         case 'book_service':
           final userId = SessionController().userModel.uid.isNotEmpty
               ? SessionController().userModel.uid
-              : SessionController.sessionUid;
+              : SessionController.customerUid;
           final providerId = call.args['providerId'] as String;
           final serviceName = call.args['serviceName'] as String;
           final timeStr = call.args['scheduledTime'] as String;
@@ -280,7 +280,7 @@ class FunctionCallingTools {
           final bookingId = call.args['bookingId'] as String;
           final userId = SessionController().userModel.uid.isNotEmpty
               ? SessionController().userModel.uid
-              : SessionController.sessionUid;
+              : SessionController.customerUid;
           final providerId = call.args['providerId'] as String;
           final typeStr = call.args['type'] as String;
           final title = call.args['title'] as String;
@@ -312,7 +312,7 @@ class FunctionCallingTools {
         case 'get_recent_bookings':
           final userId = SessionController().userModel.uid.isNotEmpty
               ? SessionController().userModel.uid
-              : SessionController.sessionUid;
+              : SessionController.customerUid;
           
           final bookings = await _bookingRepo.getUserBookings(userId);
 

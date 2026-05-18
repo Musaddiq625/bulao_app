@@ -1,6 +1,6 @@
 import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
-import 'package:bulao_app/view/chat/chat_view.dart';
+import 'package:bulao_app/view/used_dashboard/chat/chat_view.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 

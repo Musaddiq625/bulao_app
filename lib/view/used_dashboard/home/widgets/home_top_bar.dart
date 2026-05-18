@@ -1,6 +1,6 @@
 import 'package:bulao_app/components/network_image_widget.dart';
 import 'package:bulao_app/config/routes/route_constants.dart';
-import 'package:bulao_app/view/home/widgets/location_selection_sheet.dart';
+import 'package:bulao_app/view/used_dashboard/home/widgets/location_selection_sheet.dart';
 import 'package:bulao_app/view_model/controllers/location_controller.dart';
 import 'package:bulao_app/view_model/services/session_controller.dart';
 import 'package:flutter/material.dart';
@@ -79,30 +79,64 @@ class HomeTopBar extends StatelessWidget {
         Consumer<SessionController>(
           builder: (context, sessionController, child) {
             final user = sessionController.userModel;
-            return GestureDetector(
-              onTap: () {
-                Navigator.pushNamed(context, RouteConstants.profile);
-              },
-              child: Container(
-                padding: const EdgeInsets.all(1.5),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 12,
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pushNamed(context, RouteConstants.profile);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(1.5),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.08),
+                          blurRadius: 12,
+                        ),
+                      ],
                     ),
-                  ],
+                    child: NetworkImageWidget(
+                      imageUrl: user.profileImage,
+                      width: 36,
+                      height: 36,
+                      isCircle: true,
+                      errorWidget: const Icon(Icons.person, size: 20),
+                    ),
+                  ),
                 ),
-                child: NetworkImageWidget(
-                  imageUrl: user.profileImage,
-                  width: 36,
-                  height: 36,
-                  isCircle: true,
-                  errorWidget: const Icon(Icons.person, size: 20),
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pushNamedAndRemoveUntil(
+                      context,
+                      RouteConstants.roleSelection,
+                      (route) => false,
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.06),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.logout_rounded,
+                      size: 18,
+                      color: Color(0xFFEF4444),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             );
           },
         ),
