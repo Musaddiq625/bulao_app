@@ -14,29 +14,20 @@ class GroqRepository {
   /// Get the active cached API key.
   String get _apiKey => _cachedApiKey ?? '';
 
-  /// Fetches the Groq API key from Firestore 'api' collection, document 'groq' (or 'rocky' fallback).
+  /// Fetches the Groq API key from Firestore 'api' collection, document 'groq'.
   /// Stores it in a local static variable to keep it secure.
   static Future<void> fetchApiKey() async {
     try {
       debugPrint('Groq: Fetching API key from Firestore...');
 
-      // 1. Try fetching 'groq' document
-      var doc = await FirebaseFirestore.instance
+      final doc = await FirebaseFirestore.instance
           .collection('api')
           .doc('groq')
           .get();
 
-      // 2. Fallback to check if document is literally 'rocky' due to voice mistranscription
-      if (!doc.exists) {
-        doc = await FirebaseFirestore.instance
-            .collection('api')
-            .doc('rocky')
-            .get();
-      }
-
       if (doc.exists && doc.data() != null) {
         final data = doc.data()!;
-        _cachedApiKey = data['key'] ?? data['apiKey'] ?? data['groqApiKey'];
+        _cachedApiKey = data['apiKey'] as String?;
         if (_cachedApiKey != null && _cachedApiKey!.isNotEmpty) {
           debugPrint('Groq: API Key fetched and cached successfully.');
           return;
@@ -94,7 +85,7 @@ class GroqRepository {
         debugPrint(
           'Groq: Transcription finished, text length: ${text?.length ?? 0}',
         );
-        return 'text';
+        return text;
       } else {
         debugPrint(
           'Groq: Transcription failed with status ${response.statusCode}: ${response.body}',
