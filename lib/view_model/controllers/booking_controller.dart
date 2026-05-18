@@ -27,9 +27,7 @@ class BookingController extends ChangeNotifier {
     String address = '',
     double totalPrice = 0,
   }) async {
-    debugPrint(
-      'Confirming booking for $serviceName at $scheduledAt',
-    );
+    debugPrint('Confirming booking for $serviceName at $scheduledAt');
     try {
       _status = BookingUIStatus.loading;
       notifyListeners();

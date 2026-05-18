@@ -7,9 +7,7 @@ class AdminProviderMonitoringView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Provider Monitoring'),
-      ),
+      appBar: AppBar(title: const Text('Provider Monitoring')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -17,11 +15,17 @@ class AdminProviderMonitoringView extends StatelessWidget {
           children: [
             _buildAIInsightsCard(context),
             const SizedBox(height: 24),
-            Text('System-wide Metrics', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'System-wide Metrics',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 12),
             _buildMetricsGrid(),
             const SizedBox(height: 24),
-            Text('Flagged Providers', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Flagged Providers',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 12),
             _buildFlaggedProviderList(context),
           ],
@@ -42,13 +46,22 @@ class AdminProviderMonitoringView extends StatelessWidget {
               children: [
                 const Icon(Icons.auto_awesome, color: AppColors.accent),
                 const SizedBox(width: 8),
-                Text('AI Monitoring Insights', style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppColors.accent)),
+                Text(
+                  'AI Monitoring Insights',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(color: AppColors.accent),
+                ),
               ],
             ),
             const SizedBox(height: 12),
-            const Text('• Workload Distribution: Providers in North Zone are currently overloaded. System routing new bookings to adjacent zones.'),
+            const Text(
+              '• Workload Distribution: Providers in North Zone are currently overloaded. System routing new bookings to adjacent zones.',
+            ),
             const SizedBox(height: 4),
-            const Text('• Suspicious Behavior Flag: "Provider XYZ" has accepted and cancelled 3 high-value bookings in the last hour. Recommend review.'),
+            const Text(
+              '• Suspicious Behavior Flag: "Provider XYZ" has accepted and cancelled 3 high-value bookings in the last hour. Recommend review.',
+            ),
           ],
         ),
       ),
@@ -78,14 +91,29 @@ class AdminProviderMonitoringView extends StatelessWidget {
       decoration: BoxDecoration(
         color: isError ? AppColors.error.withOpacity(0.1) : AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isError ? AppColors.error : Colors.grey.withOpacity(0.2)),
+        border: Border.all(
+          color: isError ? AppColors.error : Colors.grey.withOpacity(0.2),
+        ),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(title, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: isError ? AppColors.error : AppColors.textPrimary)),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: isError ? AppColors.error : AppColors.textPrimary,
+            ),
+          ),
         ],
       ),
     );
@@ -96,7 +124,10 @@ class AdminProviderMonitoringView extends StatelessWidget {
       children: [
         Card(
           child: ListTile(
-            leading: const CircleAvatar(backgroundColor: Colors.orange, child: Icon(Icons.warning, color: Colors.white, size: 16)),
+            leading: const CircleAvatar(
+              backgroundColor: Colors.orange,
+              child: Icon(Icons.warning, color: Colors.white, size: 16),
+            ),
             title: const Text('Provider XYZ'),
             subtitle: const Text('High cancellation rate (15%) in last 24h'),
             trailing: TextButton(onPressed: () {}, child: const Text('Review')),
@@ -104,7 +135,10 @@ class AdminProviderMonitoringView extends StatelessWidget {
         ),
         Card(
           child: ListTile(
-            leading: const CircleAvatar(backgroundColor: AppColors.error, child: Icon(Icons.block, color: Colors.white, size: 16)),
+            leading: const CircleAvatar(
+              backgroundColor: AppColors.error,
+              child: Icon(Icons.block, color: Colors.white, size: 16),
+            ),
             title: const Text('Provider John Doe'),
             subtitle: const Text('2 consecutive no-shows today'),
             trailing: TextButton(onPressed: () {}, child: const Text('Review')),

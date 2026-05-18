@@ -18,7 +18,9 @@ class AiResponseBubble extends StatelessWidget {
       decoration: BoxDecoration(
         color: isTrace ? Colors.black87 : Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: isTrace ? Border.all(color: Colors.greenAccent, width: 1.5) : null,
+        border: isTrace
+            ? Border.all(color: Colors.greenAccent, width: 1.5)
+            : null,
       ),
       child: Text(
         content,

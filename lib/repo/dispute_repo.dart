@@ -86,14 +86,12 @@ class DisputeRepo {
 
   /// Real-time stream of a single dispute ticket
   Stream<DisputeModel?> getDisputeStream(String disputeId) {
-    return _firestore
-        .collection(collectionPath)
-        .doc(disputeId)
-        .snapshots()
-        .map((doc) {
-          if (!doc.exists) return null;
-          return DisputeModel.fromFirestore(doc);
-        });
+    return _firestore.collection(collectionPath).doc(disputeId).snapshots().map(
+      (doc) {
+        if (!doc.exists) return null;
+        return DisputeModel.fromFirestore(doc);
+      },
+    );
   }
 
   /// Real-time stream of all disputes for a user
@@ -103,9 +101,11 @@ class DisputeRepo {
         .where('user_id', isEqualTo: userId)
         .orderBy('created_at', descending: true)
         .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) => DisputeModel.fromFirestore(doc))
-            .toList());
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => DisputeModel.fromFirestore(doc))
+              .toList(),
+        );
   }
 
   /// Real-time stream of all disputes for a service provider
@@ -115,9 +115,11 @@ class DisputeRepo {
         .where('provider_id', isEqualTo: providerId)
         .orderBy('created_at', descending: true)
         .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) => DisputeModel.fromFirestore(doc))
-            .toList());
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => DisputeModel.fromFirestore(doc))
+              .toList(),
+        );
   }
 
   /// Update the status of a dispute
@@ -163,7 +165,10 @@ class DisputeRepo {
         updates['risk_score'] = riskScore;
       }
 
-      await _firestore.collection(collectionPath).doc(disputeId).update(updates);
+      await _firestore
+          .collection(collectionPath)
+          .doc(disputeId)
+          .update(updates);
       debugPrint('Dispute resolved and saved successfully.');
     } catch (e) {
       debugPrint('Error resolving dispute: $e');
@@ -176,7 +181,9 @@ class DisputeRepo {
     String disputeId,
     String supportAgentId,
   ) async {
-    debugPrint('Escalating dispute $disputeId to support agent $supportAgentId');
+    debugPrint(
+      'Escalating dispute $disputeId to support agent $supportAgentId',
+    );
     try {
       await _firestore.collection(collectionPath).doc(disputeId).update({
         'status': DisputeStatus.transferredToSupport.name,

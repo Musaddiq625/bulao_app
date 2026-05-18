@@ -22,7 +22,7 @@ class BookingRepo {
     debugPrint('Creating booking record in Firestore...');
     try {
       final docRef = _firestore.collection('bookings').doc();
-      
+
       final booking = BookingModel(
         bookingId: docRef.id,
         userId: userId,
@@ -63,14 +63,12 @@ class BookingRepo {
 
   /// Real-time stream of a single booking.
   Stream<BookingModel?> getBookingStream(String bookingId) {
-    return _firestore
-        .collection('bookings')
-        .doc(bookingId)
-        .snapshots()
-        .map((doc) {
-          if (!doc.exists) return null;
-          return BookingModel.fromFirestore(doc);
-        });
+    return _firestore.collection('bookings').doc(bookingId).snapshots().map((
+      doc,
+    ) {
+      if (!doc.exists) return null;
+      return BookingModel.fromFirestore(doc);
+    });
   }
 
   /// Fetches all bookings for a user, sorted by creation date descending.
@@ -99,9 +97,11 @@ class BookingRepo {
         .where('user_id', isEqualTo: userId)
         .orderBy('created_at', descending: true)
         .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) => BookingModel.fromFirestore(doc))
-            .toList());
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => BookingModel.fromFirestore(doc))
+              .toList(),
+        );
   }
 
   /// Fetches bookings for a user filtered by status.
@@ -109,7 +109,9 @@ class BookingRepo {
     String userId,
     BookingStatus status,
   ) async {
-    debugPrint('Fetching bookings for user $userId with status: ${status.name}');
+    debugPrint(
+      'Fetching bookings for user $userId with status: ${status.name}',
+    );
     try {
       final snapshot = await _firestore
           .collection('bookings')
@@ -153,9 +155,11 @@ class BookingRepo {
         .where('provider_id', isEqualTo: providerId)
         .orderBy('created_at', descending: true)
         .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) => BookingModel.fromFirestore(doc))
-            .toList());
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => BookingModel.fromFirestore(doc))
+              .toList(),
+        );
   }
 
   /// Fetches bookings for a provider filtered by status.
@@ -163,7 +167,9 @@ class BookingRepo {
     String providerId,
     BookingStatus status,
   ) async {
-    debugPrint('Fetching bookings for provider $providerId with status: ${status.name}');
+    debugPrint(
+      'Fetching bookings for provider $providerId with status: ${status.name}',
+    );
     try {
       final snapshot = await _firestore
           .collection('bookings')
@@ -188,9 +194,7 @@ class BookingRepo {
   ) async {
     debugPrint('Updating booking $bookingId status to: ${status.name}');
     try {
-      final updates = <String, dynamic>{
-        'status': status.name,
-      };
+      final updates = <String, dynamic>{'status': status.name};
 
       if (status == BookingStatus.completed) {
         updates['completed_at'] = Timestamp.fromDate(DateTime.now());
@@ -210,11 +214,15 @@ class BookingRepo {
     required bool hasDispute,
     bool? supportTransferred,
   }) async {
-    debugPrint('Updating dispute for booking $bookingId, hasDispute: $hasDispute');
+    debugPrint(
+      'Updating dispute for booking $bookingId, hasDispute: $hasDispute',
+    );
     try {
       final updates = <String, dynamic>{
         'has_dispute': hasDispute,
-        'status': hasDispute ? BookingStatus.disputed.name : BookingStatus.confirmed.name,
+        'status': hasDispute
+            ? BookingStatus.disputed.name
+            : BookingStatus.confirmed.name,
       };
 
       if (supportTransferred != null) {
@@ -244,7 +252,10 @@ class BookingRepo {
         return MapEntry(key, value);
       });
 
-      await _firestore.collection('bookings').doc(bookingId).update(processedUpdates);
+      await _firestore
+          .collection('bookings')
+          .doc(bookingId)
+          .update(processedUpdates);
       debugPrint('Booking details updated successfully.');
     } catch (e) {
       debugPrint('Error updating booking details: $e');

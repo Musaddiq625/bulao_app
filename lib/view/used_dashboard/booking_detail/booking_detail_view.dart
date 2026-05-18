@@ -57,7 +57,8 @@ class BookingDetailView extends StatelessWidget {
     if (name.contains('electric')) return Icons.electrical_services_outlined;
     if (name.contains('plumb')) return Icons.plumbing_outlined;
     if (name.contains('paint')) return Icons.format_paint_outlined;
-    if (name.contains('repair') || name.contains('ac')) return Icons.build_outlined;
+    if (name.contains('repair') || name.contains('ac'))
+      return Icons.build_outlined;
     return Icons.handyman_outlined;
   }
 
@@ -94,7 +95,10 @@ class BookingDetailView extends StatelessWidget {
             _buildTopBar(context),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 16,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -135,7 +139,10 @@ class BookingDetailView extends StatelessWidget {
                           ),
                           const SizedBox(height: 12),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
                               color: statusColor.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(20),
@@ -179,22 +186,36 @@ class BookingDetailView extends StatelessWidget {
                       ),
                       child: Column(
                         children: [
-                          _buildDetailRow(Icons.calendar_today_rounded, 'Date', dateFormat.format(booking.scheduledAt)),
-                          _buildDivider(),
-                          _buildDetailRow(Icons.access_time_rounded, 'Time', timeFormat.format(booking.scheduledAt)),
-                          _buildDivider(),
-                          _buildDetailRow(Icons.person_outline_rounded, 'Provider ID', booking.providerId),
+                          _buildDetailRow(
+                            Icons.calendar_today_rounded,
+                            'Date',
+                            dateFormat.format(booking.scheduledAt),
+                          ),
                           _buildDivider(),
                           _buildDetailRow(
-                            Icons.location_on_outlined, 
-                            'Location', 
-                            booking.address.isNotEmpty ? booking.address : 'Location provided',
+                            Icons.access_time_rounded,
+                            'Time',
+                            timeFormat.format(booking.scheduledAt),
+                          ),
+                          _buildDivider(),
+                          _buildDetailRow(
+                            Icons.person_outline_rounded,
+                            'Provider ID',
+                            booking.providerId,
+                          ),
+                          _buildDivider(),
+                          _buildDetailRow(
+                            Icons.location_on_outlined,
+                            'Location',
+                            booking.address.isNotEmpty
+                                ? booking.address
+                                : 'Location provided',
                           ),
                           if (booking.totalPrice > 0) ...[
                             _buildDivider(),
                             _buildDetailRow(
-                              Icons.payments_outlined, 
-                              'Total Price', 
+                              Icons.payments_outlined,
+                              'Total Price',
                               '\$${booking.totalPrice.toStringAsFixed(2)}',
                               valueColor: AppColors.primary,
                             ),
@@ -251,7 +272,12 @@ class BookingDetailView extends StatelessWidget {
     );
   }
 
-  Widget _buildDetailRow(IconData icon, String label, String value, {Color? valueColor}) {
+  Widget _buildDetailRow(
+    IconData icon,
+    String label,
+    String value, {
+    Color? valueColor,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Row(

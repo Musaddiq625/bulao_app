@@ -111,7 +111,10 @@ class SessionController extends ChangeNotifier {
 
   Future<void> updateUserLocation(double latitude, double longitude) async {
     try {
-      _userModel = _userModel.copyWith(latitude: latitude, longitude: longitude);
+      _userModel = _userModel.copyWith(
+        latitude: latitude,
+        longitude: longitude,
+      );
       await _localStorage.setValue('user', jsonEncode(_userModel.toJson()));
       if (_role == AppRole.customer) {
         await _userRepo.updateUserLocation(customerUid, latitude, longitude);

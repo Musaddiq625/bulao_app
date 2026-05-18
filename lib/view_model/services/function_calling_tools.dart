@@ -313,7 +313,7 @@ class FunctionCallingTools {
           final userId = SessionController().userModel.uid.isNotEmpty
               ? SessionController().userModel.uid
               : SessionController.customerUid;
-          
+
           final bookings = await _bookingRepo.getUserBookings(userId);
 
           return {

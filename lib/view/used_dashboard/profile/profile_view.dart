@@ -437,18 +437,13 @@ class _ProfileViewState extends State<ProfileView> {
             () => _launchUrl(_privacyUrl),
           ),
           _buildDivider(),
-          _buildMinimalTile(
-            'Sign Out',
-            Icons.logout_rounded,
-            () {
-              Navigator.pushNamedAndRemoveUntil(
-                context,
-                RouteConstants.roleSelection,
-                (route) => false,
-              );
-            },
-            iconColor: AppColors.error,
-          ),
+          _buildMinimalTile('Sign Out', Icons.logout_rounded, () {
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              RouteConstants.roleSelection,
+              (route) => false,
+            );
+          }, iconColor: AppColors.error),
         ],
       ),
     );

@@ -7,9 +7,7 @@ class ProviderDisputeResponseView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Dispute Detail'),
-      ),
+      appBar: AppBar(title: const Text('Dispute Detail')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -17,7 +15,10 @@ class ProviderDisputeResponseView extends StatelessWidget {
           children: [
             _buildDisputeSummary(context),
             const SizedBox(height: 24),
-            Text('Your Response', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Your Response',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 12),
             TextField(
               maxLines: 5,
@@ -29,16 +30,23 @@ class ProviderDisputeResponseView extends StatelessWidget {
             ElevatedButton(
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Response submitted. AI is reviewing.')),
+                  const SnackBar(
+                    content: Text('Response submitted. AI is reviewing.'),
+                  ),
                 );
                 Navigator.pop(context);
               },
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 backgroundColor: AppColors.accent,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(30),
+                ),
               ),
-              child: const Text('Submit Response', style: TextStyle(color: Colors.white, fontSize: 16)),
+              child: const Text(
+                'Submit Response',
+                style: TextStyle(color: Colors.white, fontSize: 16),
+              ),
             ),
           ],
         ),
@@ -56,23 +64,41 @@ class ProviderDisputeResponseView extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Dispute #9012', style: Theme.of(context).textTheme.titleLarge),
+                Text(
+                  'Dispute #9012',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.error.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Text('Action Required', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    'Action Required',
+                    style: TextStyle(
+                      color: AppColors.error,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ],
             ),
             const Divider(height: 32),
-            const Text('Customer: Alice Smith', style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text(
+              'Customer: Alice Smith',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 8),
             const Text('Service: AC Repair'),
             const SizedBox(height: 8),
-            const Text('Complaint: Provider did not clean up after the repair, left a mess on the carpet.', style: TextStyle(color: AppColors.error)),
+            const Text(
+              'Complaint: Provider did not clean up after the repair, left a mess on the carpet.',
+              style: TextStyle(color: AppColors.error),
+            ),
           ],
         ),
       ),

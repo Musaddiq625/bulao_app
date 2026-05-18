@@ -87,7 +87,11 @@ class _MyBookingsViewState extends State<BookingsView> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.error_outline, size: 60, color: Colors.red),
+                          const Icon(
+                            Icons.error_outline,
+                            size: 60,
+                            color: Colors.red,
+                          ),
                           const SizedBox(height: 16),
                           Text(provider.error ?? 'Something went wrong'),
                           const SizedBox(height: 16),
@@ -126,7 +130,9 @@ class _MyBookingsViewState extends State<BookingsView> {
                           const SizedBox(height: 8),
                           Text(
                             'Your scheduled services will appear here.',
-                            style: GoogleFonts.outfit(color: AppColors.textSecondary),
+                            style: GoogleFonts.outfit(
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ],
                       ),
@@ -136,7 +142,12 @@ class _MyBookingsViewState extends State<BookingsView> {
                   return RefreshIndicator(
                     onRefresh: () => provider.fetchUserBookings(),
                     child: ListView.builder(
-                      padding: const EdgeInsets.only(left: 24, right: 24, top: 8, bottom: 24),
+                      padding: const EdgeInsets.only(
+                        left: 24,
+                        right: 24,
+                        top: 8,
+                        bottom: 24,
+                      ),
                       itemCount: provider.userBookings.length,
                       itemBuilder: (context, index) {
                         final booking = provider.userBookings[index];
@@ -165,7 +176,8 @@ class _BookingCard extends StatelessWidget {
     if (name.contains('electric')) return Icons.electrical_services_outlined;
     if (name.contains('plumb')) return Icons.plumbing_outlined;
     if (name.contains('paint')) return Icons.format_paint_outlined;
-    if (name.contains('repair') || name.contains('ac')) return Icons.build_outlined;
+    if (name.contains('repair') || name.contains('ac'))
+      return Icons.build_outlined;
     return Icons.handyman_outlined;
   }
 
@@ -227,8 +239,8 @@ class _BookingCard extends StatelessWidget {
                   Row(
                     children: [
                       Icon(
-                        Icons.calendar_today_outlined, 
-                        size: 14, 
+                        Icons.calendar_today_outlined,
+                        size: 14,
                         color: AppColors.textSecondary.withValues(alpha: 0.6),
                       ),
                       const SizedBox(width: 6),

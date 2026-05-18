@@ -34,29 +34,27 @@ class NetworkImageWidget extends StatelessWidget {
     }
 
     Widget imageWidget = ClipRRect(
-      borderRadius: BorderRadius.circular(isCircle ? (width ?? 100) / 2 : borderRadius),
+      borderRadius: BorderRadius.circular(
+        isCircle ? (width ?? 100) / 2 : borderRadius,
+      ),
       child: Container(
         width: width,
         height: height,
-        decoration: BoxDecoration(
-          color: backgroundColor ?? Colors.grey[100],
-        ),
+        decoration: BoxDecoration(color: backgroundColor ?? Colors.grey[100]),
         child: CachedNetworkImage(
           imageUrl: imageUrl!,
           width: width,
           height: height,
           fit: fit,
           placeholder: (context, url) => placeholder ?? _buildPlaceholder(),
-          errorWidget: (context, url, error) => errorWidget ?? _buildErrorWidget(),
+          errorWidget: (context, url, error) =>
+              errorWidget ?? _buildErrorWidget(),
         ),
       ),
     );
 
     if (heroTag != null) {
-      return Hero(
-        tag: heroTag!,
-        child: imageWidget,
-      );
+      return Hero(tag: heroTag!, child: imageWidget);
     }
 
     return imageWidget;

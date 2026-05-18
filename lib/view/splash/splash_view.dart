@@ -14,6 +14,7 @@ class SplashView extends StatefulWidget {
 
 class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
   late AnimationController _animationController;
+  late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
 
   @override
@@ -24,15 +25,15 @@ class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
       duration: const Duration(milliseconds: 2000),
     )..repeat();
 
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: AnimationController(
-          vsync: this,
-          duration: const Duration(milliseconds: 1000),
-        )..forward(),
-        curve: Curves.easeIn,
-      ),
-    );
+    _fadeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1000),
+    )..forward();
+
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _fadeController, curve: Curves.easeIn));
 
     // Just wait then go to Role Selection — no session init here
     Future.delayed(const Duration(seconds: 2), () {
@@ -45,6 +46,7 @@ class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
   @override
   void dispose() {
     _animationController.dispose();
+    _fadeController.dispose();
     super.dispose();
   }
 

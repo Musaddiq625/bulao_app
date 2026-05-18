@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 
 class DisputeController extends ChangeNotifier {
   final DisputeRepo _repo = DisputeRepo();
-  
+
   List<DisputeModel> _disputes = [];
   List<DisputeModel> get disputes => _disputes;
-  
+
   bool _isLoading = false;
   bool get isLoading => _isLoading;
-  
+
   String? _error;
   String? get error => _error;
 
@@ -48,13 +48,22 @@ class DisputeController extends ChangeNotifier {
   }
 
   /// Update dispute status
-  Future<void> updateStatus(String disputeId, DisputeStatus status, {String? resolution, String? userId}) async {
+  Future<void> updateStatus(
+    String disputeId,
+    DisputeStatus status, {
+    String? resolution,
+    String? userId,
+  }) async {
     _isLoading = true;
     _error = null;
     notifyListeners();
 
     try {
-      await _repo.updateDisputeStatus(disputeId, status, resolution: resolution);
+      await _repo.updateDisputeStatus(
+        disputeId,
+        status,
+        resolution: resolution,
+      );
       if (userId != null) {
         await fetchUserDisputes(userId);
       }

@@ -32,16 +32,16 @@ class SplashContent extends StatelessWidget {
           const SizedBox(height: 48),
           Text(
             'BULAO AI',
-            style: Theme.of(context).textTheme.displayLarge?.copyWith(
-              letterSpacing: 4,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.displayLarge?.copyWith(letterSpacing: 4),
           ),
           const SizedBox(height: 8),
           Text(
             'Coordinating your future',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: AppColors.textSecondary,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
           ),
         ],
       ),

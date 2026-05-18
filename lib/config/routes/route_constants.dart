@@ -1,7 +1,7 @@
 abstract class RouteConstants {
   static const String splash = '/';
   static const String roleSelection = '/role-selection';
-  
+
   //user routes
   static const String home = '/home';
   static const String chat = '/chat';
@@ -9,13 +9,13 @@ abstract class RouteConstants {
   static const String bookings = '/bookings';
   static const String bookingDetail = '/booking-detail';
   static const String disputes = '/disputes';
-    
+
   // Provider Routes
   static const String providerDashboard = '/provider-dashboard';
   static const String providerBookingDetail = '/provider-booking-detail';
   static const String providerActiveService = '/provider-active-service';
   static const String providerDisputeResponse = '/provider-dispute-response';
-  
+
   // Admin Routes
   static const String adminDashboard = '/admin-dashboard';
   static const String adminDisputeManagement = '/admin-dispute-management';

@@ -18,30 +18,44 @@ class _DisputeViewState extends State<DisputeView> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final user = Provider.of<SessionController>(context, listen: false).userModel;
+      final user = Provider.of<SessionController>(
+        context,
+        listen: false,
+      ).userModel;
       if (user.uid.isNotEmpty) {
-        Provider.of<DisputeController>(context, listen: false).fetchUserDisputes(user.uid);
+        Provider.of<DisputeController>(
+          context,
+          listen: false,
+        ).fetchUserDisputes(user.uid);
       }
     });
   }
 
   void _createNewDispute() {
-    final user = Provider.of<SessionController>(context, listen: false).userModel;
+    final user = Provider.of<SessionController>(
+      context,
+      listen: false,
+    ).userModel;
     if (user.uid.isEmpty) return;
 
     final newDispute = DisputeModel(
-      bookingId: 'BK-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
+      bookingId:
+          'BK-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
       userId: user.uid,
       providerId: 'PV-AUTO',
       raisedBy: DisputeRaisedBy.user,
       title: 'Auto-Generated Dispute',
-      description: 'This is a sample dispute created via the action button for testing purposes.',
+      description:
+          'This is a sample dispute created via the action button for testing purposes.',
       status: DisputeStatus.open,
       type: DisputeType.other,
       createdAt: DateTime.now(),
     );
 
-    Provider.of<DisputeController>(context, listen: false).createDispute(newDispute);
+    Provider.of<DisputeController>(
+      context,
+      listen: false,
+    ).createDispute(newDispute);
   }
 
   @override
@@ -54,19 +68,27 @@ class _DisputeViewState extends State<DisputeView> {
             onPressed: _createNewDispute,
             backgroundColor: AppColors.primary,
             elevation: 8,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            child: disputeController.isLoading 
-              ? const SizedBox(
-                  width: 24, 
-                  height: 24, 
-                  child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
-                )
-              : const Icon(Icons.add_moderator_rounded, color: Colors.white),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: disputeController.isLoading
+                ? const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
+                : const Icon(Icons.add_moderator_rounded, color: Colors.white),
           ),
           body: SafeArea(
             child: RefreshIndicator(
               onRefresh: () async {
-                final user = Provider.of<SessionController>(context, listen: false).userModel;
+                final user = Provider.of<SessionController>(
+                  context,
+                  listen: false,
+                ).userModel;
                 if (user.uid.isNotEmpty) {
                   await disputeController.fetchUserDisputes(user.uid);
                 }
@@ -74,7 +96,10 @@ class _DisputeViewState extends State<DisputeView> {
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24.0,
+                    vertical: 16.0,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -91,7 +116,8 @@ class _DisputeViewState extends State<DisputeView> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      if (disputeController.isLoading && disputeController.disputes.isEmpty)
+                      if (disputeController.isLoading &&
+                          disputeController.disputes.isEmpty)
                         const Center(
                           child: Padding(
                             padding: EdgeInsets.only(top: 100),
@@ -104,7 +130,13 @@ class _DisputeViewState extends State<DisputeView> {
                             padding: const EdgeInsets.only(top: 100),
                             child: Column(
                               children: [
-                                Icon(Icons.gavel_rounded, size: 64, color: AppColors.textHint.withValues(alpha: 0.2)),
+                                Icon(
+                                  Icons.gavel_rounded,
+                                  size: 64,
+                                  color: AppColors.textHint.withValues(
+                                    alpha: 0.2,
+                                  ),
+                                ),
                                 const SizedBox(height: 16),
                                 Text(
                                   'No disputes found',
@@ -119,7 +151,9 @@ class _DisputeViewState extends State<DisputeView> {
                           ),
                         )
                       else
-                        ...disputeController.disputes.map((d) => _DisputeCard(dispute: d)),
+                        ...disputeController.disputes.map(
+                          (d) => _DisputeCard(dispute: d),
+                        ),
                       const SizedBox(height: 80), // Space for FAB
                     ],
                   ),
@@ -151,7 +185,11 @@ class _DisputeViewState extends State<DisputeView> {
                 ),
               ],
             ),
-            child: const Icon(Icons.arrow_back_ios_new, size: 18, color: AppColors.textPrimary),
+            child: const Icon(
+              Icons.arrow_back_ios_new,
+              size: 18,
+              color: AppColors.textPrimary,
+            ),
           ),
         ),
         Text(
@@ -188,7 +226,7 @@ class _DisputeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final statusColor = _getStatusColor(dispute.status);
-    
+
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
       padding: const EdgeInsets.all(24),
@@ -216,7 +254,11 @@ class _DisputeCard extends StatelessWidget {
                   color: statusColor.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(_getStatusIcon(dispute.status), size: 24, color: statusColor),
+                child: Icon(
+                  _getStatusIcon(dispute.status),
+                  size: 24,
+                  color: statusColor,
+                ),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -242,12 +284,15 @@ class _DisputeCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
-          
+
           // Type Chip + Date
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.background,
                   borderRadius: BorderRadius.circular(12),
@@ -274,7 +319,7 @@ class _DisputeCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          
+
           // Title & Description
           Text(
             dispute.title,
@@ -305,14 +350,20 @@ class _DisputeCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.greenAccent.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: Colors.greenAccent.withValues(alpha: 0.1)),
+                border: Border.all(
+                  color: Colors.greenAccent.withValues(alpha: 0.1),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.check_circle_rounded, size: 16, color: Colors.green),
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        size: 16,
+                        color: Colors.green,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         'RESOLUTION',
@@ -341,7 +392,8 @@ class _DisputeCard extends StatelessWidget {
           ],
 
           // Agent Section
-          if (dispute.supportAgentId.isNotEmpty && dispute.status == DisputeStatus.transferredToSupport) ...[
+          if (dispute.supportAgentId.isNotEmpty &&
+              dispute.status == DisputeStatus.transferredToSupport) ...[
             const SizedBox(height: 20),
             Container(
               width: double.infinity,
@@ -352,7 +404,11 @@ class _DisputeCard extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.support_agent_rounded, size: 20, color: AppColors.primary),
+                  const Icon(
+                    Icons.support_agent_rounded,
+                    size: 20,
+                    color: AppColors.primary,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -370,7 +426,7 @@ class _DisputeCard extends StatelessWidget {
           ],
 
           const SizedBox(height: 32),
-          
+
           // Footer: Status + Risk
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -389,7 +445,9 @@ class _DisputeCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    dispute.status.name.replaceAll(RegExp(r'(?=[A-Z])'), ' ').toUpperCase(),
+                    dispute.status.name
+                        .replaceAll(RegExp(r'(?=[A-Z])'), ' ')
+                        .toUpperCase(),
                     style: GoogleFonts.outfit(
                       fontSize: 15,
                       fontWeight: FontWeight.w900,
@@ -400,15 +458,24 @@ class _DisputeCard extends StatelessWidget {
               ),
               if (dispute.riskScore > 0)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.orange.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.orange.withValues(alpha: 0.1)),
+                    border: Border.all(
+                      color: Colors.orange.withValues(alpha: 0.1),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.analytics_rounded, size: 18, color: Colors.orange),
+                      const Icon(
+                        Icons.analytics_rounded,
+                        size: 18,
+                        color: Colors.orange,
+                      ),
                       const SizedBox(width: 10),
                       Text(
                         '${(dispute.riskScore * 100).toInt()}% RISK',
@@ -430,21 +497,31 @@ class _DisputeCard extends StatelessWidget {
 
   IconData _getStatusIcon(DisputeStatus status) {
     switch (status) {
-      case DisputeStatus.open: return Icons.door_front_door_outlined;
-      case DisputeStatus.underReview: return Icons.search_rounded;
-      case DisputeStatus.transferredToSupport: return Icons.support_agent_rounded;
-      case DisputeStatus.resolved: return Icons.check_circle_outline_rounded;
-      case DisputeStatus.rejected: return Icons.cancel_outlined;
+      case DisputeStatus.open:
+        return Icons.door_front_door_outlined;
+      case DisputeStatus.underReview:
+        return Icons.search_rounded;
+      case DisputeStatus.transferredToSupport:
+        return Icons.support_agent_rounded;
+      case DisputeStatus.resolved:
+        return Icons.check_circle_outline_rounded;
+      case DisputeStatus.rejected:
+        return Icons.cancel_outlined;
     }
   }
 
   Color _getStatusColor(DisputeStatus status) {
     switch (status) {
-      case DisputeStatus.open: return Colors.blueAccent;
-      case DisputeStatus.underReview: return Colors.orangeAccent;
-      case DisputeStatus.transferredToSupport: return Colors.purpleAccent;
-      case DisputeStatus.resolved: return Colors.greenAccent;
-      case DisputeStatus.rejected: return Colors.redAccent;
+      case DisputeStatus.open:
+        return Colors.blueAccent;
+      case DisputeStatus.underReview:
+        return Colors.orangeAccent;
+      case DisputeStatus.transferredToSupport:
+        return Colors.purpleAccent;
+      case DisputeStatus.resolved:
+        return Colors.greenAccent;
+      case DisputeStatus.rejected:
+        return Colors.redAccent;
     }
   }
 }

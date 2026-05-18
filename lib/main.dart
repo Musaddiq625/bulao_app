@@ -9,11 +9,13 @@ import 'package:bulao_app/view_model/services/session_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:bulao_app/firebase_options.dart';
+import 'package:bulao_app/repo/groq_repo.dart';
 import 'package:provider/provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await GroqRepository.fetchApiKey();
 
   runApp(
     MultiProvider(

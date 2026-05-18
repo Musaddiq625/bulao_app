@@ -63,29 +63,33 @@ class ServiceProviderRepo {
 
   /// Real-time stream of a single service provider
   Stream<ServiceProviderModel?> getServiceProviderStream(String uid) {
-    return _firestore
-        .collection(collectionPath)
-        .doc(uid)
-        .snapshots()
-        .map((doc) {
-          if (!doc.exists) return null;
-          return ServiceProviderModel.fromFirestore(doc);
-        });
+    return _firestore.collection(collectionPath).doc(uid).snapshots().map((
+      doc,
+    ) {
+      if (!doc.exists) return null;
+      return ServiceProviderModel.fromFirestore(doc);
+    });
   }
 
   /// Real-time stream of service providers with optional category filter
-  Stream<List<ServiceProviderModel>> getServiceProvidersStream({String? category}) {
+  Stream<List<ServiceProviderModel>> getServiceProvidersStream({
+    String? category,
+  }) {
     Query query = _firestore.collection(collectionPath);
 
     if (category != null && category.isNotEmpty) {
       query = query.where('categories', arrayContains: category.toLowerCase());
     }
 
-    return query.snapshots().map((snapshot) => snapshot.docs
-        .map((doc) => ServiceProviderModel.fromFirestore(
+    return query.snapshots().map(
+      (snapshot) => snapshot.docs
+          .map(
+            (doc) => ServiceProviderModel.fromFirestore(
               doc as DocumentSnapshot<Map<String, dynamic>>,
-            ))
-        .toList());
+            ),
+          )
+          .toList(),
+    );
   }
 
   /// Saves or updates a service provider's information in Firestore
@@ -112,7 +116,8 @@ class ServiceProviderRepo {
   /// Helper to calculate the Haversine distance in kilometers between two coordinates
   double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
     const p = 0.017453292519943295; // Pi/180
-    final a = 0.5 -
+    final a =
+        0.5 -
         cos((lat2 - lat1) * p) / 2 +
         cos(lat1 * p) * cos(lat2 * p) * (1 - cos((lon2 - lon1) * p)) / 2;
     return 12742 * asin(sqrt(a)); // 2 * R; R = 6371 km
@@ -126,7 +131,9 @@ class ServiceProviderRepo {
     double maxDistanceKm = 50.0,
     String? category,
   }) async {
-    debugPrint('Calculating nearby service providers from coordinates: ($latitude, $longitude)');
+    debugPrint(
+      'Calculating nearby service providers from coordinates: ($latitude, $longitude)',
+    );
     try {
       final providers = await getServiceProviders(category: category);
       final List<Map<String, dynamic>> results = [];
@@ -143,13 +150,17 @@ class ServiceProviderRepo {
           results.add({
             'provider': provider,
             'distance_km': distance,
-            'estimated_travel_time_mins': (distance * 2.5).round(), // Assume ~2.5 mins per km in local traffic
+            'estimated_travel_time_mins': (distance * 2.5)
+                .round(), // Assume ~2.5 mins per km in local traffic
           });
         }
       }
 
       // Sort by proximity
-      results.sort((a, b) => (a['distance_km'] as double).compareTo(b['distance_km'] as double));
+      results.sort(
+        (a, b) =>
+            (a['distance_km'] as double).compareTo(b['distance_km'] as double),
+      );
       return results;
     } catch (e) {
       debugPrint('Error calculating nearby providers: $e');
@@ -171,9 +182,11 @@ class ServiceProviderRepo {
       final Map<String, dynamic> updates = {};
       if (rating != null) updates['rating'] = rating;
       if (totalReviews != null) updates['total_reviews'] = totalReviews;
-      if (reliabilityScore != null) updates['reliability_score'] = reliabilityScore;
+      if (reliabilityScore != null)
+        updates['reliability_score'] = reliabilityScore;
       if (onTimeScore != null) updates['on_time_score'] = onTimeScore;
-      if (cancellationRate != null) updates['cancellation_rate'] = cancellationRate;
+      if (cancellationRate != null)
+        updates['cancellation_rate'] = cancellationRate;
 
       if (updates.isNotEmpty) {
         await _firestore.collection(collectionPath).doc(uid).update(updates);

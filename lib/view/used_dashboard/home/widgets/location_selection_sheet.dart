@@ -34,10 +34,16 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
   @override
   void initState() {
     super.initState();
-    final locationController = Provider.of<LocationController>(context, listen: false);
+    final locationController = Provider.of<LocationController>(
+      context,
+      listen: false,
+    );
     // Initialize with current coordinates if they exist
     if (locationController.latitude != 0 && locationController.longitude != 0) {
-      _selectedLatLng = LatLng(locationController.latitude, locationController.longitude);
+      _selectedLatLng = LatLng(
+        locationController.latitude,
+        locationController.longitude,
+      );
       _previewAddress = locationController.currentAddress.isNotEmpty
           ? locationController.currentAddress
           : 'Current selected point';
@@ -55,26 +61,33 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
     });
 
     try {
-      List<Placemark> placemarks = await placemarkFromCoordinates(latLng.latitude, latLng.longitude);
+      List<Placemark> placemarks = await placemarkFromCoordinates(
+        latLng.latitude,
+        latLng.longitude,
+      );
       if (placemarks.isNotEmpty) {
         Placemark place = placemarks.first;
         final street = place.street ?? '';
         final locality = place.locality ?? place.subAdministrativeArea ?? '';
         final country = place.country ?? '';
         setState(() {
-          _previewAddress = '$street${street.isNotEmpty ? ", " : ""}$locality${locality.isNotEmpty ? ", " : ""}$country';
+          _previewAddress =
+              '$street${street.isNotEmpty ? ", " : ""}$locality${locality.isNotEmpty ? ", " : ""}$country';
           if (_previewAddress.trim().isEmpty) {
-            _previewAddress = 'Coordinates: ${latLng.latitude.toStringAsFixed(4)}, ${latLng.longitude.toStringAsFixed(4)}';
+            _previewAddress =
+                'Coordinates: ${latLng.latitude.toStringAsFixed(4)}, ${latLng.longitude.toStringAsFixed(4)}';
           }
         });
       } else {
         setState(() {
-          _previewAddress = 'Coordinates: ${latLng.latitude.toStringAsFixed(4)}, ${latLng.longitude.toStringAsFixed(4)}';
+          _previewAddress =
+              'Coordinates: ${latLng.latitude.toStringAsFixed(4)}, ${latLng.longitude.toStringAsFixed(4)}';
         });
       }
     } catch (e) {
       setState(() {
-        _previewAddress = 'Coordinates: ${latLng.latitude.toStringAsFixed(4)}, ${latLng.longitude.toStringAsFixed(4)}';
+        _previewAddress =
+            'Coordinates: ${latLng.latitude.toStringAsFixed(4)}, ${latLng.longitude.toStringAsFixed(4)}';
       });
     } finally {
       setState(() {
@@ -86,7 +99,7 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
   @override
   Widget build(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
-    
+
     return Container(
       height: _showMap ? mediaQuery.size.height * 0.85 : null,
       decoration: const BoxDecoration(
@@ -110,8 +123,14 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
   }
 
   Widget _buildSelectionOptions() {
-    final locationController = Provider.of<LocationController>(context, listen: false);
-    final sessionController = Provider.of<SessionController>(context, listen: false);
+    final locationController = Provider.of<LocationController>(
+      context,
+      listen: false,
+    );
+    final sessionController = Provider.of<SessionController>(
+      context,
+      listen: false,
+    );
 
     return SafeArea(
       key: const ValueKey('options_view'),
@@ -119,169 +138,182 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
         child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Center(
-            child: Container(
-              width: 48,
-              height: 5,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(10),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Center(
+              child: Container(
+                width: 48,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'Set Your Location',
-            style: GoogleFonts.outfit(
-              fontWeight: FontWeight.w700,
-              fontSize: 22,
-              color: Colors.black87,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Choose how you want to update your address',
-            style: GoogleFonts.outfit(
-              fontWeight: FontWeight.w400,
-              fontSize: 14,
-              color: Colors.grey[600],
-            ),
-          ),
-          const SizedBox(height: 28),
-          // Option 1: Use Current Location
-          InkWell(
-            onTap: () async {
-              Navigator.pop(context); // Close bottom sheet
-              // Trigger GPS Fetch
-              await locationController.fetchUserLocation(context, sessionController);
-            },
-            borderRadius: BorderRadius.circular(16),
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.blue.withAlpha((0.15 * 255).round())),
-                color: Colors.blue.withAlpha((0.03 * 255).round()),
+            const SizedBox(height: 24),
+            Text(
+              'Set Your Location',
+              style: GoogleFonts.outfit(
+                fontWeight: FontWeight.w700,
+                fontSize: 22,
+                color: Colors.black87,
               ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.blue.withAlpha((0.1 * 255).round()),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.my_location_rounded,
-                      color: Colors.blue,
-                      size: 24,
-                    ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Choose how you want to update your address',
+              style: GoogleFonts.outfit(
+                fontWeight: FontWeight.w400,
+                fontSize: 14,
+                color: Colors.grey[600],
+              ),
+            ),
+            const SizedBox(height: 28),
+            // Option 1: Use Current Location
+            InkWell(
+              onTap: () async {
+                Navigator.pop(context); // Close bottom sheet
+                // Trigger GPS Fetch
+                await locationController.fetchUserLocation(
+                  context,
+                  sessionController,
+                );
+              },
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: Colors.blue.withAlpha((0.15 * 255).round()),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Use Current Location',
-                          style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                            color: Colors.black87,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Fetch coordinates via device GPS',
-                          style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w400,
-                            fontSize: 12,
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                      ],
+                  color: Colors.blue.withAlpha((0.03 * 255).round()),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.blue.withAlpha((0.1 * 255).round()),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.my_location_rounded,
+                        color: Colors.blue,
+                        size: 24,
+                      ),
                     ),
-                  ),
-                  const Icon(Icons.chevron_right_rounded, color: Colors.grey),
-                ],
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Use Current Location',
+                            style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 16,
+                              color: Colors.black87,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Fetch coordinates via device GPS',
+                            style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.w400,
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded, color: Colors.grey),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          // Option 2: Choose from Map
-          InkWell(
-            onTap: () {
-              setState(() {
-                _showMap = true;
-              });
-              if (_selectedLatLng != null) {
-                _updateAddressPreview(_selectedLatLng!);
-              }
-            },
-            borderRadius: BorderRadius.circular(16),
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.deepPurple.withAlpha((0.15 * 255).round())),
-                color: Colors.deepPurple.withAlpha((0.03 * 255).round()),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.deepPurple.withAlpha((0.1 * 255).round()),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.map_rounded,
-                      color: Colors.deepPurple,
-                      size: 24,
-                    ),
+            const SizedBox(height: 16),
+            // Option 2: Choose from Map
+            InkWell(
+              onTap: () {
+                setState(() {
+                  _showMap = true;
+                });
+                if (_selectedLatLng != null) {
+                  _updateAddressPreview(_selectedLatLng!);
+                }
+              },
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: Colors.deepPurple.withAlpha((0.15 * 255).round()),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Choose from Map',
-                          style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                            color: Colors.black87,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Manually tap and pick any location on map',
-                          style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w400,
-                            fontSize: 12,
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                      ],
+                  color: Colors.deepPurple.withAlpha((0.03 * 255).round()),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.deepPurple.withAlpha((0.1 * 255).round()),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.map_rounded,
+                        color: Colors.deepPurple,
+                        size: 24,
+                      ),
                     ),
-                  ),
-                  const Icon(Icons.chevron_right_rounded, color: Colors.grey),
-                ],
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Choose from Map',
+                            style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 16,
+                              color: Colors.black87,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Manually tap and pick any location on map',
+                            style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.w400,
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded, color: Colors.grey),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildMapPicker() {
-    final locationController = Provider.of<LocationController>(context, listen: false);
-    final sessionController = Provider.of<SessionController>(context, listen: false);
+    final locationController = Provider.of<LocationController>(
+      context,
+      listen: false,
+    );
+    final sessionController = Provider.of<SessionController>(
+      context,
+      listen: false,
+    );
     final initialCenter = _selectedLatLng ?? const LatLng(33.6844, 73.0479);
 
     return Scaffold(
@@ -301,16 +333,16 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
                 _selectedLatLng = latLng;
               });
               _updateAddressPreview(latLng);
-              _mapController?.animateCamera(
-                CameraUpdate.newLatLng(latLng),
-              );
+              _mapController?.animateCamera(CameraUpdate.newLatLng(latLng));
             },
             markers: _selectedLatLng != null
                 ? {
                     Marker(
                       markerId: const MarkerId('selected_location'),
                       position: _selectedLatLng!,
-                      icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueViolet),
+                      icon: BitmapDescriptor.defaultMarkerWithHue(
+                        BitmapDescriptor.hueViolet,
+                      ),
                     ),
                   }
                 : {},
@@ -363,7 +395,10 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(30),
@@ -433,7 +468,9 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
                           height: 14,
                           child: CircularProgressIndicator(
                             strokeWidth: 1.5,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.deepPurple),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.deepPurple,
+                            ),
                           ),
                         ),
                     ],

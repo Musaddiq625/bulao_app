@@ -1,4 +1,3 @@
-import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/view/used_dashboard/chat/chat_view.dart';
 import 'package:flutter/material.dart';
@@ -18,14 +17,19 @@ class HomeActionCards extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // 1. Lavender Card (Left)
+          // 1. Lavender Card (Left) — Talk with Bulao AI (auto-opens voice)
           Positioned(
             left: 0,
             top: 10,
             width: screenWidth * 0.50, // Reduced width
             child: GestureDetector(
               onTap: () {
-                Navigator.pushNamed(context, RouteConstants.chat);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ChatView(autoOpenVoice: true),
+                  ),
+                );
               },
               child: const _MainActionCard(
                 color: AppColors.primary,
@@ -49,7 +53,7 @@ class HomeActionCards extends StatelessWidget {
             ),
           ),
 
-          // 3. Amber Card (Right-Bottom, on top of worker)
+          // 3. Amber Card (Right-Bottom) — New chat (no auto voice)
           Positioned(
             right: 0,
             bottom: 0,
@@ -58,7 +62,7 @@ class HomeActionCards extends StatelessWidget {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const ChatView()),
+                  MaterialPageRoute(builder: (_) => const ChatView()),
                 );
               },
               child: const _SmallActionCard(

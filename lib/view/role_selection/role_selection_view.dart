@@ -67,16 +67,6 @@ class RoleSelectionView extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Logo / Header
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.accent.withOpacity(0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.bolt_rounded, size: 48, color: AppColors.accent),
-              ),
-              const SizedBox(height: 28),
               Text(
                 'Welcome to Bulao',
                 style: GoogleFonts.outfit(
@@ -194,7 +184,11 @@ class _RoleCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: AppColors.textSecondary),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 16,
+                color: AppColors.textSecondary,
+              ),
             ],
           ),
         ),
@@ -209,7 +203,8 @@ class _ProviderSelectionSheet extends StatefulWidget {
   const _ProviderSelectionSheet();
 
   @override
-  State<_ProviderSelectionSheet> createState() => _ProviderSelectionSheetState();
+  State<_ProviderSelectionSheet> createState() =>
+      _ProviderSelectionSheetState();
 }
 
 class _ProviderSelectionSheetState extends State<_ProviderSelectionSheet> {
@@ -264,7 +259,10 @@ class _ProviderSelectionSheetState extends State<_ProviderSelectionSheet> {
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Row(
                   children: [
-                    const Icon(Icons.work_outline_rounded, color: AppColors.accent),
+                    const Icon(
+                      Icons.work_outline_rounded,
+                      color: AppColors.accent,
+                    ),
                     const SizedBox(width: 10),
                     Text(
                       'Select Provider Account',
@@ -282,7 +280,10 @@ class _ProviderSelectionSheetState extends State<_ProviderSelectionSheet> {
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Text(
                   'Tap a provider to continue as them',
-                  style: GoogleFonts.outfit(fontSize: 13, color: AppColors.textSecondary),
+                  style: GoogleFonts.outfit(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -310,13 +311,18 @@ class _ProviderSelectionSheetState extends State<_ProviderSelectionSheet> {
                       return Center(
                         child: Text(
                           'No providers found in Firestore.',
-                          style: GoogleFonts.outfit(color: AppColors.textSecondary),
+                          style: GoogleFonts.outfit(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       );
                     }
                     return ListView.separated(
                       controller: scrollController,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       itemCount: providers.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 8),
                       itemBuilder: (_, i) => _ProviderTile(
@@ -347,13 +353,19 @@ class _ProviderTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final categoryLabel = provider.categories.isNotEmpty
         ? provider.categories
-            .map((c) => c.name
-                .replaceAllMapped(RegExp(r'[A-Z]'), (m) => ' ${m.group(0)}')
-                .trim()
-                .split(' ')
-                .map((w) => w.isEmpty ? '' : '${w[0].toUpperCase()}${w.substring(1)}')
-                .join(' '))
-            .join(', ')
+              .map(
+                (c) => c.name
+                    .replaceAllMapped(RegExp(r'[A-Z]'), (m) => ' ${m.group(0)}')
+                    .trim()
+                    .split(' ')
+                    .map(
+                      (w) => w.isEmpty
+                          ? ''
+                          : '${w[0].toUpperCase()}${w.substring(1)}',
+                    )
+                    .join(' '),
+              )
+              .join(', ')
         : 'General';
 
     return Material(
@@ -408,7 +420,10 @@ class _ProviderTile extends StatelessWidget {
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.primary,
                             borderRadius: BorderRadius.circular(20),
@@ -423,7 +438,11 @@ class _ProviderTile extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Icon(Icons.star_rounded, size: 14, color: Colors.orange),
+                        const Icon(
+                          Icons.star_rounded,
+                          size: 14,
+                          color: Colors.orange,
+                        ),
                         const SizedBox(width: 2),
                         Text(
                           provider.rating.toStringAsFixed(1),
@@ -438,7 +457,11 @@ class _ProviderTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.textSecondary),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 14,
+                color: AppColors.textSecondary,
+              ),
             ],
           ),
         ),

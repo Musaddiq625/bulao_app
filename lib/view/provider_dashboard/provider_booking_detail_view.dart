@@ -8,9 +8,7 @@ class ProviderBookingDetailView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Booking Details'),
-      ),
+      appBar: AppBar(title: const Text('Booking Details')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -25,29 +23,42 @@ class ProviderBookingDetailView extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () {
-                       // Mock Reject
-                       Navigator.pop(context);
+                      // Mock Reject
+                      Navigator.pop(context);
                     },
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       side: const BorderSide(color: AppColors.error),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
                     ),
-                    child: const Text('Reject', style: TextStyle(color: AppColors.error, fontSize: 16)),
+                    child: const Text(
+                      'Reject',
+                      style: TextStyle(color: AppColors.error, fontSize: 16),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () {
-                      Navigator.pushNamed(context, RouteConstants.providerActiveService);
+                      Navigator.pushNamed(
+                        context,
+                        RouteConstants.providerActiveService,
+                      );
                     },
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       backgroundColor: AppColors.accent,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
                     ),
-                    child: const Text('Accept', style: TextStyle(color: Colors.white, fontSize: 16)),
+                    child: const Text(
+                      'Accept',
+                      style: TextStyle(color: Colors.white, fontSize: 16),
+                    ),
                   ),
                 ),
               ],
@@ -75,7 +86,10 @@ class ProviderBookingDetailView extends StatelessWidget {
             const Divider(),
             _buildDetailRow('Price Est.', '\$45.00 - \$60.00'),
             const Divider(),
-            _buildDetailRow('Issue', 'AC is not cooling, making a weird noise.'),
+            _buildDetailRow(
+              'Issue',
+              'AC is not cooling, making a weird noise.',
+            ),
           ],
         ),
       ),
@@ -90,10 +104,19 @@ class ProviderBookingDetailView extends StatelessWidget {
         children: [
           SizedBox(
             width: 100,
-            child: Text(label, style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textSecondary)),
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppColors.textSecondary,
+              ),
+            ),
           ),
           Expanded(
-            child: Text(value, style: const TextStyle(color: AppColors.textPrimary)),
+            child: Text(
+              value,
+              style: const TextStyle(color: AppColors.textPrimary),
+            ),
           ),
         ],
       ),
@@ -112,12 +135,19 @@ class ProviderBookingDetailView extends StatelessWidget {
               children: [
                 const Icon(Icons.psychology, color: AppColors.textPrimary),
                 const SizedBox(width: 8),
-                Text('AI Match Confidence: 92%', style: Theme.of(context).textTheme.titleLarge),
+                Text(
+                  'AI Match Confidence: 92%',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ],
             ),
             const SizedBox(height: 8),
-            const Text('• Customer budget sensitivity detected: Price estimate adjusted to fit lower bracket.'),
-            const Text('• High confidence in your reliability based on past AC repairs.'),
+            const Text(
+              '• Customer budget sensitivity detected: Price estimate adjusted to fit lower bracket.',
+            ),
+            const Text(
+              '• High confidence in your reliability based on past AC repairs.',
+            ),
           ],
         ),
       ),

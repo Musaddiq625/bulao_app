@@ -119,10 +119,10 @@ class _BookingViewViewState extends State<_BookingViewView> {
               }
 
               context.read<BookingController>().confirmBooking(
-                    providerId: provider.uid,
-                    serviceName: serviceType,
-                    scheduledAt: scheduledAt,
-                  );
+                providerId: provider.uid,
+                serviceName: serviceType,
+                scheduledAt: scheduledAt,
+              );
             },
             child: const Text(
               'Confirm Booking',

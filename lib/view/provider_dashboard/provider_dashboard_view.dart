@@ -20,7 +20,10 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: () => Navigator.pushReplacementNamed(context, RouteConstants.roleSelection),
+            onPressed: () => Navigator.pushReplacementNamed(
+              context,
+              RouteConstants.roleSelection,
+            ),
           ),
         ],
       ),
@@ -35,23 +38,29 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
             const SizedBox(height: 24),
             _buildAIReasoningCard(),
             const SizedBox(height: 24),
-            Text('Today\'s Bookings', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Today\'s Bookings',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 12),
             _buildBookingCard(
-              context, 
-              customerName: 'Alice Smith', 
-              serviceType: 'AC Repair', 
-              time: '10:00 AM', 
+              context,
+              customerName: 'Alice Smith',
+              serviceType: 'AC Repair',
+              time: '10:00 AM',
               status: 'Upcoming',
             ),
             const SizedBox(height: 24),
-            Text('Upcoming Bookings', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Upcoming Bookings',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 12),
             _buildBookingCard(
-              context, 
-              customerName: 'Bob Johnson', 
-              serviceType: 'Plumbing', 
-              time: 'Tomorrow, 2:00 PM', 
+              context,
+              customerName: 'Bob Johnson',
+              serviceType: 'Plumbing',
+              time: 'Tomorrow, 2:00 PM',
               status: 'Scheduled',
             ),
           ],
@@ -67,10 +76,15 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Current Status:', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Current Status:',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             DropdownButton<String>(
               value: _currentStatus,
-              items: <String>['Available', 'Busy', 'Offline'].map((String value) {
+              items: <String>['Available', 'Busy', 'Offline'].map((
+                String value,
+              ) {
                 return DropdownMenuItem<String>(
                   value: value,
                   child: Text(value),
@@ -117,7 +131,12 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(title, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold)),
+          Text(
+            title,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 8),
           Text(value, style: Theme.of(context).textTheme.headlineMedium),
         ],
@@ -125,18 +144,28 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
     );
   }
 
-  Widget _buildBookingCard(BuildContext context, {required String customerName, required String serviceType, required String time, required String status}) {
+  Widget _buildBookingCard(
+    BuildContext context, {
+    required String customerName,
+    required String serviceType,
+    required String time,
+    required String status,
+  }) {
     return Card(
       child: ListTile(
         contentPadding: const EdgeInsets.all(16),
-        title: Text('$serviceType - $customerName', style: Theme.of(context).textTheme.titleLarge),
+        title: Text(
+          '$serviceType - $customerName',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         subtitle: Text('Scheduled for: $time\nStatus: $status'),
         trailing: const Icon(Icons.arrow_forward_ios),
-        onTap: () => Navigator.pushNamed(context, RouteConstants.providerBookingDetail),
+        onTap: () =>
+            Navigator.pushNamed(context, RouteConstants.providerBookingDetail),
       ),
     );
   }
-  
+
   Widget _buildAIReasoningCard() {
     return Card(
       color: AppColors.accent.withOpacity(0.1),
@@ -149,12 +178,21 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
               children: [
                 const Icon(Icons.auto_awesome, color: AppColors.accent),
                 const SizedBox(width: 8),
-                Text('AI Orchestrator Insights', style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppColors.accent)),
+                Text(
+                  'AI Orchestrator Insights',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(color: AppColors.accent),
+                ),
               ],
             ),
             const SizedBox(height: 8),
-            const Text('• You were selected for the 10:00 AM AC Repair due to your high AC specialization match and proximity (2km).'),
-            const Text('• Dynamic pricing increased by 15% for upcoming slots due to high demand in your area.'),
+            const Text(
+              '• You were selected for the 10:00 AM AC Repair due to your high AC specialization match and proximity (2km).',
+            ),
+            const Text(
+              '• Dynamic pricing increased by 15% for upcoming slots due to high demand in your area.',
+            ),
           ],
         ),
       ),

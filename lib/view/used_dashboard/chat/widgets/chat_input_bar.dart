@@ -90,7 +90,10 @@ class ChatInputBar extends StatelessWidget {
                 color: AppColors.primary,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.send_rounded, color: AppColors.textPrimary),
+              child: const Icon(
+                Icons.send_rounded,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
         ],

@@ -8,13 +8,19 @@ import 'package:bulao_app/view/used_dashboard/chat/widgets/user_message_bubble.d
 import 'package:bulao_app/view/used_dashboard/chat/widgets/voice_recording_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:record/record.dart';
 import 'package:provider/provider.dart';
 import 'package:bulao_app/view_model/controllers/chat_controller.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:bulao_app/config/routes/route_constants.dart';
 
 class ChatView extends StatefulWidget {
-  const ChatView({super.key});
+  /// When true, the voice sheet opens automatically as soon as the view loads
+  /// (used by the "Talk with Bulao AI" button on Home).
+  /// When false (default), voice sheet only opens on user tap.
+  final bool autoOpenVoice;
+
+  const ChatView({super.key, this.autoOpenVoice = false});
 
   @override
   State<ChatView> createState() => _ChatViewState();
@@ -23,18 +29,52 @@ class ChatView extends StatefulWidget {
 class _ChatViewState extends State<ChatView> {
   final TextEditingController _controller = TextEditingController();
 
+  @override
+  void initState() {
+    super.initState();
+    if (widget.autoOpenVoice) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _autoOpenVoice());
+    }
+  }
+
+  // ─── Auto-open logic (from Home button) ────────────────────────────────────
+
+  Future<void> _autoOpenVoice() async {
+    // Use record package's hasPermission() — triggers the real iOS AVAudioSession
+    // dialog so that microphone shows up in Settings.
+    final recorder = AudioRecorder();
+    try {
+      final hasPermission = await recorder.hasPermission();
+      if (!mounted) return;
+      if (hasPermission) {
+        _showVoiceRecordingSheet();
+      }
+      // If denied, stay on chat view silently — user can still type.
+    } finally {
+      await recorder.dispose();
+    }
+  }
+
+  // ─── Voice sheet (also called from mic button tap) ─────────────────────────
+
   void _showVoiceRecordingSheet() {
-    final provider = Provider.of<ChatController>(context, listen: false);
+    final chatController = Provider.of<ChatController>(context, listen: false);
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => VoiceRecordingSheet(
+      builder: (_) => VoiceRecordingSheet(
         onTranscribed: (text) {
-          provider.handleUserMessage(text);
+          chatController.handleUserMessage(text);
         },
       ),
     );
+  }
+
+  /// Called by the mic button in the input bar.
+  /// Always open the sheet — it handles permission internally via record package.
+  Future<void> _onVoiceButtonPressed() async {
+    _showVoiceRecordingSheet();
   }
 
   void _showModelSelectionSheet() {
@@ -42,7 +82,7 @@ class _ChatViewState extends State<ChatView> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => ModelSelectionSheet(
+      builder: (_) => ModelSelectionSheet(
         selectedModel: chatController.selectedModel,
         onModelSelected: (model) {
           chatController.updateModel(model);
@@ -68,8 +108,7 @@ class _ChatViewState extends State<ChatView> {
               onPressed: () {
                 Navigator.pushNamed(
                   context,
-                  RouteConstants
-                      .bookings, // Note: This might need to be a different route in a real app
+                  RouteConstants.bookings,
                   arguments: {
                     'provider': p,
                     'time': 'Now',
@@ -231,7 +270,7 @@ class _ChatViewState extends State<ChatView> {
                 ),
                 ChatInputBar(
                   controller: _controller,
-                  onVoicePressed: _showVoiceRecordingSheet,
+                  onVoicePressed: _onVoiceButtonPressed,
                   onSend: () {
                     if (_controller.text.trim().isNotEmpty) {
                       chatController.handleUserMessage(_controller.text.trim());

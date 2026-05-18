@@ -1,11 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-enum BookingStatus {
-  confirmed,
-  completed,
-  cancelled,
-  disputed,
-}
+enum BookingStatus { confirmed, completed, cancelled, disputed }
 
 class BookingModel {
   final String bookingId;
@@ -83,8 +78,7 @@ class BookingModel {
       description: json?['description'] ?? '',
 
       scheduledAt:
-          (json?['scheduled_at'] as Timestamp?)?.toDate() ??
-          DateTime.now(),
+          (json?['scheduled_at'] as Timestamp?)?.toDate() ?? DateTime.now(),
 
       address: json?['address'] ?? '',
 
@@ -92,8 +86,7 @@ class BookingModel {
 
       longitude: (json?['longitude'] as num?)?.toDouble() ?? 0,
 
-      totalPrice:
-          (json?['total_price'] as num?)?.toDouble() ?? 0,
+      totalPrice: (json?['total_price'] as num?)?.toDouble() ?? 0,
 
       status: BookingStatus.values.firstWhere(
         (e) => e.name == json?['status'],
@@ -102,25 +95,19 @@ class BookingModel {
 
       hasDispute: json?['has_dispute'] ?? false,
 
-      supportTransferred:
-          json?['support_transferred'] ?? false,
+      supportTransferred: json?['support_transferred'] ?? false,
 
       createdAt:
-          (json?['created_at'] as Timestamp?)?.toDate() ??
-          DateTime.now(),
+          (json?['created_at'] as Timestamp?)?.toDate() ?? DateTime.now(),
 
-      completedAt:
-          (json?['completed_at'] as Timestamp?)?.toDate(),
+      completedAt: (json?['completed_at'] as Timestamp?)?.toDate(),
     );
   }
 
   factory BookingModel.fromFirestore(
     DocumentSnapshot<Map<String, dynamic>> doc,
   ) {
-    return BookingModel.fromJson(
-      doc.data(),
-      bookingId: doc.id,
-    );
+    return BookingModel.fromJson(doc.data(), bookingId: doc.id);
   }
 
   Map<String, dynamic> toJson() {
@@ -207,8 +194,7 @@ class BookingModel {
 
       hasDispute: hasDispute ?? this.hasDispute,
 
-      supportTransferred:
-          supportTransferred ?? this.supportTransferred,
+      supportTransferred: supportTransferred ?? this.supportTransferred,
 
       createdAt: createdAt ?? this.createdAt,
 
