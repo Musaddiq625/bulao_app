@@ -9,14 +9,15 @@ import 'package:provider/provider.dart';
 import 'package:geocoding/geocoding.dart';
 
 class LocationSelectionSheet extends StatefulWidget {
-  const LocationSelectionSheet({super.key});
+  final bool startWithMap;
+  const LocationSelectionSheet({super.key, this.startWithMap = false});
 
-  static void show(BuildContext context) {
-    showModalBottomSheet(
+  static Future<void> show(BuildContext context, {bool startWithMap = false}) async {
+    await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => const LocationSelectionSheet(),
+      builder: (context) => LocationSelectionSheet(startWithMap: startWithMap),
     );
   }
 
@@ -34,6 +35,7 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
   @override
   void initState() {
     super.initState();
+    _showMap = widget.startWithMap;
     final locationController = Provider.of<LocationController>(
       context,
       listen: false,
@@ -496,13 +498,15 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
                           ? null
                           : () async {
                               if (_selectedLatLng != null) {
-                                Navigator.pop(context); // Close sheet
                                 // Set coordinates manually
                                 await locationController.setManualLocation(
                                   _selectedLatLng!.latitude,
                                   _selectedLatLng!.longitude,
                                   sessionController,
                                 );
+                                if (mounted) {
+                                  Navigator.pop(context); // Close sheet
+                                }
                               }
                             },
                       style: ElevatedButton.styleFrom(

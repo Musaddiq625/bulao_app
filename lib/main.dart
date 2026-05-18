@@ -12,6 +12,8 @@ import 'package:bulao_app/firebase_options.dart';
 import 'package:bulao_app/repo/groq_repo.dart';
 import 'package:provider/provider.dart';
 
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -37,6 +39,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: navigatorKey,
       title: 'Bulao App',
       theme: AppTheme.lightTheme,
       debugShowCheckedModeBanner: false,
