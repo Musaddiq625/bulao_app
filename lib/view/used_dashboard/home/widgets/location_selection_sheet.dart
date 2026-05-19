@@ -1,3 +1,4 @@
+import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/view_model/controllers/location_controller.dart';
 import 'package:bulao_app/view_model/services/session_controller.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +13,10 @@ class LocationSelectionSheet extends StatefulWidget {
   final bool startWithMap;
   const LocationSelectionSheet({super.key, this.startWithMap = false});
 
-  static Future<void> show(BuildContext context, {bool startWithMap = false}) async {
+  static Future<void> show(
+    BuildContext context, {
+    bool startWithMap = false,
+  }) async {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -159,7 +163,7 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
               style: GoogleFonts.outfit(
                 fontWeight: FontWeight.w700,
                 fontSize: 22,
-                color: Colors.black87,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
@@ -168,7 +172,7 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
               style: GoogleFonts.outfit(
                 fontWeight: FontWeight.w400,
                 fontSize: 14,
-                color: Colors.grey[600],
+                color: AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 28),
@@ -182,27 +186,32 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
                   sessionController,
                 );
               },
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               child: Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: Colors.blue.withAlpha((0.15 * 255).round()),
-                  ),
-                  color: Colors.blue.withAlpha((0.03 * 255).round()),
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.03),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                  border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
                 ),
                 child: Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: Colors.blue.withAlpha((0.1 * 255).round()),
+                        color: AppColors.primary.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.my_location_rounded,
-                        color: Colors.blue,
+                        color: AppColors.accent,
                         size: 24,
                       ),
                     ),
@@ -216,7 +225,7 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
                             style: GoogleFonts.outfit(
                               fontWeight: FontWeight.w600,
                               fontSize: 16,
-                              color: Colors.black87,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -224,14 +233,17 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
                             'Fetch coordinates via device GPS',
                             style: GoogleFonts.outfit(
                               fontWeight: FontWeight.w400,
-                              fontSize: 12,
-                              color: Colors.grey[600],
+                              fontSize: 13,
+                              color: AppColors.textSecondary,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_right_rounded, color: Colors.grey),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.textHint,
+                    ),
                   ],
                 ),
               ),
@@ -247,27 +259,32 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
                   _updateAddressPreview(_selectedLatLng!);
                 }
               },
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               child: Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: Colors.deepPurple.withAlpha((0.15 * 255).round()),
-                  ),
-                  color: Colors.deepPurple.withAlpha((0.03 * 255).round()),
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.03),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                  border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
                 ),
                 child: Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: Colors.deepPurple.withAlpha((0.1 * 255).round()),
+                        color: AppColors.success.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.map_rounded,
-                        color: Colors.deepPurple,
+                        color: AppColors.success,
                         size: 24,
                       ),
                     ),
@@ -281,7 +298,7 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
                             style: GoogleFonts.outfit(
                               fontWeight: FontWeight.w600,
                               fontSize: 16,
-                              color: Colors.black87,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -289,14 +306,17 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
                             'Manually tap and pick any location on map',
                             style: GoogleFonts.outfit(
                               fontWeight: FontWeight.w400,
-                              fontSize: 12,
-                              color: Colors.grey[600],
+                              fontSize: 13,
+                              color: AppColors.textSecondary,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_right_rounded, color: Colors.grey),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.textHint,
+                    ),
                   ],
                 ),
               ),
