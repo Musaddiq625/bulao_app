@@ -13,6 +13,7 @@ import 'package:provider/provider.dart';
 import 'package:bulao_app/view_model/controllers/chat_controller.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:bulao_app/config/routes/route_constants.dart';
+import 'package:genui/genui.dart';
 
 class ChatView extends StatefulWidget {
   /// When true, the voice sheet opens automatically as soon as the view loads
@@ -71,11 +72,7 @@ class _ChatViewState extends State<ChatView> {
     );
   }
 
-  /// Called by the mic button in the input bar.
-  /// Always open the sheet — it handles permission internally via record package.
-  Future<void> _onVoiceButtonPressed() async {
-    _showVoiceRecordingSheet();
-  }
+
 
   void _showModelSelectionSheet() {
     final chatController = Provider.of<ChatController>(context, listen: false);
@@ -252,6 +249,17 @@ class _ChatViewState extends State<ChatView> {
                                     content: content,
                                     isTrace: isTrace,
                                   ),
+                                  if (msg['surfaceId'] != null) ...[
+                                    const SizedBox(height: 12),
+                                    Surface(
+                                      surfaceContext: chatController.surfaceController.contextFor(msg['surfaceId']),
+                                      actionDelegate: ChatActionDelegate(
+                                        onAction: (text) {
+                                          chatController.handleUserMessage(text);
+                                        },
+                                      ),
+                                    ),
+                                  ],
                                   const SizedBox(height: 24),
                                 ],
                               );
@@ -286,5 +294,34 @@ class _ChatViewState extends State<ChatView> {
         },
       ),
     );
+  }
+}
+
+class ChatActionDelegate implements ActionDelegate {
+  final Function(String) onAction;
+
+  ChatActionDelegate({required this.onAction});
+
+  @override
+  bool handleEvent(
+    BuildContext context,
+    UiEvent event,
+    SurfaceContext genUiContext,
+    Widget Function(SurfaceDefinition, Catalog, String, DataContext)
+        buildWidget,
+  ) {
+    if (event is UserActionEvent) {
+      String? userInput;
+      if (event.context.containsKey('text')) {
+        userInput = event.context['text']?.toString();
+      } else {
+        userInput = event.name;
+      }
+      if (userInput != null && userInput.isNotEmpty) {
+        onAction(userInput);
+        return true;
+      }
+    }
+    return false;
   }
 }
