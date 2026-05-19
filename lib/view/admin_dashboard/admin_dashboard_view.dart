@@ -111,37 +111,45 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                       d.status == DisputeStatus.transferredToSupport,
                 )
                 .length;
-            int providerAlerts = disputes
-                .where((d) => d.raisedBy == DisputeRaisedBy.provider)
-                .length;
 
-            return GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-              childAspectRatio: 1.5,
+            return Column(
               children: [
-                _buildOverviewCard(
-                  'Active Bookings',
-                  activeBookings.toString(),
-                  AppColors.primary,
+                Row(
+                  children: [
+                    Expanded(
+                      child: AspectRatio(
+                        aspectRatio: 1.5,
+                        child: _buildOverviewCard(
+                          'Active Bookings',
+                          activeBookings.toString(),
+                          AppColors.primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: AspectRatio(
+                        aspectRatio: 1.5,
+                        child: _buildOverviewCard(
+                          'Open Disputes',
+                          openDisputes.toString(),
+                          AppColors.error.withValues(alpha: 0.2),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                _buildOverviewCard(
-                  'Open Disputes',
-                  openDisputes.toString(),
-                  AppColors.error.withValues(alpha: 0.2),
-                ),
-                _buildOverviewCard(
-                  'Failed / Cancelled',
-                  failedCancelled.toString(),
-                  Colors.orange.withValues(alpha: 0.2),
-                ),
-                _buildOverviewCard(
-                  'Provider Alerts',
-                  providerAlerts.toString(),
-                  AppColors.secondary,
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: AspectRatio(
+                    aspectRatio: 3.15,
+                    child: _buildOverviewCard(
+                      'Failed / Cancelled',
+                      failedCancelled.toString(),
+                      Colors.orange.withValues(alpha: 0.2),
+                    ),
+                  ),
                 ),
               ],
             );
@@ -308,42 +316,29 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
             if (escalations.isEmpty) {
               return Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 20,
-                  horizontal: 16,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
                 decoration: BoxDecoration(
-                  color: AppColors.success.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: AppColors.success.withValues(alpha: 0.2),
-                    width: 1.5,
-                  ),
+                  color: AppColors.success.withValues(alpha: 0.02),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.success.withValues(alpha: 0.08)),
                 ),
-                child: Row(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: const BoxDecoration(
-                        color: AppColors.success,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.check_rounded,
-                        color: Colors.white,
-                        size: 16,
-                      ),
+                    Icon(
+                      Icons.check_circle_outline_rounded,
+                      size: 40,
+                      color: AppColors.success.withValues(alpha: 0.3),
                     ),
-                    const SizedBox(width: 12),
-                    const Expanded(
-                      child: Text(
-                        'System is stable. No active emergency escalations.',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.success,
-                          fontSize: 14,
-                        ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'System is stable. No active emergency escalations.',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey[600],
+                        fontWeight: FontWeight.w500,
                       ),
+                      textAlign: TextAlign.center,
                     ),
                   ],
                 ),

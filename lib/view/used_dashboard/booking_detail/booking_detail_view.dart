@@ -1,8 +1,11 @@
-import 'package:bulao_app/config/theme/app_theme.dart';
-import 'package:bulao_app/models/booking_model.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+
+import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/models/booking_model.dart';
+import 'package:bulao_app/models/service_provider_model.dart';
+import 'package:bulao_app/repo/service_provider_repo.dart';
 
 class BookingDetailView extends StatelessWidget {
   final BookingModel booking;
@@ -109,19 +112,19 @@ class BookingDetailView extends StatelessWidget {
                     // Main Status & Title Card
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(32),
+                        borderRadius: BorderRadius.circular(24),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.02),
-                            blurRadius: 15,
-                            offset: const Offset(0, 8),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
                           ),
                         ],
                       ),
-                      child: Column(
+                      child: Row(
                         children: [
                           Container(
                             padding: const EdgeInsets.all(16),
@@ -129,35 +132,45 @@ class BookingDetailView extends StatelessWidget {
                               color: statusColor.withValues(alpha: 0.1),
                               shape: BoxShape.circle,
                             ),
-                            child: Icon(icon, size: 36, color: statusColor),
+                            child: Icon(icon, size: 28, color: statusColor),
                           ),
-                          const SizedBox(height: 20),
-                          Text(
-                            booking.serviceName,
-                            style: GoogleFonts.outfit(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 12),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: statusColor.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              _capitalize(booking.status.name),
-                              style: GoogleFonts.outfit(
-                                color: statusColor,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
+                          const SizedBox(width: 20),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  booking.serviceName,
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: statusColor.withValues(alpha: 0.1),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Text(
+                                        _capitalize(booking.status.name),
+                                        style: GoogleFonts.outfit(
+                                          color: statusColor,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -203,12 +216,6 @@ class BookingDetailView extends StatelessWidget {
                           ),
                           _buildDivider(),
                           _buildDetailRow(
-                            Icons.person_outline_rounded,
-                            'Provider ID',
-                            booking.providerId,
-                          ),
-                          _buildDivider(),
-                          _buildDetailRow(
                             Icons.location_on_outlined,
                             'Location',
                             booking.address.isNotEmpty
@@ -227,6 +234,19 @@ class BookingDetailView extends StatelessWidget {
                         ],
                       ),
                     ),
+
+                    const SizedBox(height: 32),
+                    Text(
+                      'PROVIDER INFO',
+                      style: GoogleFonts.outfit(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textSecondary.withValues(alpha: 0.5),
+                        letterSpacing: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    _ExpandableProviderCard(providerId: booking.providerId),
 
                     if (booking.description.isNotEmpty) ...[
                       const SizedBox(height: 32),
@@ -330,6 +350,278 @@ class BookingDetailView extends StatelessWidget {
       indent: 68,
       endIndent: 20,
       color: Colors.grey.withValues(alpha: 0.05),
+    );
+  }
+}
+
+class _ExpandableProviderCard extends StatefulWidget {
+  final String providerId;
+
+  const _ExpandableProviderCard({required this.providerId});
+
+  @override
+  State<_ExpandableProviderCard> createState() =>
+      _ExpandableProviderCardState();
+}
+
+class _ExpandableProviderCardState extends State<_ExpandableProviderCard> {
+  bool _isExpanded = false;
+  late final Future<ServiceProviderModel?> _providerFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _providerFuture = ServiceProviderRepo().getServiceProviderById(
+      widget.providerId,
+    );
+  }
+
+  String _capitalize(String text) {
+    if (text.isEmpty) return text;
+    return text[0].toUpperCase() + text.substring(1).toLowerCase();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<ServiceProviderModel?>(
+      future: _providerFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.02),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: const Center(
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          );
+        }
+
+        if (snapshot.hasError || !snapshot.hasData || snapshot.data == null) {
+          // Fallback if no provider found
+          return Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.02),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.background,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.person_outline_rounded,
+                    size: 20,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Provider ID',
+                        style: GoogleFonts.outfit(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        widget.providerId,
+                        style: GoogleFonts.outfit(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        final provider = snapshot.data!;
+
+        return Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.02),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              onExpansionChanged: (expanded) {
+                setState(() {
+                  _isExpanded = expanded;
+                });
+              },
+              tilePadding: const EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 8,
+              ),
+              leading: CircleAvatar(
+                radius: 24,
+                backgroundImage: NetworkImage(provider.profileImage),
+              ),
+              title: Text(
+                provider.name,
+                style: GoogleFonts.outfit(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              subtitle: Text(
+                provider.businessName ??
+                    (provider.categories.isNotEmpty
+                        ? _capitalize(provider.categories.first.name)
+                        : 'Service Provider'),
+                style: GoogleFonts.outfit(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              trailing: Icon(
+                _isExpanded
+                    ? Icons.keyboard_arrow_up_rounded
+                    : Icons.keyboard_arrow_down_rounded,
+                color: AppColors.textSecondary,
+              ),
+              children: [
+                Divider(
+                  height: 1,
+                  indent: 20,
+                  endIndent: 20,
+                  color: Colors.grey.withValues(alpha: 0.1),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildInfoRow(
+                        Icons.phone_outlined,
+                        'Phone',
+                        provider.phone,
+                      ),
+                      if (provider.email != null &&
+                          provider.email!.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        _buildInfoRow(
+                          Icons.email_outlined,
+                          'Email',
+                          provider.email!,
+                        ),
+                      ],
+                      const SizedBox(height: 16),
+                      _buildInfoRow(
+                        Icons.star_border_rounded,
+                        'Rating',
+                        '${provider.rating} (${provider.totalReviews} reviews)',
+                      ),
+                      if (provider.description.isNotEmpty) ...[
+                        const SizedBox(height: 24),
+                        Text(
+                          'About',
+                          style: GoogleFonts.outfit(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textSecondary.withValues(
+                              alpha: 0.5,
+                            ),
+                            letterSpacing: 1.5,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          provider.description,
+                          style: GoogleFonts.outfit(
+                            fontSize: 14,
+                            color: AppColors.textSecondary,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildInfoRow(IconData icon, String label, String value) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, size: 18, color: AppColors.primary),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: GoogleFonts.outfit(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                style: GoogleFonts.outfit(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
