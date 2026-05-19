@@ -385,6 +385,22 @@ class _ProviderBookingDetailViewState extends State<ProviderBookingDetailView> {
                               Expanded(
                                 child: ElevatedButton(
                                   onPressed: () async {
+                                    if (DateTime.now().isBefore(booking.scheduledAt)) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: const Text(
+                                            'Cannot start the job before the scheduled time.',
+                                          ),
+                                          backgroundColor: AppColors.error,
+                                          behavior: SnackBarBehavior.floating,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                        ),
+                                      );
+                                      return;
+                                    }
+
                                     await _bookingRepo.updateBookingStatus(
                                       bookingId,
                                       BookingStatus.inProgress,
