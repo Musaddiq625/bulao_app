@@ -445,6 +445,45 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
               ],
             ),
           ),
+          // Current Location Button (Google Maps style)
+          Positioned(
+            bottom: 200,
+            right: 16,
+            child: FloatingActionButton(
+              heroTag: 'current_location_button',
+              mini: false,
+              onPressed: () async {
+                // Get current location from controller
+                await locationController.fetchUserLocation(
+                  context,
+                  sessionController,
+                );
+                // Animate map to current location
+                if (locationController.latitude != 0 &&
+                    locationController.longitude != 0) {
+                  final currentLatLng = LatLng(
+                    locationController.latitude,
+                    locationController.longitude,
+                  );
+                  _mapController?.animateCamera(
+                    CameraUpdate.newLatLngZoom(currentLatLng, 16.0),
+                  );
+                  setState(() {
+                    _selectedLatLng = currentLatLng;
+                  });
+                  _updateAddressPreview(currentLatLng);
+                }
+              },
+              backgroundColor: Colors.white,
+              elevation: 4,
+              shape: const CircleBorder(),
+              child: const Icon(
+                Icons.my_location_rounded,
+                color: Colors.blue,
+                size: 24,
+              ),
+            ),
+          ),
           // Floating Bottom Panel
           Positioned(
             bottom: 24,
