@@ -232,6 +232,12 @@ Use different button option names based on the context (e.g. times like "10:00 A
       generationConfig: GenerationConfig(
         thinkingConfig: ThinkingConfig.withThinkingLevel(ThinkingLevel.low),
       ),
+      safetySettings: [
+        SafetySetting(HarmCategory.hateSpeech, HarmBlockThreshold.medium, null),
+        SafetySetting(HarmCategory.harassment, HarmBlockThreshold.medium, null),
+        SafetySetting(HarmCategory.sexuallyExplicit, HarmBlockThreshold.medium, null),
+        SafetySetting(HarmCategory.dangerousContent, HarmBlockThreshold.medium, null),
+      ],
       tools: FunctionCallingTools.allTools,
     );
     // Reset/restart chat session when model changes to apply the new model
@@ -300,5 +306,42 @@ Use different button option names based on the context (e.g. times like "10:00 A
       Content.text('$localTimeContext$message'),
     );
     return _processContentStream(initialStream);
+  }
+
+  /// Fast, stateless semantic router to classify intent before hitting the main agent.
+  Future<bool> isQueryValid(String message, {List<Map<String, dynamic>>? history}) async {
+    try {
+      final routerModel = FirebaseAI.googleAI().generativeModel(
+        model: 'gemini-3.1-flash-lite',
+        systemInstruction: Content.system(
+          "You are a routing classifier for a home services app. Analyze the user's latest query in the context of the conversation history.\n"
+          "If the user is answering a question, greeting, or discussing home services/bookings, reply ONLY with 'VALID'.\n"
+          "If the query is a clear attempt to discuss politics, programming, or entirely unrelated topics, reply ONLY with 'OUT_OF_SCOPE'.",
+        ),
+      );
+
+      String prompt = "User's query: $message";
+      if (history != null && history.isNotEmpty) {
+        // Take up to the last 4 messages for context to keep it fast
+        final recentHistory = history.length > 4 ? history.sublist(history.length - 4) : history;
+        String historyText = recentHistory.map((m) {
+          final role = m['isUser'] == true ? 'User' : 'AI';
+          return "$role: ${m['text']}";
+        }).join("\n");
+        prompt = "Conversation Context:\n$historyText\n\nUser's latest query: $message";
+      }
+
+      final response = await routerModel.generateContent([Content.text(prompt)]);
+      final text = response.text?.trim().toUpperCase() ?? '';
+
+      // If it explicitly says OUT_OF_SCOPE, reject it
+      if (text.contains('OUT_OF_SCOPE')) {
+        return false;
+      }
+      return true;
+    } catch (e) {
+      // If the API throws an error (e.g., due to safety block), mark as invalid.
+      return false;
+    }
   }
 }

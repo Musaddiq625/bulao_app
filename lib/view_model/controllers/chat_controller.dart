@@ -474,10 +474,25 @@ class ChatController extends ChangeNotifier {
     _messages.add({"text": "", "isUser": false});
 
     _status = ChatStatus.processing;
-    _statusMessage = "Thinking...";
+    _statusMessage = "Checking query...";
     notifyListeners();
 
     try {
+      // 1. Semantic Router Guardrail Check
+      // Pass the history excluding the newly added empty AI response placeholder
+      final historyContext = _messages.sublist(0, responseIndex);
+      final isValid = await _aiService.isQueryValid(text, history: historyContext);
+      if (!isValid) {
+        _messages[responseIndex]["text"] = 
+            "I am Bulao's AI booking assistant. I can only help you with home services like plumbing, electrical work, or cleaning. How can I assist you with your home today?";
+        _status = ChatStatus.initial;
+        notifyListeners();
+        return;
+      }
+
+      _statusMessage = "Thinking...";
+      notifyListeners();
+
       final responseStream = _aiService.sendMessageStream(text);
       String accumulatedText = "";
 

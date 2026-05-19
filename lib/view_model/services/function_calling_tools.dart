@@ -505,7 +505,7 @@ class FunctionCallingTools {
             'providerName': provider.name,
             'rating': provider.rating,
             'totalReviews': provider.totalReviews,
-            'category': provider.categories.isNotEmpty ? provider.categories.first : 'service',
+            'category': provider.categories.isNotEmpty ? provider.categories.first.name : 'service',
             'breakdown': {
               'baseFee': baseFee.round(),
               'complexityCharge': complexityCharge.round(),
