@@ -1,9 +1,13 @@
+import 'package:bulao_app/ai_activity/activity_controller.dart';
+import 'package:bulao_app/ai_activity/agent_activity.dart';
+import 'package:bulao_app/ai_activity/tool_ui_mapper.dart';
 import 'package:bulao_app/view_model/services/function_calling_tools.dart';
 import 'package:firebase_ai/firebase_ai.dart';
 
 class AiService {
   late GenerativeModel _model;
   ChatSession? _chatSession;
+  final AgentActivityController activityController = AgentActivityController();
 
   final List<String> availableModels = [
     // Cheapest stable/lightweight
@@ -262,28 +266,56 @@ Use different button option names based on the context (e.g. times like "10:00 A
 
   /// Recursive stream processor to seamlessly intercept, execute, and feed back function calls
   Stream<GenerateContentResponse> _processContentStream(
-    Stream<GenerateContentResponse> stream,
-  ) async* {
-    await for (final chunk in stream) {
-      // Yield any text chunks directly to the UI
-      if (chunk.text != null && chunk.text!.isNotEmpty) {
-        yield chunk;
-      }
+    Stream<GenerateContentResponse> stream, {
+    String? pendingActivityId,
+  }) async* {
+    bool hasCompletedPending = false;
 
-      // If the model decides to invoke tools, execute them and recursively process the result
-      if (chunk.functionCalls.isNotEmpty) {
-        final functionResponses = <FunctionResponse>[];
-
-        for (final call in chunk.functionCalls) {
-          final resultData = await FunctionCallingTools.executeFunction(call);
-          functionResponses.add(FunctionResponse(call.name, resultData));
+    try {
+      await for (final chunk in stream) {
+        // If we have a pending "Understanding request" activity, complete it on first chunk
+        if (pendingActivityId != null && !hasCompletedPending) {
+          final ui = toolUiMapper['understandingRequest'];
+          activityController.update(
+            pendingActivityId,
+            ActivityStatus.completed,
+            ui?.completedTitle,
+          );
+          Future.delayed(
+            const Duration(seconds: 2),
+            () => activityController.remove(pendingActivityId),
+          );
+          hasCompletedPending = true;
         }
 
-        // Return the function execution results to the AI and await its follow-up response
-        final followUpStream = _getChatSession().sendMessageStream(
-          Content('function', functionResponses),
-        );
-        yield* _processContentStream(followUpStream);
+        // Yield any text chunks directly to the UI
+        if (chunk.text != null && chunk.text!.isNotEmpty) {
+          yield chunk;
+        }
+
+        // If the model decides to invoke tools, execute them and recursively process the result
+        if (chunk.functionCalls.isNotEmpty) {
+          final functionResponses = <FunctionResponse>[];
+
+          for (final call in chunk.functionCalls) {
+            final resultData = await FunctionCallingTools.executeFunction(
+              call,
+              activityController,
+            );
+            functionResponses.add(FunctionResponse(call.name, resultData));
+          }
+
+          // Return the function execution results to the AI and await its follow-up response
+          final followUpStream = _getChatSession().sendMessageStream(
+            Content('function', functionResponses),
+          );
+          yield* _processContentStream(followUpStream);
+        }
+      }
+    } finally {
+      // Safety: if the stream closed without yielding anything, clear the pending activity
+      if (pendingActivityId != null && !hasCompletedPending) {
+        activityController.remove(pendingActivityId);
       }
     }
   }
@@ -302,14 +334,37 @@ Use different button option names based on the context (e.g. times like "10:00 A
     final chat = _getChatSession();
     final localTimeContext =
         '[Local Time Context: Current local time is ${_formatDateTimeWithOffset(DateTime.now())}]\n';
+
+    final activityId = 'thinking_${DateTime.now().millisecondsSinceEpoch}';
+    final ui = toolUiMapper['understandingRequest'];
+    activityController.add(
+      AgentActivity(
+        id: activityId,
+        title: ui?.loadingTitle ?? 'Understanding request...',
+        status: ActivityStatus.loading,
+        createdAt: DateTime.now(),
+      ),
+    );
+
     final initialStream = chat.sendMessageStream(
       Content.text('$localTimeContext$message'),
     );
-    return _processContentStream(initialStream);
+    return _processContentStream(initialStream, pendingActivityId: activityId);
   }
 
   /// Fast, stateless semantic router to classify intent before hitting the main agent.
   Future<bool> isQueryValid(String message, {List<Map<String, dynamic>>? history}) async {
+    final activityId = 'validating_${DateTime.now().millisecondsSinceEpoch}';
+    final ui = toolUiMapper['verifyQuery'];
+    activityController.add(
+      AgentActivity(
+        id: activityId,
+        title: ui?.loadingTitle ?? 'Verifying request...',
+        status: ActivityStatus.loading,
+        createdAt: DateTime.now(),
+      ),
+    );
+
     try {
       final routerModel = FirebaseAI.googleAI().generativeModel(
         model: 'gemini-3.1-flash-lite',
@@ -336,11 +391,18 @@ Use different button option names based on the context (e.g. times like "10:00 A
 
       // If it explicitly says OUT_OF_SCOPE, reject it
       if (text.contains('OUT_OF_SCOPE')) {
+        activityController.update(activityId, ActivityStatus.failed, 'Out of scope');
+        Future.delayed(const Duration(seconds: 2), () => activityController.remove(activityId));
         return false;
       }
+
+      activityController.update(activityId, ActivityStatus.completed, ui?.completedTitle);
+      Future.delayed(const Duration(seconds: 2), () => activityController.remove(activityId));
       return true;
     } catch (e) {
       // If the API throws an error (e.g., due to safety block), mark as invalid.
+      activityController.update(activityId, ActivityStatus.failed, 'Verification failed');
+      Future.delayed(const Duration(seconds: 2), () => activityController.remove(activityId));
       return false;
     }
   }

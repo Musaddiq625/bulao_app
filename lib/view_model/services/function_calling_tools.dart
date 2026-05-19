@@ -1,4 +1,6 @@
 import 'dart:math';
+import 'package:bulao_app/ai_activity/activity_controller.dart';
+import 'package:bulao_app/ai_activity/activity_executor.dart';
 import 'package:bulao_app/models/booking_model.dart';
 import 'package:bulao_app/models/dispute_model.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
@@ -274,10 +276,41 @@ class FunctionCallingTools {
   // 2. Tool Executor
   // ---------------------------------------------------------------------------
 
-  static Future<Map<String, dynamic>> executeFunction(FunctionCall call) async {
+  static Future<Map<String, dynamic>> executeFunction(
+    FunctionCall call, [
+    AgentActivityController? activityController,
+  ]) async {
     debugPrint(
       'AI Agent is calling function: ${call.name} with args: ${call.args}',
     );
+    
+    final controller = activityController ?? AgentActivityController();
+    final toolName = _mapFunctionNameToToolName(call.name);
+    
+    return await executeToolWithActivity(
+      toolName: toolName,
+      controller: controller,
+      execution: () => _executeFunctionInternal(call),
+    );
+  }
+  
+  static String _mapFunctionNameToToolName(String functionName) {
+    switch (functionName) {
+      case 'find_providers': return 'findProvidersTool';
+      case 'calculate_price_quote': return 'calculatePriceQuoteTool';
+      case 'book_service': return 'bookServiceTool';
+      case 'cancel_booking': return 'cancelBookingTool';
+      case 'complete_service_and_rate': return 'completeServiceAndRateTool';
+      case 'raise_dispute': return 'raiseDisputeTool';
+      case 'get_recent_bookings': return 'getRecentBookingsTool';
+      case 'request_user_location': return 'requestUserLocationTool';
+      case 'check_booking_conflicts': return 'checkBookingConflictsTool';
+      case 'switch_booking': return 'switchBookingTool';
+      default: return functionName;
+    }
+  }
+  
+  static Future<Map<String, dynamic>> _executeFunctionInternal(FunctionCall call) async {
     try {
       switch (call.name) {
         case 'find_providers':

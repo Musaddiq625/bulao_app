@@ -1,3 +1,5 @@
+import 'package:bulao_app/ai_activity/activity_controller.dart';
+import 'package:bulao_app/ai_activity/agent_activity_widget.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/view/used_dashboard/chat/widgets/ai_message_header.dart';
 import 'package:bulao_app/view/used_dashboard/chat/widgets/ai_response_bubble.dart';
@@ -238,6 +240,22 @@ class _ChatViewState extends State<ChatView> {
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  if (msgIndex ==
+                                      chatController.messages.length - 1)
+                                    Consumer<AgentActivityController>(
+                                      builder:
+                                          (context, activityController, child) {
+                                            return Column(
+                                              children: [
+                                                AgentActivityWidget(
+                                                  activities: activityController
+                                                      .activities,
+                                                ),
+                                              ],
+                                            );
+                                          },
+                                    ),
+
                                   const AiMessageHeader(
                                     name: 'Bulao Agent',
                                     time: 'Just now',

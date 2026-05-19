@@ -456,6 +456,7 @@ class ChatController extends ChangeNotifier {
       "isUser": false,
     });
     _aiService.resetChat();
+    _aiService.activityController.clear();
     surfaceController.dispose();
     _initSurfaceController();
     _status = ChatStatus.initial;

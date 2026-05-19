@@ -1,3 +1,4 @@
+import 'package:bulao_app/ai_activity/activity_controller.dart';
 import 'package:bulao_app/config/routes/generated_routes.dart';
 import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
@@ -27,6 +28,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => BookingController()),
         ChangeNotifierProvider(create: (_) => ChatController()),
         ChangeNotifierProvider(create: (_) => DisputeController()),
+        ChangeNotifierProvider(create: (_) => AgentActivityController()),
       ],
       child: const MyApp(),
     ),
