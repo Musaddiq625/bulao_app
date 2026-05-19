@@ -12,25 +12,25 @@ class HomeActionCards extends StatelessWidget {
         MediaQuery.of(context).size.width -
         48; // Account for horizontal padding
 
-    return SizedBox(
-      height: 310,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // 1. Lavender Card (Left) — Talk with Bulao AI (auto-opens voice)
-          Positioned(
-            left: 0,
-            top: 10,
-            width: screenWidth * 0.50, // Reduced width
-            child: GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const ChatView(autoOpenVoice: true),
-                  ),
-                );
-              },
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const ChatView(autoOpenVoice: true),
+          ),
+        );
+      },
+      child: SizedBox(
+        height: 310,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // 1. Lavender Card (Left) — Talk with Bulao AI (auto-opens voice)
+            Positioned(
+              left: 0,
+              top: 10,
+              width: screenWidth * 0.50, // Reduced width
               child: const _MainActionCard(
                 color: AppColors.primary,
                 icon: Icons.mic_none_outlined,
@@ -40,41 +40,41 @@ class HomeActionCards extends StatelessWidget {
                 height: 300,
               ),
             ),
-          ),
 
-          // 2. Worker (Middle-Right, layered behind Amber Card)
-          Positioned(
-            left: screenWidth * 0.38, // Adjusted for new card width
-            top: -55,
-            child: Image.asset(
-              'assets/worker.PNG',
-              height: 320,
-              fit: BoxFit.contain,
-            ),
-          ),
-
-          // 3. Amber Card (Right-Bottom) — New chat (no auto voice)
-          Positioned(
-            right: 0,
-            bottom: 0,
-            width: screenWidth * 0.44, // Slightly wider to balance
-            child: GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ChatView()),
-                );
-              },
-              child: const _SmallActionCard(
-                color: AppColors.secondary,
-                icon: Icons.chat_bubble_outline,
-                title: 'New chat',
-                showBadge: true,
-                height: 115,
+            // 2. Worker (Middle-Right, layered behind Amber Card)
+            Positioned(
+              left: screenWidth * 0.38, // Adjusted for new card width
+              top: -55,
+              child: Image.asset(
+                'assets/worker.PNG',
+                height: 320,
+                fit: BoxFit.contain,
               ),
             ),
-          ),
-        ],
+
+            // 3. Amber Card (Right-Bottom) — New chat (no auto voice)
+            Positioned(
+              right: 0,
+              bottom: 0,
+              width: screenWidth * 0.44, // Slightly wider to balance
+              child: GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ChatView()),
+                  );
+                },
+                child: const _SmallActionCard(
+                  color: AppColors.secondary,
+                  icon: Icons.chat_bubble_outline,
+                  title: 'New chat',
+                  showBadge: true,
+                  height: 115,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
