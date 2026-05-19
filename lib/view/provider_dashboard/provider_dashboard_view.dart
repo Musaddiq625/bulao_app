@@ -100,37 +100,32 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
                       provider.cancellationRate,
                     ),
                     const SizedBox(height: 24),
-                    Text(
-                      'Today\'s Bookings',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 12),
+                    _buildAllBookingsButton(context, allBookings),
+                    const SizedBox(height: 32),
+                    _buildSectionHeader('Today\'s Schedule'),
+                    const SizedBox(height: 16),
                     if (todaysBookings.isEmpty)
                       _buildEmptyState(
                         icon: Icons.event_busy_rounded,
-                        message: 'No bookings for today.',
+                        message: 'No jobs scheduled for today.',
                       )
                     else
-                      ...todaysBookings.map(
-                        (b) => _buildBookingCard(context, booking: b),
-                      ),
-                    const SizedBox(height: 24),
-                    Text(
-                      'Upcoming Bookings',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 12),
+                      ...todaysBookings
+                          .take(3)
+                          .map((b) => _buildBookingCard(context, booking: b)),
+                    const SizedBox(height: 32),
+                    _buildSectionHeader('Upcoming'),
+                    const SizedBox(height: 16),
                     if (upcomingBookings.isEmpty)
                       _buildEmptyState(
                         icon: Icons.calendar_today_rounded,
-                        message: 'No upcoming bookings.',
+                        message: 'No upcoming jobs.',
                       )
                     else
-                      ...upcomingBookings.map(
-                        (b) => _buildBookingCard(context, booking: b),
-                      ),
+                      ...upcomingBookings
+                          .take(3)
+                          .map((b) => _buildBookingCard(context, booking: b)),
                     const SizedBox(height: 24),
-                    _buildSeeAllBookingsCard(context, allBookings),
                   ],
                 ),
               );
@@ -181,8 +176,8 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
                       Text(
                         'My Availability',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -196,10 +191,7 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
               const SizedBox(height: 12),
               Text(
                 'Manage your active working days and time slots to receive customer bookings.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey[600],
-                ),
+                style: TextStyle(fontSize: 14, color: Colors.grey[600]),
               ),
               const SizedBox(height: 16),
               Row(
@@ -207,7 +199,9 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
                 children: daysOfWeek.map((dayMap) {
                   final short = dayMap['short']!;
                   final full = dayMap['full']!;
-                  final isAvailable = provider.availability.any((s) => s['day'] == full);
+                  final isAvailable = provider.availability.any(
+                    (s) => s['day'] == full,
+                  );
 
                   return Container(
                     width: 36,
@@ -302,55 +296,286 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
     );
   }
 
-  Widget _buildBookingCard(
-    BuildContext context, {
-    required BookingModel booking,
-  }) {
-    return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(16),
-        title: Text(
-          '${booking.serviceName} - Job',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        subtitle: Text(
-          'Scheduled for: ${_formatDateTime(booking.scheduledAt)}\nStatus: ${booking.status.name.toUpperCase()}',
-        ),
-        trailing: const Icon(Icons.arrow_forward_ios),
-        onTap: () {
-          // Pass booking ID to detail view via arguments
-          Navigator.pushNamed(
+  IconData _getIconForService(String serviceName) {
+    final name = serviceName.toLowerCase();
+    if (name.contains('clean')) return Icons.cleaning_services_outlined;
+    if (name.contains('electric')) return Icons.electrical_services_outlined;
+    if (name.contains('plumb')) return Icons.plumbing_outlined;
+    if (name.contains('paint')) return Icons.format_paint_outlined;
+    if (name.contains('repair') || name.contains('ac')) {
+      return Icons.build_outlined;
+    }
+    return Icons.handyman_outlined;
+  }
+
+  Color _getStatusColor(BookingStatus status) {
+    switch (status) {
+      case BookingStatus.pending:
+        return Colors.grey.shade700;
+      case BookingStatus.confirmed:
+        return AppColors.success;
+      case BookingStatus.inProgress:
+        return AppColors.accent;
+      case BookingStatus.completed:
+        return const Color(0xFFD97706); // Dark Amber/Yellow for readability
+      case BookingStatus.cancelled:
+        return AppColors.error;
+      case BookingStatus.disputed:
+        return Colors.orange.shade700;
+    }
+  }
+
+  String _capitalize(String text) {
+    if (text.isEmpty) return text;
+    return text[0].toUpperCase() + text.substring(1).toLowerCase();
+  }
+
+  Widget _buildSectionHeader(String title, {VoidCallback? onSeeAll}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: Theme.of(
             context,
-            RouteConstants.providerBookingDetail,
-            arguments: booking.bookingId,
-          );
-        },
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        if (onSeeAll != null)
+          TextButton(
+            onPressed: onSeeAll,
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: const Text(
+              'See All',
+              style: TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildAllBookingsButton(
+    BuildContext context,
+    List<BookingModel> allBookings,
+  ) {
+    return InkWell(
+      onTap: () => _showAllBookingsSheet(context, allBookings, 'All Bookings'),
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        decoration: BoxDecoration(
+          color: AppColors.primary,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withValues(alpha: 0.3),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.textPrimary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.format_list_bulleted_rounded,
+                    color: AppColors.textPrimary,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Text(
+                  'View All Bookings',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: AppColors.textPrimary.withValues(alpha: 0.05),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 14,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildEmptyState({
-    required IconData icon,
-    required String message,
+  Widget _buildBookingCard(
+    BuildContext context, {
+    required BookingModel booking,
   }) {
+    final statusColor = _getStatusColor(booking.status);
+    final icon = _getIconForService(booking.serviceName);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () {
+            Navigator.pushNamed(
+              context,
+              RouteConstants.providerBookingDetail,
+              arguments: booking.bookingId,
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: statusColor, size: 24),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              booking.serviceName,
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.bold),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: statusColor.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              _capitalize(booking.status.name),
+                              style: TextStyle(
+                                color: statusColor,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.access_time_rounded,
+                            size: 14,
+                            color: Colors.grey[500],
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            _formatDateTime(booking.scheduledAt),
+                            style: TextStyle(
+                              color: Colors.grey[600],
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (booking.address.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.location_on_outlined,
+                              size: 14,
+                              color: Colors.grey[500],
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                booking.address,
+                                style: TextStyle(
+                                  color: Colors.grey[600],
+                                  fontSize: 13,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState({required IconData icon, required String message}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
       decoration: BoxDecoration(
         color: AppColors.accent.withValues(alpha: 0.02),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.accent.withValues(alpha: 0.08),
-        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.accent.withValues(alpha: 0.08)),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            icon,
-            size: 40,
-            color: AppColors.accent.withValues(alpha: 0.3),
-          ),
+          Icon(icon, size: 40, color: AppColors.accent.withValues(alpha: 0.3)),
           const SizedBox(height: 12),
           Text(
             message,
@@ -366,47 +591,10 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
     );
   }
 
-  Widget _buildSeeAllBookingsCard(
-    BuildContext context,
-    List<BookingModel> allBookings,
-  ) {
-    return Card(
-      elevation: 0,
-      color: AppColors.primary.withValues(alpha: 0.1),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
-      ),
-      child: InkWell(
-        onTap: () => _showAllBookingsSheet(context, allBookings),
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 20.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'See All Bookings',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
-              ),
-              const Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 16,
-                color: AppColors.primary,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   void _showAllBookingsSheet(
     BuildContext context,
     List<BookingModel> allBookings,
+    String title,
   ) {
     showModalBottomSheet(
       context: context,
@@ -442,10 +630,10 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
                       const Icon(Icons.list_alt_rounded),
                       const SizedBox(width: 12),
                       Text(
-                        'All Bookings',
+                        title,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -463,17 +651,18 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
                           itemCount: allBookings.length,
                           itemBuilder: (context, index) {
                             // Sort bookings by descending date (newest first)
-                            final sortedBookings = List<BookingModel>.from(
-                              allBookings,
-                            )..sort(
-                                (a, b) => b.scheduledAt.compareTo(
-                                  a.scheduledAt,
-                                ),
-                              );
+                            final sortedBookings =
+                                List<BookingModel>.from(allBookings)..sort(
+                                  (a, b) =>
+                                      b.scheduledAt.compareTo(a.scheduledAt),
+                                );
                             final booking = sortedBookings[index];
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 8.0),
-                              child: _buildBookingCard(context, booking: booking),
+                              child: _buildBookingCard(
+                                context,
+                                booking: booking,
+                              ),
                             );
                           },
                         ),
