@@ -173,7 +173,7 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
                     children: [
                       Icon(
                         Icons.calendar_today_rounded,
-                        color: Theme.of(context).colorScheme.primary,
+                        color: AppColors.accent,
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -187,7 +187,7 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
                   Icon(
                     Icons.arrow_forward_ios_rounded,
                     size: 16,
-                    color: Theme.of(context).colorScheme.primary,
+                    color: AppColors.accent,
                   ),
                 ],
               ),
@@ -213,11 +213,11 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: isAvailable
-                          ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)
+                          ? AppColors.accent.withValues(alpha: 0.1)
                           : Colors.grey.shade100,
                       border: Border.all(
                         color: isAvailable
-                            ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)
+                            ? AppColors.accent.withValues(alpha: 0.3)
                             : Colors.grey.shade300,
                       ),
                     ),
@@ -228,7 +228,7 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                           color: isAvailable
-                              ? Theme.of(context).colorScheme.primary
+                              ? AppColors.accent
                               : Colors.grey.shade400,
                         ),
                       ),
@@ -335,10 +335,10 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.02),
+        color: AppColors.accent.withValues(alpha: 0.02),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+          color: AppColors.accent.withValues(alpha: 0.08),
         ),
       ),
       child: Column(
@@ -347,7 +347,7 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
           Icon(
             icon,
             size: 40,
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+            color: AppColors.accent.withValues(alpha: 0.3),
           ),
           const SizedBox(height: 12),
           Text(

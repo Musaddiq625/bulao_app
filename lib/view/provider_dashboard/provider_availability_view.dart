@@ -1,3 +1,4 @@
+import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:bulao_app/view_model/services/session_controller.dart';
 import 'package:flutter/material.dart';
@@ -45,17 +46,17 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: BorderSide(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                      color: AppColors.accent.withValues(alpha: 0.1),
                     ),
                   ),
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.01),
+                  color: AppColors.accent.withValues(alpha: 0.01),
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: Row(
                       children: [
                         Icon(
                           Icons.info_outline_rounded,
-                          color: Theme.of(context).colorScheme.primary,
+                          color: AppColors.accent,
                           size: 24,
                         ),
                         const SizedBox(width: 12),
@@ -150,10 +151,10 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                                               ),
                                               decoration: BoxDecoration(
                                                 border: Border.all(
-                                                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                                                  color: AppColors.accent.withValues(alpha: 0.3),
                                                 ),
                                                 borderRadius: BorderRadius.circular(8),
-                                                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.05),
+                                                color: AppColors.accent.withValues(alpha: 0.05),
                                               ),
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
@@ -162,7 +163,7 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                                                   Icon(
                                                     Icons.access_time_rounded,
                                                     size: 14,
-                                                    color: Theme.of(context).colorScheme.primary,
+                                                    color: AppColors.accent,
                                                   ),
                                                   const SizedBox(width: 4),
                                                   Text(
@@ -170,14 +171,14 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                                                     style: TextStyle(
                                                       fontSize: 13,
                                                       fontWeight: FontWeight.w500,
-                                                      color: Theme.of(context).colorScheme.primary,
+                                                      color: AppColors.accent,
                                                     ),
                                                   ),
                                                   const SizedBox(width: 4),
                                                   Icon(
                                                     Icons.edit,
                                                     size: 12,
-                                                    color: Theme.of(context).colorScheme.primary,
+                                                    color: AppColors.accent,
                                                   ),
                                                 ],
                                               ),
@@ -193,7 +194,7 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                                   ),
                                   Switch.adaptive(
                                     value: isAvailable,
-                                    activeTrackColor: Theme.of(context).colorScheme.primary,
+                                    activeTrackColor: AppColors.accent,
                                     onChanged: (bool val) {
                                       _toggleAvailability(
                                         context,
@@ -301,6 +302,17 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                       final selected = await showTimePicker(
                         context: context,
                         initialTime: fromTod,
+                        builder: (context, child) {
+                          return Theme(
+                            data: Theme.of(context).copyWith(
+                              colorScheme: Theme.of(context).colorScheme.copyWith(
+                                primary: AppColors.accent,
+                                onPrimary: Colors.white,
+                              ),
+                            ),
+                            child: child!,
+                          );
+                        },
                       );
                       if (selected != null) {
                         setStateDialog(() {
@@ -327,6 +339,17 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                       final selected = await showTimePicker(
                         context: context,
                         initialTime: toTod,
+                        builder: (context, child) {
+                          return Theme(
+                            data: Theme.of(context).copyWith(
+                              colorScheme: Theme.of(context).colorScheme.copyWith(
+                                primary: AppColors.accent,
+                                onPrimary: Colors.white,
+                              ),
+                            ),
+                            child: child!,
+                          );
+                        },
                       );
                       if (selected != null) {
                         setStateDialog(() {
@@ -344,7 +367,7 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    backgroundColor: AppColors.accent,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
