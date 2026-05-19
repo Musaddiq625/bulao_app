@@ -30,6 +30,7 @@ class ChatView extends StatefulWidget {
 }
 
 class _ChatViewState extends State<ChatView> {
+  late final chatController = Provider.of<ChatController>(context);
   final TextEditingController _controller = TextEditingController();
 
   @override
@@ -125,12 +126,12 @@ class _ChatViewState extends State<ChatView> {
   @override
   void dispose() {
     _controller.dispose();
+    chatController.resetStatus();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final chatController = Provider.of<ChatController>(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
