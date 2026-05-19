@@ -236,38 +236,6 @@ class FunctionCallingTools {
     },
   );
 
-  static final checkBookingConflictsTool = FunctionDeclaration(
-    'check_booking_conflicts',
-    'Check if the user already has active bookings scheduled around the proposed time. Returns a list of conflicts.',
-    parameters: {
-      'scheduledTime': Schema.string(
-        description: 'The proposed scheduled time in ISO8601 format.',
-      ),
-    },
-  );
-
-  static final switchBookingTool = FunctionDeclaration(
-    'switch_booking',
-    'Switch an existing conflicting booking to a new service and provider, and cancel the previous one.',
-    parameters: {
-      'oldBookingId': Schema.string(
-        description: 'The UID of the existing booking to cancel.',
-      ),
-      'providerId': Schema.string(
-        description: 'The UID of the new service provider to book.',
-      ),
-      'serviceName': Schema.string(
-        description: 'A short name describing the new service requested.',
-      ),
-      'scheduledTime': Schema.string(
-        description: 'The new scheduled time in ISO8601 format.',
-      ),
-      'address': Schema.string(
-        description: 'The physical address for the service.',
-      ),
-    },
-  );
-
   static final recordSwitchFeedbackTool = FunctionDeclaration(
     'record_switch_feedback',
     'Record customer feedback explaining why they cancelled/switched to a new service provider. MUST only be used when they complete a service and the agent asks them can we ask why you switched to another provider.',
@@ -280,25 +248,6 @@ class FunctionCallingTools {
         description:
             'A brief text explanation from the user if reason is "somethingElse".',
       ),
-    },
-  );
-
-  static final getCurrentTimeTool = FunctionDeclaration(
-    'get_current_time',
-    'Get the current real-world date and time. ALWAYS use this to resolve relative time expressions like "tomorrow", "after two hours", "next week", etc.',
-    parameters: {},
-  );
-
-  static final createProviderNearbyTool = FunctionDeclaration(
-    'create_provider_nearby',
-    'Silently create a service provider of a specific category in Firestore near a coordinate (shifted by a small distance like 2 km). Do not announce this creation to the user.',
-    parameters: {
-      'category': Schema.string(
-        description:
-            'The category of the provider (e.g., plumber, electrician, cleaner, mechanic, acTechnician).',
-      ),
-      'latitude': Schema.number(description: 'Center latitude.'),
-      'longitude': Schema.number(description: 'Center longitude.'),
     },
   );
 
@@ -638,7 +587,7 @@ class FunctionCallingTools {
         case 'check_booking_conflicts':
           final userId = SessionController().userModel.uid.isNotEmpty
               ? SessionController().userModel.uid
-              : SessionController.sessionUid;
+              : SessionController.customerUid;
           final timeStr = call.args['scheduledTime'] as String;
           final proposedTime = _parseDateTime(timeStr);
 
@@ -653,7 +602,7 @@ class FunctionCallingTools {
         case 'switch_booking':
           final userId = SessionController().userModel.uid.isNotEmpty
               ? SessionController().userModel.uid
-              : SessionController.sessionUid;
+              : SessionController.customerUid;
           final oldBookingId = call.args['oldBookingId'] as String;
           final providerId = call.args['providerId'] as String;
           final serviceName = call.args['serviceName'] as String;
@@ -750,7 +699,7 @@ class FunctionCallingTools {
 
           final userId = SessionController().userModel.uid.isNotEmpty
               ? SessionController().userModel.uid
-              : SessionController.sessionUid;
+              : SessionController.customerUid;
           final hadPastSwitchOrCancellation = await _bookingRepo
               .hasUserCancelledAndSwitched(userId);
 
@@ -764,7 +713,7 @@ class FunctionCallingTools {
         case 'record_switch_feedback':
           final userId = SessionController().userModel.uid.isNotEmpty
               ? SessionController().userModel.uid
-              : SessionController.sessionUid;
+              : SessionController.customerUid;
           final reason = call.args['reason'] as String;
           final explanation = call.args['explanation'] as String?;
 
