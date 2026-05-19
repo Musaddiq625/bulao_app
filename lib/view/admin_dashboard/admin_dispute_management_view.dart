@@ -210,21 +210,22 @@ class _AdminDisputeManagementViewState
             ),
           ],
           const SizedBox(height: 16),
-          if (dispute.status != DisputeStatus.resolved &&
-              dispute.status != DisputeStatus.rejected) ...[
-            _buildAIResolutionCard(context, dispute),
-            const SizedBox(height: 20),
-            Text(
-              'Admin Actions',
-              style: GoogleFonts.outfit(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+          if (dispute.status == DisputeStatus.open)
+            if (dispute.status != DisputeStatus.resolved &&
+                dispute.status != DisputeStatus.rejected) ...[
+              _buildAIResolutionCard(context, dispute),
+              const SizedBox(height: 20),
+              Text(
+                'Admin Actions',
+                style: GoogleFonts.outfit(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            _buildActionButtons(context, dispute),
-          ],
+              const SizedBox(height: 10),
+              _buildActionButtons(context, dispute),
+            ],
         ],
       ),
     );
@@ -372,7 +373,9 @@ class _AdminDisputeManagementViewState
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               content: Text('Action "$title" executed successfully.'),
             ),
           );
