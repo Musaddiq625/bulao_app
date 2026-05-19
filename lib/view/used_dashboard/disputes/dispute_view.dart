@@ -64,24 +64,24 @@ class _DisputeViewState extends State<DisputeView> {
       builder: (context, disputeController, child) {
         return Scaffold(
           backgroundColor: AppColors.background,
-          floatingActionButton: FloatingActionButton(
-            onPressed: _createNewDispute,
-            backgroundColor: AppColors.primary,
-            elevation: 8,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: disputeController.isLoading
-                ? const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 2,
-                    ),
-                  )
-                : const Icon(Icons.add_moderator_rounded, color: Colors.white),
-          ),
+          // floatingActionButton: FloatingActionButton(
+          //   onPressed: _createNewDispute,
+          //   backgroundColor: AppColors.primary,
+          //   elevation: 8,
+          //   shape: RoundedRectangleBorder(
+          //     borderRadius: BorderRadius.circular(20),
+          //   ),
+          //   child: disputeController.isLoading
+          //       ? const SizedBox(
+          //           width: 24,
+          //           height: 24,
+          //           child: CircularProgressIndicator(
+          //             color: Colors.white,
+          //             strokeWidth: 2,
+          //           ),
+          //         )
+          //       : const Icon(Icons.add_moderator_rounded, color: Colors.white),
+          // ),
           body: SafeArea(
             child: RefreshIndicator(
               onRefresh: () async {
