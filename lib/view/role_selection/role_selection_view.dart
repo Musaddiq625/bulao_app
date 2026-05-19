@@ -112,7 +112,7 @@ class RoleSelectionView extends StatelessWidget {
                 icon: Icons.admin_panel_settings_outlined,
                 title: 'Continue as Admin',
                 subtitle: 'Disputes, oversight & analytics',
-                color: AppColors.accent.withOpacity(0.12),
+                color: AppColors.accent.withValues(alpha: 0.1),
                 onTap: () => _continueAsAdmin(context),
               ),
             ],

@@ -3,6 +3,7 @@ import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:bulao_app/models/user_model.dart';
 import 'package:bulao_app/view_model/services/local_storage.dart';
 import 'package:bulao_app/repo/user_repo.dart';
+import 'package:bulao_app/repo/service_provider_repo.dart';
 import 'package:flutter/material.dart';
 
 enum AppRole { none, customer, provider, admin }
@@ -87,6 +88,23 @@ class SessionController extends ChangeNotifier {
       );
     } catch (e) {
       debugPrint('initAsProvider error: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> updateProviderAvailability(List<Map<String, dynamic>> availability) async {
+    if (_providerModel == null) return;
+    _isLoading = true;
+    notifyListeners();
+    try {
+      final updatedProvider = _providerModel!.copyWith(availability: availability);
+      final repo = ServiceProviderRepo();
+      await repo.updateProviderAvailability(updatedProvider.uid, availability);
+      _providerModel = updatedProvider;
+    } catch (e) {
+      debugPrint('updateProviderAvailability error: $e');
     } finally {
       _isLoading = false;
       notifyListeners();

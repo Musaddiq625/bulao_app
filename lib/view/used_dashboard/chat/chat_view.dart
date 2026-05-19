@@ -72,8 +72,6 @@ class _ChatViewState extends State<ChatView> {
     );
   }
 
-
-
   void _showModelSelectionSheet() {
     final chatController = Provider.of<ChatController>(context, listen: false);
     showModalBottomSheet(
@@ -252,10 +250,14 @@ class _ChatViewState extends State<ChatView> {
                                   if (msg['surfaceId'] != null) ...[
                                     const SizedBox(height: 12),
                                     Surface(
-                                      surfaceContext: chatController.surfaceController.contextFor(msg['surfaceId']),
+                                      surfaceContext: chatController
+                                          .surfaceController
+                                          .contextFor(msg['surfaceId']),
                                       actionDelegate: ChatActionDelegate(
                                         onAction: (text) {
-                                          chatController.handleUserMessage(text);
+                                          chatController.handleUserMessage(
+                                            text,
+                                          );
                                         },
                                       ),
                                     ),
@@ -308,7 +310,7 @@ class ChatActionDelegate implements ActionDelegate {
     UiEvent event,
     SurfaceContext genUiContext,
     Widget Function(SurfaceDefinition, Catalog, String, DataContext)
-        buildWidget,
+    buildWidget,
   ) {
     if (event is UserActionEvent) {
       String? userInput;

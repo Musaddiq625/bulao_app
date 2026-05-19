@@ -1,9 +1,19 @@
 import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/models/booking_model.dart';
+import 'package:bulao_app/models/dispute_model.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
-class AdminDashboardView extends StatelessWidget {
+class AdminDashboardView extends StatefulWidget {
   const AdminDashboardView({super.key});
+
+  @override
+  State<AdminDashboardView> createState() => _AdminDashboardViewState();
+}
+
+class _AdminDashboardViewState extends State<AdminDashboardView> {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   @override
   Widget build(BuildContext context) {
@@ -50,46 +60,88 @@ class AdminDashboardView extends StatelessWidget {
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _buildOverviewCard(
-                'Active Bookings',
-                '42',
-                AppColors.primary,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: _buildOverviewCard(
-                'Open Disputes',
-                '3',
-                AppColors.error.withOpacity(0.2),
-              ),
-            ),
-          ],
+        StreamBuilder<QuerySnapshot>(
+          stream: _firestore.collection('bookings').snapshots(),
+          builder: (context, bookingSnap) {
+            StreamBuilder<QuerySnapshot>(
+              stream: _firestore.collection('disputes').snapshots(),
+              builder: (context, disputeSnap) {
+                // If nested stream approach is too nested, we can just process them inside.
+                return const SizedBox.shrink();
+              }
+            );
+            return const SizedBox.shrink();
+          }
         ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: _buildOverviewCard(
-                'Failed / Cancelled',
-                '5',
-                Colors.orange.withOpacity(0.2),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: _buildOverviewCard(
-                'Provider Alerts',
-                '2',
-                AppColors.secondary,
-              ),
-            ),
-          ],
-        ),
+        // A better approach is using multiple StreamBuilders without deep nesting the UI
+        _buildStatsDashboard(),
       ],
+    );
+  }
+
+  Widget _buildStatsDashboard() {
+    return StreamBuilder<QuerySnapshot>(
+      stream: _firestore.collection('bookings').snapshots(),
+      builder: (context, bookingSnap) {
+        return StreamBuilder<QuerySnapshot>(
+          stream: _firestore.collection('disputes').snapshots(),
+          builder: (context, disputeSnap) {
+            
+            final bookings = bookingSnap.data?.docs.map((d) => BookingModel.fromFirestore(d as DocumentSnapshot<Map<String, dynamic>>)).toList() ?? [];
+            final disputes = disputeSnap.data?.docs.map((d) => DisputeModel.fromFirestore(d as DocumentSnapshot<Map<String, dynamic>>)).toList() ?? [];
+
+            int activeBookings = bookings.where((b) => b.status == BookingStatus.confirmed || b.status == BookingStatus.inProgress).length;
+            int failedCancelled = bookings.where((b) => b.status == BookingStatus.cancelled).length;
+            
+            int openDisputes = disputes.where((d) => d.status == DisputeStatus.open || d.status == DisputeStatus.underReview || d.status == DisputeStatus.transferredToSupport).length;
+            int providerAlerts = disputes.where((d) => d.raisedBy == DisputeRaisedBy.provider).length;
+
+            return Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildOverviewCard(
+                        'Active Bookings',
+                        activeBookings.toString(),
+                        AppColors.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _buildOverviewCard(
+                        'Open Disputes',
+                        openDisputes.toString(),
+                        AppColors.error.withValues(alpha: 0.2),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildOverviewCard(
+                        'Failed / Cancelled',
+                        failedCancelled.toString(),
+                        Colors.orange.withValues(alpha: 0.2),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _buildOverviewCard(
+                        'Provider Alerts',
+                        providerAlerts.toString(),
+                        AppColors.secondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          }
+        );
+      }
     );
   }
 
@@ -139,18 +191,6 @@ class AdminDashboardView extends StatelessWidget {
           Icons.gavel,
           RouteConstants.adminDisputeManagement,
         ),
-        _buildActionBtn(
-          context,
-          'Monitor Providers',
-          Icons.people,
-          RouteConstants.adminProviderMonitoring,
-        ),
-        _buildActionBtn(
-          context,
-          'Booking Oversight',
-          Icons.visibility,
-          RouteConstants.adminBookingOversight,
-        ),
       ],
     );
   }
@@ -193,16 +233,45 @@ class AdminDashboardView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        Card(
-          color: AppColors.error.withOpacity(0.05),
-          child: const ListTile(
-            title: Text(
-              'Provider John Doe No-Show',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: Text('Booking #8492 - Customer waiting for 45 mins.'),
-            trailing: Icon(Icons.arrow_forward_ios, size: 16),
-          ),
+        StreamBuilder<QuerySnapshot>(
+          stream: _firestore.collection('disputes')
+            .where('support_transferred', isEqualTo: true)
+            .where('status', isNotEqualTo: DisputeStatus.resolved.name)
+            .snapshots(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final escalations = snapshot.data?.docs.map((d) => DisputeModel.fromFirestore(d as DocumentSnapshot<Map<String, dynamic>>)).toList() ?? [];
+            
+            if (escalations.isEmpty) {
+              return Card(
+                color: AppColors.success.withValues(alpha: 0.1),
+                child: const ListTile(
+                  title: Text('No active emergency escalations.'),
+                ),
+              );
+            }
+
+            return Column(
+              children: escalations.map((d) {
+                return Card(
+                  color: AppColors.error.withValues(alpha: 0.05),
+                  child: ListTile(
+                    title: Text(
+                      'Dispute #${d.uid.substring(0,5)} Escalated',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: Text('Type: ${d.type.name} - Action Required by Support Agent'),
+                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                    onTap: () {
+                      Navigator.pushNamed(context, RouteConstants.adminDisputeManagement);
+                    },
+                  ),
+                );
+              }).toList(),
+            );
+          }
         ),
       ],
     );

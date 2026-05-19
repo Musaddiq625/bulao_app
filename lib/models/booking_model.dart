@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-enum BookingStatus { confirmed, completed, cancelled, disputed }
+enum BookingStatus { pending, confirmed, inProgress, completed, cancelled, disputed }
 
 class BookingModel {
   final String bookingId;

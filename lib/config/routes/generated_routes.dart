@@ -12,6 +12,7 @@ import 'package:bulao_app/view/provider_dashboard/provider_dashboard_view.dart';
 import 'package:bulao_app/view/provider_dashboard/provider_booking_detail_view.dart';
 import 'package:bulao_app/view/provider_dashboard/provider_active_service_view.dart';
 import 'package:bulao_app/view/provider_dashboard/provider_dispute_response_view.dart';
+import 'package:bulao_app/view/provider_dashboard/provider_availability_view.dart';
 import 'package:bulao_app/view/admin_dashboard/admin_dashboard_view.dart';
 import 'package:bulao_app/view/admin_dashboard/admin_dispute_management_view.dart';
 import 'package:bulao_app/view/admin_dashboard/admin_provider_monitoring_view.dart';
@@ -20,7 +21,7 @@ import 'package:flutter/material.dart';
 
 Route<dynamic> onGenerateRoute(RouteSettings settings) {
   MaterialPageRoute<dynamic> materialRoute(Widget widget) {
-    return MaterialPageRoute(builder: (context) => widget);
+    return MaterialPageRoute(builder: (context) => widget, settings: settings);
   }
 
   switch (settings.name) {
@@ -49,6 +50,8 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
       return materialRoute(const ProviderActiveServiceView());
     case RouteConstants.providerDisputeResponse:
       return materialRoute(const ProviderDisputeResponseView());
+    case RouteConstants.providerAvailability:
+      return materialRoute(const ProviderAvailabilityView());
     case RouteConstants.adminDashboard:
       return materialRoute(const AdminDashboardView());
     case RouteConstants.adminDisputeManagement:

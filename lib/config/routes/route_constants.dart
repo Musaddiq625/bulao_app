@@ -15,6 +15,7 @@ abstract class RouteConstants {
   static const String providerBookingDetail = '/provider-booking-detail';
   static const String providerActiveService = '/provider-active-service';
   static const String providerDisputeResponse = '/provider-dispute-response';
+  static const String providerAvailability = '/provider-availability';
 
   // Admin Routes
   static const String adminDashboard = '/admin-dashboard';

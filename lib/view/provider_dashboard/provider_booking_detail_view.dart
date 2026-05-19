@@ -1,98 +1,168 @@
 import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/models/booking_model.dart';
+import 'package:bulao_app/repo/booking_repo.dart';
+import 'package:bulao_app/repo/user_repo.dart';
 import 'package:flutter/material.dart';
 
-class ProviderBookingDetailView extends StatelessWidget {
+class ProviderBookingDetailView extends StatefulWidget {
   const ProviderBookingDetailView({super.key});
 
   @override
+  State<ProviderBookingDetailView> createState() => _ProviderBookingDetailViewState();
+}
+
+class _ProviderBookingDetailViewState extends State<ProviderBookingDetailView> {
+  final _bookingRepo = BookingRepo();
+  final _userRepo = UserRepo();
+
+  String _formatDateTime(DateTime dt) {
+    return '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year} ${dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour)}:${dt.minute.toString().padLeft(2, '0')} ${dt.hour >= 12 ? 'PM' : 'AM'}';
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final bookingId = ModalRoute.of(context)?.settings.arguments as String?;
+
+    if (bookingId == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Booking Details')),
+        body: const Center(child: Text('Invalid Booking ID')),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('Booking Details')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildDetailCard(context),
-            const SizedBox(height: 24),
-            _buildAIReasoningCard(context),
-            const SizedBox(height: 32),
-            Row(
+      body: StreamBuilder<BookingModel?>(
+        stream: _bookingRepo.getBookingStream(bookingId),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+             return const Center(child: CircularProgressIndicator());
+          }
+          final booking = snapshot.data;
+          if (booking == null) {
+             return const Center(child: Text('Booking not found.'));
+          }
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {
-                      // Mock Reject
-                      Navigator.pop(context);
-                    },
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      side: const BorderSide(color: AppColors.error),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
+                _buildDetailCard(context, booking),
+                const SizedBox(height: 24),
+
+                if (booking.status == BookingStatus.confirmed) Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () async {
+                          await _bookingRepo.updateBookingStatus(bookingId, BookingStatus.cancelled);
+                          if (context.mounted) Navigator.pop(context);
+                        },
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          side: const BorderSide(color: AppColors.error),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                        ),
+                        child: const Text(
+                          'Reject',
+                          style: TextStyle(color: AppColors.error, fontSize: 16),
+                        ),
                       ),
                     ),
-                    child: const Text(
-                      'Reject',
-                      style: TextStyle(color: AppColors.error, fontSize: 16),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.pushNamed(
-                        context,
-                        RouteConstants.providerActiveService,
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      backgroundColor: AppColors.accent,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          await _bookingRepo.updateBookingStatus(bookingId, BookingStatus.inProgress);
+                          if (context.mounted) {
+                            Navigator.pushNamed(
+                              context,
+                              RouteConstants.providerActiveService,
+                              arguments: bookingId,
+                            );
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          backgroundColor: AppColors.accent,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                        ),
+                        child: const Text(
+                          'Accept & Start',
+                          style: TextStyle(color: Colors.white, fontSize: 16),
+                        ),
                       ),
                     ),
-                    child: const Text(
-                      'Accept',
-                      style: TextStyle(color: Colors.white, fontSize: 16),
+                  ],
+                ) else if (booking.status == BookingStatus.inProgress) 
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.pushNamed(
+                            context,
+                            RouteConstants.providerActiveService,
+                            arguments: bookingId,
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          backgroundColor: AppColors.primary,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                        ),
+                        child: const Text(
+                          'Resume Service',
+                          style: TextStyle(color: Colors.white, fontSize: 16),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
               ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
 
-  Widget _buildDetailCard(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildDetailRow('Customer', 'Alice Smith'),
-            const Divider(),
-            _buildDetailRow('Service', 'AC Repair'),
-            const Divider(),
-            _buildDetailRow('Time', '10:00 AM, Today'),
-            const Divider(),
-            _buildDetailRow('Location', '123 Main St, Springfield'),
-            const Divider(),
-            _buildDetailRow('Price Est.', '\$45.00 - \$60.00'),
-            const Divider(),
-            _buildDetailRow(
-              'Issue',
-              'AC is not cooling, making a weird noise.',
-            ),
-          ],
-        ),
-      ),
+  Widget _buildDetailCard(BuildContext context, BookingModel booking) {
+    return FutureBuilder(
+      future: _userRepo.getUser(booking.userId),
+      builder: (context, userSnapshot) {
+         final userName = userSnapshot.data?.name ?? 'Customer (${booking.userId.substring(0, 5)})';
+         return Card(
+           child: Padding(
+             padding: const EdgeInsets.all(16.0),
+             child: Column(
+               crossAxisAlignment: CrossAxisAlignment.start,
+               children: [
+                 _buildDetailRow('Customer', userName),
+                 const Divider(),
+                 _buildDetailRow('Service', booking.serviceName),
+                 const Divider(),
+                 _buildDetailRow('Status', booking.status.name.toUpperCase()),
+                 const Divider(),
+                 _buildDetailRow('Time', _formatDateTime(booking.scheduledAt)),
+                 const Divider(),
+                 _buildDetailRow('Location', booking.address.isNotEmpty ? booking.address : 'Map Coordinates: ${booking.latitude}, ${booking.longitude}'),
+                 const Divider(),
+                 _buildDetailRow('Price', 'PKR ${booking.totalPrice.toStringAsFixed(0)}'),
+                 if (booking.description.isNotEmpty) ...[
+                   const Divider(),
+                   _buildDetailRow('Issue', booking.description),
+                 ],
+               ],
+             ),
+           ),
+         );
+      },
     );
   }
 
@@ -123,34 +193,4 @@ class ProviderBookingDetailView extends StatelessWidget {
     );
   }
 
-  Widget _buildAIReasoningCard(BuildContext context) {
-    return Card(
-      color: AppColors.secondary.withOpacity(0.5),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.psychology, color: AppColors.textPrimary),
-                const SizedBox(width: 8),
-                Text(
-                  'AI Match Confidence: 92%',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              '• Customer budget sensitivity detected: Price estimate adjusted to fit lower bracket.',
-            ),
-            const Text(
-              '• High confidence in your reliability based on past AC repairs.',
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

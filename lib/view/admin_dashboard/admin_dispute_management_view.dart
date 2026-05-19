@@ -1,94 +1,144 @@
 import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/models/dispute_model.dart';
+import 'package:bulao_app/repo/dispute_repo.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
-class AdminDisputeManagementView extends StatelessWidget {
+class AdminDisputeManagementView extends StatefulWidget {
   const AdminDisputeManagementView({super.key});
+
+  @override
+  State<AdminDisputeManagementView> createState() => _AdminDisputeManagementViewState();
+}
+
+class _AdminDisputeManagementViewState extends State<AdminDisputeManagementView> {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final DisputeRepo _disputeRepo = DisputeRepo();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Dispute Management')),
-      body: SingleChildScrollView(
+      body: StreamBuilder<QuerySnapshot>(
+        stream: _firestore.collection('disputes')
+            .orderBy('created_at', descending: true)
+            .snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+             return const Center(child: CircularProgressIndicator());
+          }
+          final docs = snapshot.data?.docs ?? [];
+          if (docs.isEmpty) {
+             return const Center(child: Text('No disputes found.'));
+          }
+
+          return ListView.builder(
+            padding: const EdgeInsets.all(16.0),
+            itemCount: docs.length,
+            itemBuilder: (context, index) {
+              final dispute = DisputeModel.fromFirestore(docs[index] as DocumentSnapshot<Map<String, dynamic>>);
+              return _buildDisputeItem(context, dispute);
+            },
+          );
+        }
+      ),
+    );
+  }
+
+  Widget _buildDisputeItem(BuildContext context, DisputeModel dispute) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 24),
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildDisputeDetailCard(context),
-            const SizedBox(height: 24),
-            _buildAIResolutionCard(context),
-            const SizedBox(height: 24),
+            _buildDisputeDetailCard(context, dispute),
+            const SizedBox(height: 16),
+            if (dispute.status != DisputeStatus.resolved && dispute.status != DisputeStatus.rejected) ...[
+              _buildAIResolutionCard(context, dispute),
+              const SizedBox(height: 16),
+              Text(
+                'Admin Actions',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              _buildActionButtons(context, dispute),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDisputeDetailCard(BuildContext context, DisputeModel dispute) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
             Text(
-              'Admin Actions',
+              'Dispute #${dispute.uid.substring(0,5)}',
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            const SizedBox(height: 12),
-            _buildActionButtons(context),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDisputeDetailCard(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Dispute #9012',
-                  style: Theme.of(context).textTheme.titleLarge,
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 8,
+                vertical: 4,
+              ),
+              decoration: BoxDecoration(
+                color: dispute.status == DisputeStatus.resolved ? AppColors.success.withValues(alpha: 0.1) : AppColors.error.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                dispute.status.name.toUpperCase(),
+                style: TextStyle(
+                  color: dispute.status == DisputeStatus.resolved ? AppColors.success : AppColors.error,
+                  fontWeight: FontWeight.bold,
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.error.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Text(
-                    'Open',
-                    style: TextStyle(
-                      color: AppColors.error,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const Divider(height: 32),
-            const Text(
-              'Customer Complaint:',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const Text(
-              'Provider did not clean up after the repair, left a mess on the carpet.',
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Provider Response:',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const Text(
-              'I cleaned up the main area but didn\'t have a vacuum for the small dust. I apologized to the customer.',
+              ),
             ),
           ],
         ),
-      ),
+        const Divider(height: 32),
+        const Text(
+          'Customer Complaint:',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        Text(
+          dispute.description.isNotEmpty ? dispute.description : 'No description provided.',
+        ),
+        const SizedBox(height: 16),
+        const Text(
+          'Booking Reference:',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        Text(
+          dispute.bookingId,
+        ),
+        if (dispute.resolution.isNotEmpty) ...[
+           const SizedBox(height: 16),
+           const Text(
+             'Resolution Note:',
+             style: TextStyle(fontWeight: FontWeight.bold),
+           ),
+           Text(
+             dispute.resolution,
+           ),
+        ]
+      ],
     );
   }
 
-  Widget _buildAIResolutionCard(BuildContext context) {
+  Widget _buildAIResolutionCard(BuildContext context, DisputeModel dispute) {
     return Card(
-      color: AppColors.primary.withOpacity(0.3),
+      color: AppColors.primary.withValues(alpha: 0.1),
+      elevation: 0,
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(12.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -97,25 +147,16 @@ class AdminDisputeManagementView extends StatelessWidget {
                 const Icon(Icons.psychology, color: AppColors.accent),
                 const SizedBox(width: 8),
                 Text(
-                  'AI Recommended Resolution',
+                  'AI Recommendation',
                   style: Theme.of(
                     context,
-                  ).textTheme.titleLarge?.copyWith(color: AppColors.accent),
+                  ).textTheme.titleMedium?.copyWith(color: AppColors.accent),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            const Text(
-              '• Confidence Score: 85%',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              '• Recommendation: Issue a 10% partial refund to the customer for inconvenience. Send a formal warning to the provider regarding cleanup standards.',
-            ),
             const SizedBox(height: 8),
             const Text(
-              '• Reasoning: Provider admitted fault regarding cleanup. Past provider history is clean, so suspension is unnecessary.',
+              'Based on sentiment analysis and historical data, AI recommends processing a partial refund or escalating if the provider history indicates repeated offenses.',
             ),
           ],
         ),
@@ -123,37 +164,49 @@ class AdminDisputeManagementView extends StatelessWidget {
     );
   }
 
-  Widget _buildActionButtons(BuildContext context) {
+  Widget _buildActionButtons(BuildContext context, DisputeModel dispute) {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
       children: [
-        _buildActionBtn(context, 'Refund Customer', AppColors.success),
+        _buildActionBtn(context, dispute, 'Refund Customer', AppColors.success, () async {
+          await _disputeRepo.updateDisputeResolution(dispute.uid, status: DisputeStatus.resolved, resolution: 'Customer fully refunded.');
+        }),
         _buildActionBtn(
           context,
-          'Partial Compensation',
+          dispute,
+          'Partial Comp',
           AppColors.secondary,
+          () async {
+            await _disputeRepo.updateDisputeResolution(dispute.uid, status: DisputeStatus.resolved, resolution: 'Partial compensation provided.');
+          },
           isDarkText: true,
         ),
-        _buildActionBtn(context, 'Warn Provider', Colors.orange),
-        _buildActionBtn(context, 'Escalate', AppColors.error),
-        _buildActionBtn(context, 'Close Dispute', Colors.grey),
+        _buildActionBtn(context, dispute, 'Escalate', AppColors.error, () async {
+          await _disputeRepo.transferDisputeToSupport(dispute.uid, 'admin_agent');
+        }),
+        _buildActionBtn(context, dispute, 'Close', Colors.grey, () async {
+           await _disputeRepo.updateDisputeResolution(dispute.uid, status: DisputeStatus.resolved, resolution: 'Closed without action.');
+        }),
       ],
     );
   }
 
   Widget _buildActionBtn(
     BuildContext context,
+    DisputeModel dispute,
     String title,
-    Color color, {
+    Color color,
+    Future<void> Function() onAction,
+    {
     bool isDarkText = false,
   }) {
     return ElevatedButton(
-      onPressed: () {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Action "$title" executed.')));
-        Navigator.pop(context);
+      onPressed: () async {
+        await onAction();
+        if (context.mounted) {
+           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Action "$title" executed for Dispute #${dispute.uid.substring(0,5)}.')));
+        }
       },
       style: ElevatedButton.styleFrom(
         backgroundColor: color,
