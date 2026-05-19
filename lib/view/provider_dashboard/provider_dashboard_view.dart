@@ -97,9 +97,6 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
                   completedCount,
                   provider.cancellationRate,
                 ),
-                const SizedBox(height: 24),
-                _buildAIReasoningCard(),
-                const SizedBox(height: 24),
 
                 Text(
                   'Today\'s Bookings',
@@ -253,39 +250,6 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
             arguments: booking.bookingId,
           );
         },
-      ),
-    );
-  }
-
-  Widget _buildAIReasoningCard() {
-    return Card(
-      color: AppColors.accent.withValues(alpha: 0.1),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.auto_awesome, color: AppColors.accent),
-                const SizedBox(width: 8),
-                Text(
-                  'AI Orchestrator Insights',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(color: AppColors.accent),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              '• Your profile is being matched favorably in your region due to your high On-Time score.',
-            ),
-            const Text(
-              '• Stay available to receive upcoming dynamic surge pricing requests.',
-            ),
-          ],
-        ),
       ),
     );
   }

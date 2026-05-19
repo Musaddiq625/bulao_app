@@ -51,8 +51,7 @@ class _ProviderBookingDetailViewState extends State<ProviderBookingDetailView> {
               children: [
                 _buildDetailCard(context, booking),
                 const SizedBox(height: 24),
-                _buildAIReasoningCard(context, booking),
-                const SizedBox(height: 32),
+
                 if (booking.status == BookingStatus.confirmed) Row(
                   children: [
                     Expanded(
@@ -194,35 +193,4 @@ class _ProviderBookingDetailViewState extends State<ProviderBookingDetailView> {
     );
   }
 
-  Widget _buildAIReasoningCard(BuildContext context, BookingModel booking) {
-    return Card(
-      color: AppColors.secondary.withValues(alpha: 0.5),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.psychology, color: AppColors.textPrimary),
-                const SizedBox(width: 8),
-                Text(
-                  'AI Orchestrator Insights',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              '• The customer selected you due to your reliable On-Time record for similar jobs.',
-            ),
-            if (booking.totalPrice > 1000)
-              const Text(
-                '• Dynamic surge pricing was applied for this booking due to peak demand hour.',
-              ),
-          ],
-        ),
-      ),
-    );
-  }
 }
