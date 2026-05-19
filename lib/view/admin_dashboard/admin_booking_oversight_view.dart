@@ -22,8 +22,7 @@ class _AdminBookingOversightViewState extends State<AdminBookingOversightView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildRecoverySimulationCard(context),
-            const SizedBox(height: 24),
+
             Text(
               'Active Booking Timelines',
               style: Theme.of(context).textTheme.titleLarge,
@@ -97,36 +96,6 @@ class _AdminBookingOversightViewState extends State<AdminBookingOversightView> {
         timeline: timeline,
         currentStep: currentStep,
         isAlert: isAlert,
-      ),
-    );
-  }
-
-  Widget _buildRecoverySimulationCard(BuildContext context) {
-    return Card(
-      color: Colors.orange.withValues(alpha: 0.1),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.autorenew, color: Colors.orange),
-                const SizedBox(width: 8),
-                Text(
-                  'AI Recovery Engine (Auto-Pilot)',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(color: Colors.orange),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'The system automatically monitors cancelled bookings and attempts background fallback dispatch using the AI orchestrator.',
-            ),
-          ],
-        ),
       ),
     );
   }
