@@ -10,6 +10,7 @@ class AiService {
     'gemini-2.5-flash-lite',
 
     // New preview lite model
+    'gemini-3.1-flash-lite',
     'gemini-3.1-flash-lite-preview',
 
     // Standard fast models
