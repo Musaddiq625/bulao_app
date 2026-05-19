@@ -6,12 +6,14 @@ class ChatInputBar extends StatelessWidget {
   final VoidCallback onVoicePressed;
   final TextEditingController controller;
   final VoidCallback onSend;
+  final bool isLoading;
 
   const ChatInputBar({
     super.key,
     required this.onVoicePressed,
     required this.controller,
     required this.onSend,
+    required this.isLoading,
   });
 
   @override
@@ -20,83 +22,92 @@ class ChatInputBar extends StatelessWidget {
       bottom: 24,
       left: 20,
       right: 20,
-      child: Row(
-        children: [
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(35),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
+      child: Opacity(
+        opacity: isLoading ? 0.5 : 1.0,
+        child: AbsorbPointer(
+          absorbing: isLoading,
+          child: Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
                   ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: controller,
-                      decoration: InputDecoration(
-                        hintText: 'Ask anything here..',
-                        hintStyle: GoogleFonts.outfit(
-                          color: Colors.grey[400],
-                          fontSize: 16,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(35),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.05),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: controller,
+                          decoration: InputDecoration(
+                            hintText: 'Ask anything here..',
+                            hintStyle: GoogleFonts.outfit(
+                              color: Colors.grey[400],
+                              fontSize: 16,
+                            ),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            filled: false,
+                            isDense: true,
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                          style: GoogleFonts.outfit(
+                            color: Colors.black87,
+                            fontSize: 16,
+                          ),
+                          onSubmitted: (_) => onSend(),
                         ),
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        filled: false,
-                        isDense: true,
-                        contentPadding: EdgeInsets.zero,
                       ),
-                      style: GoogleFonts.outfit(
-                        color: Colors.black87,
-                        fontSize: 16,
+                      GestureDetector(
+                        onTap: onVoicePressed,
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.5),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.mic_none_outlined,
+                            size: 22,
+                            color: AppColors.accent,
+                          ),
+                        ),
                       ),
-                      onSubmitted: (_) => onSend(),
-                    ),
+                    ],
                   ),
-                  GestureDetector(
-                    onTap: onVoicePressed,
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.5),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.mic_none_outlined,
-                        size: 22,
-                        color: AppColors.accent,
-                      ),
-                    ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              GestureDetector(
+                onTap: onSend,
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: const BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
                   ),
-                ],
+                  child: const Icon(
+                    Icons.send_rounded,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
-          const SizedBox(width: 12),
-          GestureDetector(
-            onTap: onSend,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.send_rounded,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

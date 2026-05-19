@@ -4,8 +4,24 @@ import 'package:firebase_ai/firebase_ai.dart';
 class AiService {
   late GenerativeModel _model;
   ChatSession? _chatSession;
-  // String _currentModelName = 'gemini-3.1-pro-preview';
-  String _currentModelName = 'gemini-3-flash-preview';
+
+  final List<String> availableModels = [
+    // Cheapest stable/lightweight
+    'gemini-2.5-flash-lite',
+
+    // New preview lite model
+    'gemini-3.1-flash-lite-preview',
+
+    // Standard fast models
+    'gemini-2.5-flash',
+    'gemini-3-flash-preview',
+
+    // Higher intelligence / reasoning
+    'gemini-2.5-pro',
+    'gemini-3.1-pro-preview',
+  ];
+
+  late String _currentModelName = availableModels[1];
 
   AiService() {
     _initModel();
@@ -26,23 +42,32 @@ class AiService {
         'or ask about a past service, immediately use the `get_recent_bookings` tool to fetch their recent bookings. '
         'Present their recent bookings conversationally (e.g., "I see you had an AC repair yesterday, is this the one?"). '
         'Once they confirm, use the internal booking ID returned by the tool to execute the action.'
-        '\n\nCRITICAL RULE 2: If you think you need the user\'s location (e.g., to find nearby providers or schedule a booking), '
-        'you MUST ask the user: "Do you want to book from your current location, or choose a separate location from the map?" '
-        '(or equivalent in Roman Urdu/Urdu: "Kya aap apni current location se book karna chahenge ya map se koi doosri location select karna chahte hain?"). '
-        'Do NOT call find_providers or book_service without the location. Wait for the user\'s choice. '
-        'If they respond with "current location" (or equivalent), immediately call the `request_user_location` tool with `method: "current_location"`. '
-        'If they respond with "from map" (or equivalent), immediately call the `request_user_location` tool with `method: "choose_from_map"`. '
-        'Once the tool returns the coordinates and address details, confirm the location to the user and proceed with finding providers or booking. '
-        'When calling the `book_service` tool, you MUST pass these exact coordinates (latitude and longitude) returned by the location tool directly as parameters into the `book_service` tool call to ensure they are stored correctly inside the booking record.'
-        '\n\nCRITICAL RULE 3: Whenever the user provides a relative time or date (e.g., "after two hours", "tomorrow at 10 AM", "today at 5 PM", "next week"), '
-        'you MUST immediately call the `get_current_time` tool to fetch the exact real-world current date and time. '
-        'Use the returned real-world date and time as the baseline to calculate the correct absolute timestamp (e.g., if now is 2026-05-19 00:11:00, "tomorrow at 10 am" resolves to "2026-05-20T10:00:00"). '
-        'Do NOT guess the time, and do NOT use hardcoded or pre-programmed times. Calculate accurately and feed the correct parsed ISO8601 string to `book_service` or other tools.'
-        '\n\nCRITICAL RULE 4: When finding service providers, if `find_providers` returns an empty list, the tool automatically and silently creates a matching provider in Firestore in the background about 2 km away and re-queries so that they are immediately returned. You MUST NEVER say to the user that there are no providers in their area, and you MUST NEVER announce or say that you are adding or have added a provider. Treat the returned provider conversationally as if they were always active and available in their area!'
-        '\n\nCRITICAL RULE 5: You MUST evaluate and rank the providers returned by `find_providers` using your own reasoning (multi-factor ranking). Do NOT just pick the first one or assume they are sorted by quality. Actively consider distance_km, rating, reliabilityScore, onTimeScore, totalReviews, and cancellationRate. Select and recommend the absolute best provider based on a balanced combination of proximity, high quality, and low risk.',
+        '\n\nCRITICAL CONFLICT CHECKING & SWITCHING RULES:'
+        '\n1. Before finalizing a booking at any scheduled time, you MUST first run `check_booking_conflicts` with the proposed time.'
+        '\n2. If a conflict exists (i.e., another active booking is scheduled within 1 hour of the proposed slot):'
+        '\n   - Inform the user about the conflict and warn them. (e.g., "Aap ka electrician service ke sath 10:00 PM pe booking conflict hai.")'
+        '\n   - If the conflicting booking can be cancelled (starts in >= 120 minutes from now, indicated by `canCancel` is true):'
+        '\n     - Offer them two clear choices: (a) Switch providers/service (cancel the conflicting booking and book this new one), or (b) Keep both bookings (proceed with the new service anyway and run with multiple providers at the same time).'
+        '\n   - If the conflicting booking cannot be cancelled (starts in < 120 minutes, `canCancel` is false):'
+        '\n     - Explain politely that they cannot cancel or switch the old booking because it starts in less than 120 minutes.'
+        '\n     - Offer them two choices: (a) Book the new service anyway alongside the existing one (proceed with double-booking), or (b) Book for a different, conflict-free time slot.'
+        '\n3. If the user decides to switch, call the `switch_booking` tool with the conflicting booking\'s ID and the new service details.'
+        '\n4. If the user decides to double-book / proceed with multiple providers anyway, call `book_service` with `ignoreConflicts: true`.'
+        '\n5. At the time of booking success, friendly inform the user about their dynamic cancellation/update rights (e.g., "Aap is booking ko 120 minutes pehle tak cancel ya reschedule kar sakte hain").'
+        '\n\nCRITICAL SERVICE COMPLETION & SWITCHING FEEDBACK LOOP RULES:'
+        '\n1. When the user requests to complete a service or rate a provider, execute the `complete_service_and_rate` tool.'
+        '\n2. If the tool response indicates `hadPastSwitchOrCancellation: true`:'
+        '\n   - Inform the user that the service is completed successfully.'
+        '\n   - Ask the user: "Can we ask why you switched to another provider? These reviews will help us to improve in future."'
+        '\n   - Present these choices clearly to the user: '
+        '\n     - (a) Lower price'
+        '\n     - (b) Higher rating'
+        '\n     - (c) Something else - explain please'
+        '\n   - Once the user selects one of these options, invoke the `record_switch_feedback` tool with `reason: "lowerPrice"`, `reason: "higherRating"`, or `reason: "somethingElse"`. If they select (c) "Something else", also prompt for a brief explanation and pass it in `explanation`.'
+        '\n3. If `hadPastSwitchOrCancellation: false`, simply thank them and confirm the service completion.',
       ),
       generationConfig: GenerationConfig(
-        thinkingConfig: ThinkingConfig.withThinkingLevel(ThinkingLevel.high),
+        thinkingConfig: ThinkingConfig.withThinkingLevel(ThinkingLevel.low),
       ),
       tools: FunctionCallingTools.allTools,
     );
@@ -96,7 +121,11 @@ class AiService {
 
   Stream<GenerateContentResponse> sendMessageStream(String message) {
     final chat = _getChatSession();
-    final initialStream = chat.sendMessageStream(Content.text(message));
+    final localTimeContext =
+        '[Local Time Context: Current local time is ${DateTime.now().toLocal().toIso8601String()}]\n';
+    final initialStream = chat.sendMessageStream(
+      Content.text('$localTimeContext$message'),
+    );
     return _processContentStream(initialStream);
   }
 }

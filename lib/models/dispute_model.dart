@@ -120,9 +120,9 @@ class DisputeModel {
       resolution: json?['resolution'] ?? '',
 
       createdAt:
-          (json?['created_at'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          (json?['created_at'] as Timestamp?)?.toDate().toLocal() ?? DateTime.now(),
 
-      resolvedAt: (json?['resolved_at'] as Timestamp?)?.toDate(),
+      resolvedAt: (json?['resolved_at'] as Timestamp?)?.toDate().toLocal(),
     );
   }
 
