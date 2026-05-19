@@ -32,21 +32,23 @@ class ChatController extends ChangeNotifier {
       newItems: [wrapItem, rowItem, providerCardItem, receiptCardItem],
     );
 
-    surfaceController = SurfaceController(
-      catalogs: [customCatalog],
-    );
+    surfaceController = SurfaceController(catalogs: [customCatalog]);
   }
 
   CatalogItem _buildWrapCatalogItem(String componentName) {
     return CatalogItem(
       name: componentName,
       dataSchema: S.object(
-        description: 'A layout widget that arranges its children in a wrapping flow.',
+        description:
+            'A layout widget that arranges its children in a wrapping flow.',
         properties: {
           'children': A2uiSchemas.componentArrayReference(
-            description: 'Either an explicit list of widget IDs for the children, or a template with a data binding.',
+            description:
+                'Either an explicit list of widget IDs for the children, or a template with a data binding.',
           ),
-          'spacing': S.number(description: 'Spacing between children in the main axis.'),
+          'spacing': S.number(
+            description: 'Spacing between children in the main axis.',
+          ),
           'runSpacing': S.number(description: 'Spacing between runs.'),
         },
         required: ['children'],
@@ -60,52 +62,58 @@ class ChatController extends ChangeNotifier {
         }
         final childrenData = data['children'];
         final double spacing = (data['spacing'] as num?)?.toDouble() ?? 8.0;
-        final double runSpacing = (data['runSpacing'] as num?)?.toDouble() ?? 8.0;
+        final double runSpacing =
+            (data['runSpacing'] as num?)?.toDouble() ?? 8.0;
 
         return ComponentChildrenBuilder(
           childrenData: childrenData,
           dataContext: itemContext.dataContext,
           buildChild: itemContext.buildChild,
           getComponent: itemContext.getComponent,
-          explicitListBuilder: (childIds, buildChild, getComponent, dataContext) {
-            return Wrap(
-              spacing: spacing,
-              runSpacing: runSpacing,
-              children: childIds.map((componentId) {
-                return buildChild(componentId, dataContext);
-              }).toList(),
-            );
-          },
-          templateListWidgetBuilder: (context, listData, componentId, dataBinding) {
-            final List<Object?> values;
-            final List<String> keys;
-            if (listData is List) {
-              values = listData;
-              keys = List.generate(listData.length, (index) => index.toString());
-            } else if (listData is Map) {
-              values = listData.values.toList();
-              keys = listData.keys.map((k) => k.toString()).toList();
-            } else {
-              return const SizedBox.shrink();
-            }
-            return Wrap(
-              spacing: spacing,
-              runSpacing: runSpacing,
-              children: [
-                for (var i = 0; i < values.length; i++) ...[
-                  KeyedSubtree(
-                    key: ValueKey(keys[i]),
-                    child: itemContext.buildChild(
-                      componentId,
-                      itemContext.dataContext.nested(
-                        DataPath('$dataBinding/${keys[i]}'),
+          explicitListBuilder:
+              (childIds, buildChild, getComponent, dataContext) {
+                return Wrap(
+                  spacing: spacing,
+                  runSpacing: runSpacing,
+                  children: childIds.map((componentId) {
+                    return buildChild(componentId, dataContext);
+                  }).toList(),
+                );
+              },
+          templateListWidgetBuilder:
+              (context, listData, componentId, dataBinding) {
+                final List<Object?> values;
+                final List<String> keys;
+                if (listData is List) {
+                  values = listData;
+                  keys = List.generate(
+                    listData.length,
+                    (index) => index.toString(),
+                  );
+                } else if (listData is Map) {
+                  values = listData.values.toList();
+                  keys = listData.keys.map((k) => k.toString()).toList();
+                } else {
+                  return const SizedBox.shrink();
+                }
+                return Wrap(
+                  spacing: spacing,
+                  runSpacing: runSpacing,
+                  children: [
+                    for (var i = 0; i < values.length; i++) ...[
+                      KeyedSubtree(
+                        key: ValueKey(keys[i]),
+                        child: itemContext.buildChild(
+                          componentId,
+                          itemContext.dataContext.nested(
+                            DataPath('$dataBinding/${keys[i]}'),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                ],
-              ],
-            );
-          },
+                    ],
+                  ],
+                );
+              },
         );
       },
     );
@@ -115,17 +123,30 @@ class ChatController extends ChangeNotifier {
     return CatalogItem(
       name: 'ProviderCard',
       dataSchema: S.object(
-        description: 'A custom card showing a service provider details and a button to select/book them.',
+        description:
+            'A custom card showing a service provider details and a button to select/book them.',
         properties: {
-          'providerId': S.string(description: 'The unique ID of the service provider.'),
+          'providerId': S.string(
+            description: 'The unique ID of the service provider.',
+          ),
           'name': S.string(description: 'Name of the provider.'),
           'rating': S.number(description: 'Rating of the provider.'),
           'totalReviews': S.integer(description: 'Total reviews count.'),
           'basePrice': S.number(description: 'Base pricing for the service.'),
-          'category': S.string(description: 'The category of service (e.g. plumber, electrician).'),
-          'distance': S.number(description: 'Distance in kilometers (optional).'),
-          'actionText': S.string(description: 'The text displayed on the action button (e.g., "Book Now").'),
-          'actionEventName': S.string(description: 'The custom event name when tapped (defaults to user input).'),
+          'category': S.string(
+            description: 'The category of service (e.g. plumber, electrician).',
+          ),
+          'distance': S.number(
+            description: 'Distance in kilometers (optional).',
+          ),
+          'actionText': S.string(
+            description:
+                'The text displayed on the action button (e.g., "Book Now").',
+          ),
+          'actionEventName': S.string(
+            description:
+                'The custom event name when tapped (defaults to user input).',
+          ),
         },
         required: ['providerId', 'name', 'rating'],
       ),
@@ -173,11 +194,7 @@ class ChatController extends ChangeNotifier {
                   shape: BoxShape.circle,
                 ),
                 child: const Center(
-                  child: Icon(
-                    Icons.person,
-                    color: Color(0xFF9CA3AF),
-                    size: 28,
-                  ),
+                  child: Icon(Icons.person, color: Color(0xFF9CA3AF), size: 28),
                 ),
               ),
               const SizedBox(width: 16),
@@ -307,12 +324,17 @@ class ChatController extends ChangeNotifier {
     return CatalogItem(
       name: 'ReceiptCard',
       dataSchema: S.object(
-        description: 'A custom card showing a detailed price breakdown like a receipt.',
+        description:
+            'A custom card showing a detailed price breakdown like a receipt.',
         properties: {
           'baseFee': S.number(description: 'The base fee.'),
-          'complexityCharge': S.number(description: 'Extra charge for complexity.'),
+          'complexityCharge': S.number(
+            description: 'Extra charge for complexity.',
+          ),
           'surgePricing': S.number(description: 'Surge pricing amount.'),
-          'distanceSurcharge': S.number(description: 'Distance surcharge amount.'),
+          'distanceSurcharge': S.number(
+            description: 'Distance surcharge amount.',
+          ),
           'loyaltyDiscount': S.number(description: 'Discount amount.'),
           'estimatedTotal': S.number(description: 'Total estimated price.'),
           'currency': S.string(description: 'Currency code, defaults to PKR.'),
@@ -328,14 +350,24 @@ class ChatController extends ChangeNotifier {
         }
 
         final double baseFee = (data['baseFee'] as num?)?.toDouble() ?? 0.0;
-        final double complexityCharge = (data['complexityCharge'] as num?)?.toDouble() ?? 0.0;
-        final double surgePricing = (data['surgePricing'] as num?)?.toDouble() ?? 0.0;
-        final double distanceSurcharge = (data['distanceSurcharge'] as num?)?.toDouble() ?? 0.0;
-        final double loyaltyDiscount = (data['loyaltyDiscount'] as num?)?.toDouble() ?? 0.0;
-        final double estimatedTotal = (data['estimatedTotal'] as num?)?.toDouble() ?? 0.0;
+        final double complexityCharge =
+            (data['complexityCharge'] as num?)?.toDouble() ?? 0.0;
+        final double surgePricing =
+            (data['surgePricing'] as num?)?.toDouble() ?? 0.0;
+        final double distanceSurcharge =
+            (data['distanceSurcharge'] as num?)?.toDouble() ?? 0.0;
+        final double loyaltyDiscount =
+            (data['loyaltyDiscount'] as num?)?.toDouble() ?? 0.0;
+        final double estimatedTotal =
+            (data['estimatedTotal'] as num?)?.toDouble() ?? 0.0;
         final String currency = data['currency']?.toString() ?? 'PKR';
 
-        Widget buildRow(String label, double amount, {bool isDiscount = false, bool isTotal = false}) {
+        Widget buildRow(
+          String label,
+          double amount, {
+          bool isDiscount = false,
+          bool isTotal = false,
+        }) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 4.0),
             child: Row(
@@ -346,15 +378,21 @@ class ChatController extends ChangeNotifier {
                   style: GoogleFonts.outfit(
                     fontSize: isTotal ? 16 : 14,
                     fontWeight: isTotal ? FontWeight.bold : FontWeight.w500,
-                    color: isTotal ? const Color(0xFF1F2937) : const Color(0xFF4B5563),
+                    color: isTotal
+                        ? const Color(0xFF1F2937)
+                        : const Color(0xFF4B5563),
                   ),
                 ),
                 Text(
-                  isDiscount ? '- $currency ${amount.toStringAsFixed(0)}' : '$currency ${amount.toStringAsFixed(0)}',
+                  isDiscount
+                      ? '- $currency ${amount.toStringAsFixed(0)}'
+                      : '$currency ${amount.toStringAsFixed(0)}',
                   style: GoogleFonts.outfit(
                     fontSize: isTotal ? 16 : 14,
                     fontWeight: isTotal ? FontWeight.bold : FontWeight.w600,
-                    color: isDiscount ? const Color(0xFF10B981) : const Color(0xFF1F2937),
+                    color: isDiscount
+                        ? const Color(0xFF10B981)
+                        : const Color(0xFF1F2937),
                   ),
                 ),
               ],
@@ -384,13 +422,20 @@ class ChatController extends ChangeNotifier {
               ),
               const SizedBox(height: 12),
               if (baseFee > 0) buildRow('Base Fee', baseFee),
-              if (complexityCharge > 0) buildRow('Complexity Charge', complexityCharge),
+              if (complexityCharge > 0)
+                buildRow('Complexity Charge', complexityCharge),
               if (surgePricing > 0) buildRow('Surge Pricing', surgePricing),
-              if (distanceSurcharge > 0) buildRow('Distance Surcharge', distanceSurcharge),
-              if (loyaltyDiscount > 0) buildRow('Loyalty Discount', loyaltyDiscount, isDiscount: true),
+              if (distanceSurcharge > 0)
+                buildRow('Distance Surcharge', distanceSurcharge),
+              if (loyaltyDiscount > 0)
+                buildRow('Loyalty Discount', loyaltyDiscount, isDiscount: true),
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 8.0),
-                child: Divider(color: Color(0xFFE5E7EB), thickness: 1, height: 1),
+                child: Divider(
+                  color: Color(0xFFE5E7EB),
+                  thickness: 1,
+                  height: 1,
+                ),
               ),
               buildRow('Estimated Total', estimatedTotal, isTotal: true),
             ],
@@ -448,6 +493,12 @@ class ChatController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void resetStatus() {
+    _status = ChatStatus.initial;
+    _statusMessage = "";
+    _error = null;
+  }
+
   void resetChat() {
     _messages.clear();
     _messages.add({
@@ -482,9 +533,12 @@ class ChatController extends ChangeNotifier {
       // 1. Semantic Router Guardrail Check
       // Pass the history excluding the newly added empty AI response placeholder
       final historyContext = _messages.sublist(0, responseIndex);
-      final isValid = await _aiService.isQueryValid(text, history: historyContext);
+      final isValid = await _aiService.isQueryValid(
+        text,
+        history: historyContext,
+      );
       if (!isValid) {
-        _messages[responseIndex]["text"] = 
+        _messages[responseIndex]["text"] =
             "I am Bulao's AI booking assistant. I can only help you with home services like plumbing, electrical work, or cleaning. How can I assist you with your home today?";
         _status = ChatStatus.initial;
         notifyListeners();
@@ -501,7 +555,9 @@ class ChatController extends ChangeNotifier {
         final chunkText = chunk.text;
         if (chunkText != null && chunkText.isNotEmpty) {
           accumulatedText += chunkText;
-          _messages[responseIndex]["text"] = _getCleanDisplayText(accumulatedText);
+          _messages[responseIndex]["text"] = _getCleanDisplayText(
+            accumulatedText,
+          );
           notifyListeners();
         }
       }
@@ -516,9 +572,11 @@ class ChatController extends ChangeNotifier {
         for (final block in jsonBlocks) {
           if (block is Map) {
             try {
-              final a2uiMsg = A2uiMessage.fromJson(Map<String, Object?>.from(block));
+              final a2uiMsg = A2uiMessage.fromJson(
+                Map<String, Object?>.from(block),
+              );
               surfaceController.handleMessage(a2uiMsg);
-              
+
               if (a2uiMsg is CreateSurface) {
                 _messages[responseIndex]["surfaceId"] = a2uiMsg.surfaceId;
               } else if (a2uiMsg is UpdateComponents) {

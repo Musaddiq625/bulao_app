@@ -5,7 +5,6 @@ import 'package:bulao_app/view/used_dashboard/chat/widgets/ai_message_header.dar
 import 'package:bulao_app/view/used_dashboard/chat/widgets/ai_response_bubble.dart';
 import 'package:bulao_app/view/used_dashboard/chat/widgets/chat_input_bar.dart';
 import 'package:bulao_app/view/used_dashboard/chat/widgets/date_indicator.dart';
-import 'package:bulao_app/view/used_dashboard/chat/widgets/model_selection_sheet.dart';
 import 'package:bulao_app/view/used_dashboard/chat/widgets/user_message_bubble.dart';
 import 'package:bulao_app/view/used_dashboard/chat/widgets/voice_recording_sheet.dart';
 import 'package:flutter/material.dart';
@@ -75,19 +74,19 @@ class _ChatViewState extends State<ChatView> {
     );
   }
 
-  void _showModelSelectionSheet() {
-    final chatController = Provider.of<ChatController>(context, listen: false);
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (_) => ModelSelectionSheet(
-        selectedModel: chatController.selectedModel,
-        onModelSelected: (model) {
-          chatController.updateModel(model);
-        },
-      ),
-    );
-  }
+  // void _showModelSelectionSheet() {
+  //   final chatController = Provider.of<ChatController>(context, listen: false);
+  //   showModalBottomSheet(
+  //     context: context,
+  //     backgroundColor: Colors.transparent,
+  //     builder: (_) => ModelSelectionSheet(
+  //       selectedModel: chatController.selectedModel,
+  //       onModelSelected: (model) {
+  //         chatController.updateModel(model);
+  //       },
+  //     ),
+  //   );
+  // }
 
   Widget _buildProviderCards(List<ServiceProviderModel> providers) {
     return Column(
@@ -148,7 +147,7 @@ class _ChatViewState extends State<ChatView> {
         ),
         centerTitle: true,
         title: GestureDetector(
-          onTap: _showModelSelectionSheet,
+          // onTap: _showModelSelectionSheet,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
@@ -172,11 +171,11 @@ class _ChatViewState extends State<ChatView> {
                     color: Colors.black,
                   ),
                 ),
-                const Icon(
-                  Icons.keyboard_arrow_down,
-                  size: 18,
-                  color: Colors.black,
-                ),
+                // const Icon(
+                //   Icons.keyboard_arrow_down,
+                //   size: 18,
+                //   color: Colors.black,
+                // ),
               ],
             ),
           ),
