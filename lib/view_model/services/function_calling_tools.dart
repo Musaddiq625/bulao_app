@@ -312,6 +312,8 @@ class FunctionCallingTools {
                 'name': p.name,
                 'rating': p.rating,
                 'reliabilityScore': p.reliabilityScore,
+                'onTimeScore': p.onTimeScore,
+                'totalReviews': p.totalReviews,
                 'cancellationRate': p.cancellationRate,
                 'basePrice': p.basePrice,
                 'skills': p.skills,
@@ -331,20 +333,49 @@ class FunctionCallingTools {
           );
           if (provider == null) return {'error': 'Provider not found.'};
 
-          double multiplier = 1.0;
-          if (complexity == 'intermediate') multiplier += 0.5;
-          if (complexity == 'complex') multiplier += 1.0;
-          if (urgency == 'high') multiplier += 0.3; // Surge/Urgency
+          final userLat = SessionController().userModel.latitude;
+          final userLon = SessionController().userModel.longitude;
+          
+          double distance = 0.0;
+          if (userLat != 0.0 && userLon != 0.0) {
+             distance = _providerRepo.calculateDistance(userLat, userLon, provider.latitude, provider.longitude);
+          }
 
-          final estimatedTotal =
-              (provider.basePrice + provider.hourlyRate) * multiplier;
+          // Dynamic factors
+          final double baseFee = provider.basePrice;
+          final double hourlyRate = provider.hourlyRate;
+          
+          double complexityCharge = 0.0;
+          if (complexity == 'intermediate') complexityCharge = hourlyRate * 0.5;
+          if (complexity == 'complex') complexityCharge = hourlyRate * 1.0;
+
+          final double surgePricing = urgency == 'high' ? (baseFee * 0.3) : 0.0;
+          
+          // Distance Surcharge: PKR 50 per km
+          final double distanceSurcharge = distance * 50.0;
+          
+          // Loyalty Discount: Assume 5% off if user has past bookings
+          final userId = SessionController().userModel.uid.isNotEmpty
+              ? SessionController().userModel.uid
+              : SessionController.customerUid;
+          final pastBookings = await _bookingRepo.getUserBookings(userId);
+          double loyaltyDiscount = 0.0;
+          if (pastBookings.isNotEmpty) {
+            loyaltyDiscount = (baseFee + complexityCharge) * 0.05;
+          }
+
+          final estimatedTotal = baseFee + complexityCharge + surgePricing + distanceSurcharge - loyaltyDiscount;
 
           return {
             'status': 'success',
             'providerName': provider.name,
-            'basePrice': provider.basePrice,
-            'hourlyRate': provider.hourlyRate,
-            'complexityMultiplier': multiplier,
+            'breakdown': {
+               'baseFee': baseFee.round(),
+               'complexityCharge': complexityCharge.round(),
+               'surgePricing': surgePricing.round(),
+               'distanceSurcharge': distanceSurcharge.round(),
+               'loyaltyDiscount': loyaltyDiscount.round(),
+            },
             'estimatedTotal': estimatedTotal.round(),
             'currency': 'PKR',
           };
@@ -363,6 +394,24 @@ class FunctionCallingTools {
           final scheduledAt =
               DateTime.tryParse(timeStr) ??
               DateTime.now().add(const Duration(hours: 2));
+
+          // SCHEDULING INTELLIGENCE: Double-booking & Buffer check
+          final providerBookings = await _bookingRepo.getProviderBookings(providerId);
+          final activeBookings = providerBookings.where((b) => b.status == BookingStatus.confirmed).toList();
+          
+          for (var b in activeBookings) {
+             final diff = b.scheduledAt.difference(scheduledAt).inMinutes.abs();
+             // Assuming a job takes 1 hour, plus 30 mins travel buffer = 90 mins total required gap
+             if (diff < 90) {
+                final alt1 = scheduledAt.add(const Duration(hours: 2)).toIso8601String();
+                final alt2 = scheduledAt.add(const Duration(hours: 4)).toIso8601String();
+                return {
+                  'error': 'Scheduling Conflict: The provider is already booked near this time.',
+                  'conflict_reason': 'Requires at least 90 minutes gap for service and travel time buffers.',
+                  'suggested_alternate_slots': [alt1, alt2],
+                };
+             }
+          }
 
           final booking = await _bookingRepo.createBooking(
             userId: userId,
