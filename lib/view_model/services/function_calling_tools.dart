@@ -501,7 +501,11 @@ class FunctionCallingTools {
 
           return {
             'status': 'success',
+            'providerId': provider.uid,
             'providerName': provider.name,
+            'rating': provider.rating,
+            'totalReviews': provider.totalReviews,
+            'category': provider.categories.isNotEmpty ? provider.categories.first : 'service',
             'breakdown': {
               'baseFee': baseFee.round(),
               'complexityCharge': complexityCharge.round(),
@@ -818,9 +822,16 @@ class FunctionCallingTools {
 
         case 'get_current_time':
           final now = DateTime.now();
+          final offset = now.timeZoneOffset;
+          final hours = offset.inHours.abs().toString().padLeft(2, '0');
+          final minutes = (offset.inMinutes.abs() % 60).toString().padLeft(2, '0');
+          final sign = offset.isNegative ? '-' : '+';
+          final currentTimeIso = now.isUtc
+              ? now.toIso8601String()
+              : '${now.toIso8601String()}$sign$hours:$minutes';
           return {
             'status': 'success',
-            'current_time_iso': now.toIso8601String(),
+            'current_time_iso': currentTimeIso,
             'current_date':
                 '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
             'current_time':

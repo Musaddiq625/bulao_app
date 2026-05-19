@@ -3,6 +3,7 @@ import 'package:bulao_app/view_model/services/ai_service.dart';
 import 'package:flutter/material.dart';
 import 'package:genui/genui.dart';
 import 'package:json_schema_builder/json_schema_builder.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 enum ChatStatus {
   initial,
@@ -23,10 +24,12 @@ class ChatController extends ChangeNotifier {
   void _initSurfaceController() {
     final wrapItem = _buildWrapCatalogItem('Wrap');
     final rowItem = _buildWrapCatalogItem('Row');
+    final providerCardItem = _buildProviderCardCatalogItem();
+    final receiptCardItem = _buildReceiptCardCatalogItem();
 
     final basicCatalog = BasicCatalogItems.asCatalog();
     final customCatalog = basicCatalog.copyWith(
-      newItems: [wrapItem, rowItem],
+      newItems: [wrapItem, rowItem, providerCardItem, receiptCardItem],
     );
 
     surfaceController = SurfaceController(
@@ -103,6 +106,295 @@ class ChatController extends ChangeNotifier {
               ],
             );
           },
+        );
+      },
+    );
+  }
+
+  CatalogItem _buildProviderCardCatalogItem() {
+    return CatalogItem(
+      name: 'ProviderCard',
+      dataSchema: S.object(
+        description: 'A custom card showing a service provider details and a button to select/book them.',
+        properties: {
+          'providerId': S.string(description: 'The unique ID of the service provider.'),
+          'name': S.string(description: 'Name of the provider.'),
+          'rating': S.number(description: 'Rating of the provider.'),
+          'totalReviews': S.integer(description: 'Total reviews count.'),
+          'basePrice': S.number(description: 'Base pricing for the service.'),
+          'category': S.string(description: 'The category of service (e.g. plumber, electrician).'),
+          'distance': S.number(description: 'Distance in kilometers (optional).'),
+          'actionText': S.string(description: 'The text displayed on the action button (e.g., "Book Now").'),
+          'actionEventName': S.string(description: 'The custom event name when tapped (defaults to user input).'),
+        },
+        required: ['providerId', 'name', 'rating'],
+      ),
+      widgetBuilder: (itemContext) {
+        final Map<String, dynamic> data;
+        if (itemContext.data is Map) {
+          data = Map<String, dynamic>.from(itemContext.data as Map);
+        } else {
+          data = const {};
+        }
+
+        final providerId = data['providerId']?.toString() ?? '';
+        final name = data['name']?.toString() ?? '';
+        final double rating = (data['rating'] as num?)?.toDouble() ?? 0.0;
+        final int totalReviews = (data['totalReviews'] as num?)?.toInt() ?? 0;
+        final double basePrice = (data['basePrice'] as num?)?.toDouble() ?? 0.0;
+        final category = data['category']?.toString() ?? '';
+        final actionText = data['actionText']?.toString() ?? 'Book';
+        final actionEventName = data['actionEventName']?.toString();
+
+        return Container(
+          margin: const EdgeInsets.symmetric(vertical: 8.0),
+          padding: const EdgeInsets.all(16.0),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Avatar
+              Container(
+                width: 48,
+                height: 48,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF3F4F6),
+                  shape: BoxShape.circle,
+                ),
+                child: const Center(
+                  child: Icon(
+                    Icons.person,
+                    color: Color(0xFF9CA3AF),
+                    size: 28,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              // Provider Info
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: GoogleFonts.outfit(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF1F2937),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    // Rating under name
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.star_rounded,
+                          color: Color(0xFFFBBF24),
+                          size: 16,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          rating.toStringAsFixed(1),
+                          style: GoogleFonts.outfit(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF4B5563),
+                          ),
+                        ),
+                        if (totalReviews > 0) ...[
+                          const SizedBox(width: 4),
+                          Text(
+                            '($totalReviews)',
+                            style: GoogleFonts.outfit(
+                              fontSize: 12,
+                              color: const Color(0xFF9CA3AF),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (category.isNotEmpty || basePrice > 0) ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          if (category.isNotEmpty)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE2DFFF),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                category.toUpperCase(),
+                                style: GoogleFonts.outfit(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFF6C63FF),
+                                ),
+                              ),
+                            ),
+                          if (category.isNotEmpty && basePrice > 0)
+                            const SizedBox(width: 8),
+                          if (basePrice > 0)
+                            Text(
+                              'PKR ${basePrice.toStringAsFixed(0)}',
+                              style: GoogleFonts.outfit(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF10B981),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              // Action Button
+              ElevatedButton(
+                onPressed: () {
+                  final textToSend = actionEventName ?? 'Book $name';
+                  final event = UserActionEvent(
+                    name: textToSend,
+                    sourceComponentId: itemContext.id,
+                    context: {'text': textToSend, 'providerId': providerId},
+                  );
+                  itemContext.dispatchEvent(event);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF6C63FF),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                ),
+                child: Text(
+                  actionText,
+                  style: GoogleFonts.outfit(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  CatalogItem _buildReceiptCardCatalogItem() {
+    return CatalogItem(
+      name: 'ReceiptCard',
+      dataSchema: S.object(
+        description: 'A custom card showing a detailed price breakdown like a receipt.',
+        properties: {
+          'baseFee': S.number(description: 'The base fee.'),
+          'complexityCharge': S.number(description: 'Extra charge for complexity.'),
+          'surgePricing': S.number(description: 'Surge pricing amount.'),
+          'distanceSurcharge': S.number(description: 'Distance surcharge amount.'),
+          'loyaltyDiscount': S.number(description: 'Discount amount.'),
+          'estimatedTotal': S.number(description: 'Total estimated price.'),
+          'currency': S.string(description: 'Currency code, defaults to PKR.'),
+        },
+        required: ['estimatedTotal'],
+      ),
+      widgetBuilder: (itemContext) {
+        final Map<String, dynamic> data;
+        if (itemContext.data is Map) {
+          data = Map<String, dynamic>.from(itemContext.data as Map);
+        } else {
+          data = const {};
+        }
+
+        final double baseFee = (data['baseFee'] as num?)?.toDouble() ?? 0.0;
+        final double complexityCharge = (data['complexityCharge'] as num?)?.toDouble() ?? 0.0;
+        final double surgePricing = (data['surgePricing'] as num?)?.toDouble() ?? 0.0;
+        final double distanceSurcharge = (data['distanceSurcharge'] as num?)?.toDouble() ?? 0.0;
+        final double loyaltyDiscount = (data['loyaltyDiscount'] as num?)?.toDouble() ?? 0.0;
+        final double estimatedTotal = (data['estimatedTotal'] as num?)?.toDouble() ?? 0.0;
+        final String currency = data['currency']?.toString() ?? 'PKR';
+
+        Widget buildRow(String label, double amount, {bool isDiscount = false, bool isTotal = false}) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  label,
+                  style: GoogleFonts.outfit(
+                    fontSize: isTotal ? 16 : 14,
+                    fontWeight: isTotal ? FontWeight.bold : FontWeight.w500,
+                    color: isTotal ? const Color(0xFF1F2937) : const Color(0xFF4B5563),
+                  ),
+                ),
+                Text(
+                  isDiscount ? '- $currency ${amount.toStringAsFixed(0)}' : '$currency ${amount.toStringAsFixed(0)}',
+                  style: GoogleFonts.outfit(
+                    fontSize: isTotal ? 16 : 14,
+                    fontWeight: isTotal ? FontWeight.bold : FontWeight.w600,
+                    color: isDiscount ? const Color(0xFF10B981) : const Color(0xFF1F2937),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return Container(
+          margin: const EdgeInsets.symmetric(vertical: 8.0),
+          padding: const EdgeInsets.all(20.0),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF9FAFB),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Price Estimate Breakdown',
+                style: GoogleFonts.outfit(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF6B7280),
+                  letterSpacing: 0.5,
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (baseFee > 0) buildRow('Base Fee', baseFee),
+              if (complexityCharge > 0) buildRow('Complexity Charge', complexityCharge),
+              if (surgePricing > 0) buildRow('Surge Pricing', surgePricing),
+              if (distanceSurcharge > 0) buildRow('Distance Surcharge', distanceSurcharge),
+              if (loyaltyDiscount > 0) buildRow('Loyalty Discount', loyaltyDiscount, isDiscount: true),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8.0),
+                child: Divider(color: Color(0xFFE5E7EB), thickness: 1, height: 1),
+              ),
+              buildRow('Estimated Total', estimatedTotal, isTotal: true),
+            ],
+          ),
         );
       },
     );

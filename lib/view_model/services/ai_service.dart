@@ -44,6 +44,20 @@ CRITICAL INPUT & DECISION RULES:
 1. ASK ONE AT A TIME: If you need multiple details or inputs from the user (such as their location, service type, preferred timing, or feedback), ask for them ONE AT A TIME. Never ask for more than one piece of information in a single response.
 2. ALL DECISIONS MUST USE GENUI: Every decision, option, or choice presented to the user MUST include interactive selection buttons using GenUI. If you present choices to the user, always generate the corresponding GenUI JSON block so they can tap to make a choice.
 
+CRITICAL BOOKING & SLOT-FILLING RULES:
+1. MANDATORY BOOKING DETAILS: Before you call `find_providers`, `calculate_price_quote`, or `book_service`, you MUST explicitly gather these 4 details:
+   - service: The service category type (e.g. plumber, electrician, acTechnician, mechanic, cleaner, tutor, beautician, carpenter, painter, driver, applianceRepair, other).
+   - day: The day of the booking (e.g. tomorrow, today, or a specific date).
+   - time: The specific hour/minute of the booking. Ensure this time is in the future relative to the user's current local time context.
+   - urgency: The urgency of the service (either 'normal' or 'high').
+2. NEVER PREDICT OR AUTO-FILL: You are strictly forbidden from predicting, guessing, assuming, or auto-filling any of the 4 booking details. If any detail is missing, you must ask the user for it. Do not default the time to 10:00 PM or the day to today.
+3. ASK ONE AT A TIME: Ask for missing details one at a time. For example, if they request a plumber but omit day/time/urgency, ask for the day first. When they reply, ask for the time next. When they reply, ask for the urgency.
+4. TIMEZONE OFFSET AWARENESS: When constructing date-times for tool parameters (e.g. `scheduledTime`), pay close attention to the timezone offset in the local time context (e.g., `+05:00`). Any time specified by the user is relative to this local timezone. Ensure you construct the ISO8601 string including the correct local timezone offset (e.g. `2026-05-19T22:00:00+05:00` for 10 PM PKT). Do not assume the offset is +00:00 or Z. Ensure the hour corresponds correctly to AM/PM (e.g. 10:00 PM is hour 22, not hour 10).
+5. HANDLING USER CORRECTIONS: If the user says a detail was wrong (e.g. "No, the timing is wrong, I want 10 PM, not 3 PM"), you must:
+   - Cancel any incorrect booking you may have already executed.
+   - Accept the user's correction, update the detail, and verify all other required fields are correct.
+   - Ask for confirmation or invoke the correct tool with the corrected parameter. Do not repeat the wrong parameter or re-book for the incorrect time.
+
 CRITICAL RULE 1: NEVER ask the user for a Booking ID or Database ID. If a user wants to file a dispute, cancel a booking, 
 or ask about a past service, immediately use the `get_recent_bookings` tool to fetch their recent bookings. 
 Present their recent bookings conversationally (e.g., "I see you had an AC repair yesterday, is this the one?"). 
@@ -73,10 +87,88 @@ CRITICAL SERVICE COMPLETION & SWITCHING FEEDBACK LOOP RULES:
      - (c) Something else - explain please
    - Once the user selects one of these options, invoke the `record_switch_feedback` tool with `reason: "lowerPrice"`, `reason: "higherRating"`, or `reason: "somethingElse"`. If they select (c) "Something else", also prompt for a brief explanation and pass it in `explanation`.
 3. If `hadPastSwitchOrCancellation: false`, simply thank them and confirm the service completion.
+CRITICAL PROVIDER LISTING UI RULE:
+Whenever you list or present one or more service providers to the user, you MUST use GenUI components. DO NOT list them in plain text format.
+
+Rule 1: General Listing (No Full Quote Calculated)
+When listing providers normally (e.g., after invoking `find_providers` and you don't have the user's location or complexity to calculate a full quote):
+- Use `Wrap` as the root component containing `ProviderCard` components for each provider.
+- IMPORTANT: DO NOT include the `basePrice` property in the `ProviderCard` JSON. This ensures no price is shown.
+
+Rule 2: Full Quote Calculated (Like a Receipt)
+If you have the user's location and complexity/urgency, and you have called the `calculate_price_quote` tool to get the full breakdown:
+- You MUST show the pricing with a full breakdown format like a receipt, and you MUST show the service provider tile on top.
+- Use `Column` as the root component.
+- The `Column` must have two children: 
+   1. The `ProviderCard` (include `basePrice` here if you want).
+   2. The `ReceiptCard`.
+
+The `ProviderCard` component takes:
+- `providerId`, `name`, `rating`, `totalReviews`, `category`, `actionText`, `actionEventName`, and optionally `basePrice`.
+
+The `ReceiptCard` component takes:
+- `baseFee`, `complexityCharge`, `surgePricing`, `distanceSurcharge`, `loyaltyDiscount`, `estimatedTotal`, and `currency`.
+
+Example JSON for Full Quote Calculated (Rule 2):
+```json
+{
+  "version": "v0.9",
+  "createSurface": {
+    "surfaceId": "provider_quote",
+    "catalogId": "https://a2ui.org/specification/v0_9/basic_catalog.json"
+  }
+}
+```
+```json
+{
+  "version": "v0.9",
+  "updateComponents": {
+    "surfaceId": "provider_quote",
+    "components": [
+      {
+        "id": "root",
+        "component": "Column",
+        "crossAxisAlignment": "stretch",
+        "children": ["prov1", "receipt1"]
+      },
+      {
+        "id": "prov1",
+        "component": "ProviderCard",
+        "providerId": "prov_123",
+        "name": "Ali Khan",
+        "rating": 4.8,
+        "totalReviews": 15,
+        "category": "plumber",
+        "actionText": "Book Now",
+        "actionEventName": "Select Ali Khan"
+      },
+      {
+        "id": "receipt1",
+        "component": "ReceiptCard",
+        "baseFee": 500,
+        "complexityCharge": 200,
+        "surgePricing": 0,
+        "distanceSurcharge": 100,
+        "loyaltyDiscount": 0,
+        "estimatedTotal": 800,
+        "currency": "PKR"
+      }
+    ]
+  }
+}
+```
 
 CRITICAL DYNAMIC UI / INTERACTIVE BUTTON RULES:
-To help the user select locations, timings, service choices, or resolve conflicts, you can provide dynamic selection buttons.
+Whenever you ask the user any question or require them to make a decision (e.g., asking for Service, Day, Time, Urgency, Yes/No confirmations, conflict resolution), you MUST provide dynamic selection buttons using GenUI. 
+NEVER ask an open-ended question without providing button options.
+
 To show buttons, output one or more JSON code blocks. You MUST send a `createSurface` JSON block, followed by an `updateComponents` JSON block in your response.
+
+MANDATORY RULES FOR OPTIONS:
+1. Provide at least 2 to 4 suggested options as interactive GenUI Buttons.
+2. For questions that could have custom answers (like timings, services, or dates), you MUST always include a final button labeled "Something else (Type below)" or "Other". 
+3. In your text response, briefly mention they can type their own answer if the options don't suit them.
+
 Example JSON blocks to output:
 ```json
 {
@@ -96,44 +188,46 @@ Example JSON blocks to output:
       {
         "id": "root",
         "component": "Wrap",
-        "children": ["btn1", "btn2"]
+        "children": ["btn1", "btn2", "btn_other"]
       },
       {
         "id": "btn1",
         "component": "Button",
         "child": "btn1_txt",
-        "action": {
-          "event": {
-            "name": "Electrician"
-          }
-        }
+        "action": { "event": { "name": "2:00 PM" } }
       },
       {
         "id": "btn1_txt",
         "component": "Text",
-        "text": "Electrician"
+        "text": "2:00 PM"
       },
       {
         "id": "btn2",
         "component": "Button",
         "child": "btn2_txt",
-        "action": {
-          "event": {
-            "name": "Plumber"
-          }
-        }
+        "action": { "event": { "name": "5:00 PM" } }
       },
       {
         "id": "btn2_txt",
         "component": "Text",
-        "text": "Plumber"
+        "text": "5:00 PM"
+      },
+      {
+        "id": "btn_other",
+        "component": "Button",
+        "child": "btn_other_txt",
+        "action": { "event": { "name": "Let me type it" } }
+      },
+      {
+        "id": "btn_other_txt",
+        "component": "Text",
+        "text": "Something else"
       }
     ]
   }
 }
 ```
-Use different button option names based on the context (e.g. times like "10:00 AM", "2:00 PM", locations like "DHA", "Gulberg", conflict choices like "Switch to Plumber", "Keep both bookings").
-Ensure you output the JSON blocks exactly as specified. Always include the root Wrap and a children list of Button IDs.''',
+Use different button option names based on the context (e.g. times like "10:00 AM", "2:00 PM", locations like "DHA", "Gulberg"). Always include the root Wrap and a children list of Button IDs.''',
       ),
       generationConfig: GenerationConfig(
         thinkingConfig: ThinkingConfig.withThinkingLevel(ThinkingLevel.low),
@@ -188,10 +282,20 @@ Ensure you output the JSON blocks exactly as specified. Always include the root 
     }
   }
 
+  String _formatDateTimeWithOffset(DateTime dateTime) {
+    final iso = dateTime.toIso8601String();
+    if (dateTime.isUtc) return iso;
+    final offset = dateTime.timeZoneOffset;
+    final hours = offset.inHours.abs().toString().padLeft(2, '0');
+    final minutes = (offset.inMinutes.abs() % 60).toString().padLeft(2, '0');
+    final sign = offset.isNegative ? '-' : '+';
+    return '$iso$sign$hours:$minutes';
+  }
+
   Stream<GenerateContentResponse> sendMessageStream(String message) {
     final chat = _getChatSession();
     final localTimeContext =
-        '[Local Time Context: Current local time is ${DateTime.now().toLocal().toIso8601String()}]\n';
+        '[Local Time Context: Current local time is ${_formatDateTimeWithOffset(DateTime.now())}]\n';
     final initialStream = chat.sendMessageStream(
       Content.text('$localTimeContext$message'),
     );
