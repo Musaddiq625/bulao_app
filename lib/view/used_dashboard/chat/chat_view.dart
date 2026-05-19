@@ -71,12 +71,6 @@ class _ChatViewState extends State<ChatView> {
     );
   }
 
-  /// Called by the mic button in the input bar.
-  /// Always open the sheet — it handles permission internally via record package.
-  Future<void> _onVoiceButtonPressed() async {
-    _showVoiceRecordingSheet();
-  }
-
   void _showModelSelectionSheet() {
     final chatController = Provider.of<ChatController>(context, listen: false);
     showModalBottomSheet(

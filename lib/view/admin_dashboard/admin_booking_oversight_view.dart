@@ -1,8 +1,17 @@
 import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/models/booking_model.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
-class AdminBookingOversightView extends StatelessWidget {
+class AdminBookingOversightView extends StatefulWidget {
   const AdminBookingOversightView({super.key});
+
+  @override
+  State<AdminBookingOversightView> createState() => _AdminBookingOversightViewState();
+}
+
+class _AdminBookingOversightViewState extends State<AdminBookingOversightView> {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   @override
   Widget build(BuildContext context) {
@@ -20,31 +29,30 @@ class AdminBookingOversightView extends StatelessWidget {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 12),
-            _buildBookingTimelineCard(
-              context,
-              bookingId: '#1029',
-              status: 'Provider Arrived',
-              timeline: [
-                'Created (10:00)',
-                'Matched (10:02)',
-                'En Route (10:15)',
-                'Arrived (10:30)',
-              ],
-              currentStep: 3,
-            ),
-            const SizedBox(height: 12),
-            _buildBookingTimelineCard(
-              context,
-              bookingId: '#1030',
-              status: 'Finding Fallback Provider',
-              timeline: [
-                'Created (10:05)',
-                'Matched (10:06)',
-                'Provider Cancelled (10:20)',
-                'Reassigning...',
-              ],
-              currentStep: 3,
-              isAlert: true,
+            StreamBuilder<QuerySnapshot>(
+              stream: _firestore.collection('bookings')
+                  .orderBy('created_at', descending: true)
+                  .limit(10)
+                  .snapshots(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final docs = snapshot.data?.docs ?? [];
+                if (docs.isEmpty) {
+                  return const Padding(
+                    padding: EdgeInsets.all(8.0),
+                    child: Text('No active bookings to oversee.'),
+                  );
+                }
+
+                return Column(
+                  children: docs.map((doc) {
+                    final booking = BookingModel.fromFirestore(doc as DocumentSnapshot<Map<String, dynamic>>);
+                    return _buildRealBookingTimeline(context, booking);
+                  }).toList(),
+                );
+              }
             ),
           ],
         ),
@@ -52,9 +60,50 @@ class AdminBookingOversightView extends StatelessWidget {
     );
   }
 
+  Widget _buildRealBookingTimeline(BuildContext context, BookingModel booking) {
+    int currentStep = 0;
+    bool isAlert = booking.status == BookingStatus.cancelled || booking.status == BookingStatus.disputed;
+    List<String> timeline = ['Created', 'Confirmed', 'In Progress', 'Completed'];
+
+    switch (booking.status) {
+      case BookingStatus.pending:
+        currentStep = 0;
+        break;
+      case BookingStatus.confirmed:
+        currentStep = 1;
+        break;
+      case BookingStatus.inProgress:
+        currentStep = 2;
+        break;
+      case BookingStatus.completed:
+        currentStep = 3;
+        break;
+      case BookingStatus.cancelled:
+        currentStep = 1;
+        timeline[1] = 'Cancelled';
+        break;
+      case BookingStatus.disputed:
+        currentStep = 3;
+        timeline[3] = 'Disputed';
+        break;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12.0),
+      child: _buildBookingTimelineCard(
+        context,
+        bookingId: '#${booking.bookingId.substring(0, 5)}',
+        status: booking.status.name.toUpperCase(),
+        timeline: timeline,
+        currentStep: currentStep,
+        isAlert: isAlert,
+      ),
+    );
+  }
+
   Widget _buildRecoverySimulationCard(BuildContext context) {
     return Card(
-      color: Colors.orange.withOpacity(0.1),
+      color: Colors.orange.withValues(alpha: 0.1),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -65,7 +114,7 @@ class AdminBookingOversightView extends StatelessWidget {
                 const Icon(Icons.autorenew, color: Colors.orange),
                 const SizedBox(width: 8),
                 Text(
-                  'AI Recovery Simulation',
+                  'AI Recovery Engine (Auto-Pilot)',
                   style: Theme.of(
                     context,
                   ).textTheme.titleLarge?.copyWith(color: Colors.orange),
@@ -74,43 +123,7 @@ class AdminBookingOversightView extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             const Text(
-              'Booking #1030: Original provider cancelled. Initiating fallback flow.',
-            ),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '1. Identifying top 3 available providers in 5km radius...',
-                  ),
-                  Text('2. Checking skill match for "Plumbing"...'),
-                  Text('3. Simulating dynamic pricing +10% incentive...'),
-                  Text(
-                    '4. Auto-dispatching request to "Provider Mike" (98% match).',
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Fallback flow executed successfully.'),
-                  ),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.orange,
-                foregroundColor: Colors.white,
-              ),
-              child: const Text('Execute Fallback Dispatch'),
+              'The system automatically monitors cancelled bookings and attempts background fallback dispatch using the AI orchestrator.',
             ),
           ],
         ),

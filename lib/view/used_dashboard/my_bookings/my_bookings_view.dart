@@ -280,8 +280,14 @@ class _StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     Color color;
     switch (status) {
+      case BookingStatus.pending:
+        color = Colors.grey;
+        break;
       case BookingStatus.confirmed:
         color = AppColors.success;
+        break;
+      case BookingStatus.inProgress:
+        color = AppColors.primary;
         break;
       case BookingStatus.completed:
         color = AppColors.secondary;

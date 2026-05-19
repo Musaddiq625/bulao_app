@@ -20,7 +20,7 @@ import 'package:flutter/material.dart';
 
 Route<dynamic> onGenerateRoute(RouteSettings settings) {
   MaterialPageRoute<dynamic> materialRoute(Widget widget) {
-    return MaterialPageRoute(builder: (context) => widget);
+    return MaterialPageRoute(builder: (context) => widget, settings: settings);
   }
 
   switch (settings.name) {

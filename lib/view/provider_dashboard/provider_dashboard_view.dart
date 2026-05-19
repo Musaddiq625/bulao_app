@@ -1,5 +1,8 @@
 import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/models/booking_model.dart';
+import 'package:bulao_app/repo/booking_repo.dart';
+import 'package:bulao_app/view_model/services/session_controller.dart';
 import 'package:flutter/material.dart';
 
 class ProviderDashboardView extends StatefulWidget {
@@ -11,60 +14,126 @@ class ProviderDashboardView extends StatefulWidget {
 
 class _ProviderDashboardViewState extends State<ProviderDashboardView> {
   String _currentStatus = 'Available';
+  final _bookingRepo = BookingRepo();
+  final _session = SessionController();
+
+  String _formatDateTime(DateTime dt) {
+    return '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year} ${dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour)}:${dt.minute.toString().padLeft(2, '0')} ${dt.hour >= 12 ? 'PM' : 'AM'}';
+  }
+
+  bool _isToday(DateTime dt) {
+    final now = DateTime.now();
+    return dt.year == now.year && dt.month == now.month && dt.day == now.day;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final provider = _session.providerModel;
+
+    if (provider == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Provider Dashboard')),
+        body: const Center(child: Text('Provider not loaded.')),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Provider Dashboard'),
+        title: Text('Welcome, ${provider.name}'),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: () => Navigator.pushReplacementNamed(
-              context,
-              RouteConstants.roleSelection,
-            ),
+            onPressed: () {
+              _session.clearSession();
+              Navigator.pushReplacementNamed(
+                context,
+                RouteConstants.roleSelection,
+              );
+            },
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildStatusToggle(),
-            const SizedBox(height: 24),
-            _buildQuickStats(),
-            const SizedBox(height: 24),
-            _buildAIReasoningCard(),
-            const SizedBox(height: 24),
-            Text(
-              'Today\'s Bookings',
-              style: Theme.of(context).textTheme.titleLarge,
+      body: StreamBuilder<List<BookingModel>>(
+        stream: _bookingRepo.getProviderBookingsStream(provider.uid),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          final allBookings = snapshot.data ?? [];
+
+          final todaysBookings = allBookings
+              .where(
+                (b) =>
+                    _isToday(b.scheduledAt) &&
+                    (b.status == BookingStatus.confirmed ||
+                        b.status == BookingStatus.inProgress),
+              )
+              .toList();
+
+          final upcomingBookings = allBookings
+              .where(
+                (b) =>
+                    b.scheduledAt.isAfter(DateTime.now()) &&
+                    !_isToday(b.scheduledAt) &&
+                    b.status == BookingStatus.confirmed,
+              )
+              .toList();
+
+          final completedCount = allBookings
+              .where((b) => b.status == BookingStatus.completed)
+              .length;
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildStatusToggle(),
+                const SizedBox(height: 24),
+                _buildQuickStats(
+                  provider.rating,
+                  provider.onTimeScore,
+                  completedCount,
+                  provider.cancellationRate,
+                ),
+                const SizedBox(height: 24),
+                _buildAIReasoningCard(),
+                const SizedBox(height: 24),
+
+                Text(
+                  'Today\'s Bookings',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 12),
+                if (todaysBookings.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(8.0),
+                    child: Text('No bookings for today.'),
+                  ),
+                ...todaysBookings.map(
+                  (b) => _buildBookingCard(context, booking: b),
+                ),
+
+                const SizedBox(height: 24),
+
+                Text(
+                  'Upcoming Bookings',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 12),
+                if (upcomingBookings.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(8.0),
+                    child: Text('No upcoming bookings.'),
+                  ),
+                ...upcomingBookings.map(
+                  (b) => _buildBookingCard(context, booking: b),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            _buildBookingCard(
-              context,
-              customerName: 'Alice Smith',
-              serviceType: 'AC Repair',
-              time: '10:00 AM',
-              status: 'Upcoming',
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Upcoming Bookings',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 12),
-            _buildBookingCard(
-              context,
-              customerName: 'Bob Johnson',
-              serviceType: 'Plumbing',
-              time: 'Tomorrow, 2:00 PM',
-              status: 'Scheduled',
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -104,7 +173,12 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
     );
   }
 
-  Widget _buildQuickStats() {
+  Widget _buildQuickStats(
+    double rating,
+    double onTime,
+    int completed,
+    double cancelRate,
+  ) {
     return GridView.count(
       crossAxisCount: 2,
       shrinkWrap: true,
@@ -113,10 +187,22 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
       crossAxisSpacing: 16,
       childAspectRatio: 1.5,
       children: [
-        _buildStatCard('Rating', '4.8 ⭐', AppColors.secondary),
-        _buildStatCard('On-time', '95%', AppColors.primary),
-        _buildStatCard('Completed', '124', AppColors.primary),
-        _buildStatCard('Cancellation', '2%', AppColors.error.withOpacity(0.2)),
+        _buildStatCard(
+          'Rating',
+          '${rating.toStringAsFixed(1)} ⭐',
+          AppColors.secondary,
+        ),
+        _buildStatCard(
+          'On-time',
+          '${(onTime * 100).toStringAsFixed(0)}%',
+          AppColors.primary,
+        ),
+        _buildStatCard('Completed', '$completed', AppColors.primary),
+        _buildStatCard(
+          'Cancellation',
+          '${(cancelRate * 100).toStringAsFixed(0)}%',
+          AppColors.error.withValues(alpha: 0.2),
+        ),
       ],
     );
   }
@@ -146,29 +232,34 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
 
   Widget _buildBookingCard(
     BuildContext context, {
-    required String customerName,
-    required String serviceType,
-    required String time,
-    required String status,
+    required BookingModel booking,
   }) {
     return Card(
       child: ListTile(
         contentPadding: const EdgeInsets.all(16),
         title: Text(
-          '$serviceType - $customerName',
+          '${booking.serviceName} - Job',
           style: Theme.of(context).textTheme.titleLarge,
         ),
-        subtitle: Text('Scheduled for: $time\nStatus: $status'),
+        subtitle: Text(
+          'Scheduled for: ${_formatDateTime(booking.scheduledAt)}\nStatus: ${booking.status.name.toUpperCase()}',
+        ),
         trailing: const Icon(Icons.arrow_forward_ios),
-        onTap: () =>
-            Navigator.pushNamed(context, RouteConstants.providerBookingDetail),
+        onTap: () {
+          // Pass booking ID to detail view via arguments
+          Navigator.pushNamed(
+            context,
+            RouteConstants.providerBookingDetail,
+            arguments: booking.bookingId,
+          );
+        },
       ),
     );
   }
 
   Widget _buildAIReasoningCard() {
     return Card(
-      color: AppColors.accent.withOpacity(0.1),
+      color: AppColors.accent.withValues(alpha: 0.1),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -188,10 +279,10 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
             ),
             const SizedBox(height: 8),
             const Text(
-              '• You were selected for the 10:00 AM AC Repair due to your high AC specialization match and proximity (2km).',
+              '• Your profile is being matched favorably in your region due to your high On-Time score.',
             ),
             const Text(
-              '• Dynamic pricing increased by 15% for upcoming slots due to high demand in your area.',
+              '• Stay available to receive upcoming dynamic surge pricing requests.',
             ),
           ],
         ),

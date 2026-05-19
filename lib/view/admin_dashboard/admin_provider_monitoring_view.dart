@@ -1,42 +1,62 @@
 import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/models/service_provider_model.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
-class AdminProviderMonitoringView extends StatelessWidget {
+class AdminProviderMonitoringView extends StatefulWidget {
   const AdminProviderMonitoringView({super.key});
+
+  @override
+  State<AdminProviderMonitoringView> createState() => _AdminProviderMonitoringViewState();
+}
+
+class _AdminProviderMonitoringViewState extends State<AdminProviderMonitoringView> {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Provider Monitoring')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildAIInsightsCard(context),
-            const SizedBox(height: 24),
-            Text(
-              'System-wide Metrics',
-              style: Theme.of(context).textTheme.titleLarge,
+      body: StreamBuilder<QuerySnapshot>(
+        stream: _firestore.collection('service_providers').snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          final providers = snapshot.data?.docs.map((doc) => ServiceProviderModel.fromJson(doc.data() as Map<String, dynamic>, uid: doc.id)).toList() ?? [];
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildAIInsightsCard(context),
+                const SizedBox(height: 24),
+                Text(
+                  'System-wide Metrics',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 12),
+                _buildMetricsGrid(providers),
+                const SizedBox(height: 24),
+                Text(
+                  'Flagged Providers',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 12),
+                _buildFlaggedProviderList(context, providers),
+              ],
             ),
-            const SizedBox(height: 12),
-            _buildMetricsGrid(),
-            const SizedBox(height: 24),
-            Text(
-              'Flagged Providers',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 12),
-            _buildFlaggedProviderList(context),
-          ],
-        ),
+          );
+        }
       ),
     );
   }
 
   Widget _buildAIInsightsCard(BuildContext context) {
     return Card(
-      color: AppColors.accent.withOpacity(0.1),
+      color: AppColors.accent.withValues(alpha: 0.1),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -56,11 +76,7 @@ class AdminProviderMonitoringView extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             const Text(
-              '• Workload Distribution: Providers in North Zone are currently overloaded. System routing new bookings to adjacent zones.',
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              '• Suspicious Behavior Flag: "Provider XYZ" has accepted and cancelled 3 high-value bookings in the last hour. Recommend review.',
+              '• The orchestrator automatically flags providers with a cancellation rate over 10% or an on-time score below 70%.',
             ),
           ],
         ),
@@ -68,7 +84,14 @@ class AdminProviderMonitoringView extends StatelessWidget {
     );
   }
 
-  Widget _buildMetricsGrid() {
+  Widget _buildMetricsGrid(List<ServiceProviderModel> providers) {
+    if (providers.isEmpty) return const Text('No providers found.');
+
+    double avgReliability = providers.map((p) => p.reliabilityScore).reduce((a, b) => a + b) / providers.length;
+    double avgCancel = providers.map((p) => p.cancellationRate).reduce((a, b) => a + b) / providers.length;
+    int lowRated = providers.where((p) => p.rating < 3.0).length;
+    int suspiciousFlags = providers.where((p) => p.cancellationRate > 0.15 || p.onTimeScore < 0.6).length;
+
     return GridView.count(
       crossAxisCount: 2,
       shrinkWrap: true,
@@ -77,10 +100,10 @@ class AdminProviderMonitoringView extends StatelessWidget {
       crossAxisSpacing: 16,
       childAspectRatio: 2,
       children: [
-        _buildMetricCard('Avg Reliability', '92%'),
-        _buildMetricCard('System Cancel %', '3.5%'),
-        _buildMetricCard('Low Rated (<3*)', '12'),
-        _buildMetricCard('Suspicious Flags', '4', isError: true),
+        _buildMetricCard('Avg Reliability', '${(avgReliability * 100).toStringAsFixed(1)}%'),
+        _buildMetricCard('System Cancel %', '${(avgCancel * 100).toStringAsFixed(1)}%'),
+        _buildMetricCard('Low Rated (<3*)', '$lowRated'),
+        _buildMetricCard('Suspicious Flags', '$suspiciousFlags', isError: suspiciousFlags > 0),
       ],
     );
   }
@@ -89,10 +112,10 @@ class AdminProviderMonitoringView extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isError ? AppColors.error.withOpacity(0.1) : AppColors.surface,
+        color: isError ? AppColors.error.withValues(alpha: 0.1) : AppColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isError ? AppColors.error : Colors.grey.withOpacity(0.2),
+          color: isError ? AppColors.error : Colors.grey.withValues(alpha: 0.2),
         ),
       ),
       child: Column(
@@ -119,32 +142,46 @@ class AdminProviderMonitoringView extends StatelessWidget {
     );
   }
 
-  Widget _buildFlaggedProviderList(BuildContext context) {
+  Widget _buildFlaggedProviderList(BuildContext context, List<ServiceProviderModel> providers) {
+    final flagged = providers.where((p) => p.cancellationRate > 0.1 || p.onTimeScore < 0.7 || p.rating < 3.0).toList();
+
+    if (flagged.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(8.0),
+        child: Text('No providers currently flagged.'),
+      );
+    }
+
     return Column(
-      children: [
-        Card(
+      children: flagged.map((p) {
+        String reason = '';
+        Color flagColor = Colors.orange;
+        IconData iconData = Icons.warning;
+
+        if (p.cancellationRate > 0.15) {
+          reason = 'High cancellation rate (${(p.cancellationRate * 100).toStringAsFixed(0)}%)';
+          flagColor = AppColors.error;
+          iconData = Icons.block;
+        } else if (p.onTimeScore < 0.7) {
+          reason = 'Low on-time score (${(p.onTimeScore * 100).toStringAsFixed(0)}%)';
+        } else if (p.rating < 3.0) {
+          reason = 'Low rating (${p.rating.toStringAsFixed(1)})';
+        }
+
+        return Card(
           child: ListTile(
-            leading: const CircleAvatar(
-              backgroundColor: Colors.orange,
-              child: Icon(Icons.warning, color: Colors.white, size: 16),
+            leading: CircleAvatar(
+              backgroundColor: flagColor,
+              child: Icon(iconData, color: Colors.white, size: 16),
             ),
-            title: const Text('Provider XYZ'),
-            subtitle: const Text('High cancellation rate (15%) in last 24h'),
-            trailing: TextButton(onPressed: () {}, child: const Text('Review')),
+            title: Text(p.name),
+            subtitle: Text(reason),
+            trailing: TextButton(onPressed: () {
+               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Viewing ${p.name} details.')));
+            }, child: const Text('Review')),
           ),
-        ),
-        Card(
-          child: ListTile(
-            leading: const CircleAvatar(
-              backgroundColor: AppColors.error,
-              child: Icon(Icons.block, color: Colors.white, size: 16),
-            ),
-            title: const Text('Provider John Doe'),
-            subtitle: const Text('2 consecutive no-shows today'),
-            trailing: TextButton(onPressed: () {}, child: const Text('Review')),
-          ),
-        ),
-      ],
+        );
+      }).toList(),
     );
   }
 }

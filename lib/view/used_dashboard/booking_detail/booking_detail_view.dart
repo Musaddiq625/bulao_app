@@ -64,8 +64,12 @@ class BookingDetailView extends StatelessWidget {
 
   Color _getStatusColor(BookingStatus status) {
     switch (status) {
+      case BookingStatus.pending:
+        return Colors.grey;
       case BookingStatus.confirmed:
         return AppColors.success;
+      case BookingStatus.inProgress:
+        return AppColors.primary;
       case BookingStatus.completed:
         return AppColors.secondary;
       case BookingStatus.cancelled:
