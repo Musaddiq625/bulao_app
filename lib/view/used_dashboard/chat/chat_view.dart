@@ -31,12 +31,57 @@ class ChatView extends StatefulWidget {
 class _ChatViewState extends State<ChatView> {
   late final chatController = Provider.of<ChatController>(context);
   final TextEditingController _controller = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     if (widget.autoOpenVoice) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _autoOpenVoice());
+      // WidgetsBinding.instance.addPostFrameCallback((_) => _autoOpenVoice());
+    }
+    _scrollController.addListener(_onScroll);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+  }
+
+  bool _isAutoScrolling = false;
+  double _lastMaxScrollExtent = 0;
+
+  void _onScroll() {
+    if (!_isAutoScrolling) {
+      final currentMax = _scrollController.position.maxScrollExtent;
+      if (currentMax != _lastMaxScrollExtent && currentMax > _lastMaxScrollExtent) {
+        _lastMaxScrollExtent = currentMax;
+        _isAutoScrolling = true;
+        _scrollController.animateTo(
+          currentMax,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        ).then((_) => _isAutoScrolling = false);
+      }
+    }
+  }
+
+  void _scrollToBottom() {
+    if (_scrollController.hasClients) {
+      _lastMaxScrollExtent = _scrollController.position.maxScrollExtent;
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+
+      // Multiple attempts to catch genUI rendering
+      for (int i = 1; i <= 3; i++) {
+        Future.delayed(Duration(milliseconds: 300 * i), () {
+          if (_scrollController.hasClients) {
+            _scrollController.animateTo(
+              _scrollController.position.maxScrollExtent,
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+            );
+          }
+        });
+      }
     }
   }
 
@@ -125,6 +170,7 @@ class _ChatViewState extends State<ChatView> {
   @override
   void dispose() {
     _controller.dispose();
+    _scrollController.dispose();
     chatController.resetStatus();
     super.dispose();
   }
@@ -203,6 +249,7 @@ class _ChatViewState extends State<ChatView> {
                       ),
                     Expanded(
                       child: ListView.builder(
+                        controller: _scrollController,
                         padding: const EdgeInsets.only(
                           left: 20,
                           right: 20,
@@ -305,6 +352,9 @@ class _ChatViewState extends State<ChatView> {
                       chatController.handleUserMessage(_controller.text.trim());
                       _controller.clear();
                       FocusManager.instance.primaryFocus?.unfocus();
+                      WidgetsBinding.instance.addPostFrameCallback(
+                        (_) => _scrollToBottom(),
+                      );
                     }
                   },
                 ),
