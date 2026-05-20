@@ -79,6 +79,7 @@ sequenceDiagram
 
 ## 3. Data Architecture (ERD)
 The relationship between core entities in the Bulao ecosystem.
+```mermaid
 erDiagram
     users {
         string uid PK
@@ -172,7 +173,7 @@ erDiagram
     users ||--o{ disputes : "raises"
     users ||--o{ user_performance_history : "generates"
     bookings ||--o{ user_performance_history : "logs"
-
+ ```
 ---
 
 ## 4. Tool Registry Overview
