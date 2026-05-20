@@ -41,6 +41,7 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
   int _lastMessageCount = 0;
   bool _isVoiceRecording = false;
   late final List<String> _suggestedPrompts;
+  bool sentAnyMessage = false;
 
   @override
   void initState() {
@@ -324,6 +325,7 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                                           content: content,
                                           isTrace: isTrace,
                                           autoPlay:
+                                              sentAnyMessage &&
                                               !isUser &&
                                               msgIndex ==
                                                   chatController
@@ -348,6 +350,8 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                                                     ),
                                                 actionDelegate: ChatActionDelegate(
                                                   onAction: (text) {
+                                                    sentAnyMessage = true;
+                                                    setState(() {});
                                                     chatController
                                                         .handleUserMessage(
                                                           text,
@@ -388,6 +392,8 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                             children: _suggestedPrompts.map((prompt) {
                               return GestureDetector(
                                 onTap: () {
+                                  sentAnyMessage = true;
+                                  setState(() {});
                                   HapticsUtils.selectionClick();
                                   if (_isVoiceRecording) {
                                     _chatInputBarController.stopRecording();
@@ -427,6 +433,8 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                           }
                         },
                         onSend: () {
+                          sentAnyMessage = true;
+                          setState(() {});
                           if (_controller.text.trim().isNotEmpty) {
                             HapticsUtils.mediumImpact();
                             chatController.handleUserMessage(
@@ -440,6 +448,8 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                           }
                         },
                         onVoiceTranscribed: (text) {
+                          sentAnyMessage = true;
+                          setState(() {});
                           chatController.handleUserMessage(text);
                           WidgetsBinding.instance.addPostFrameCallback(
                             (_) => _scrollToBottom(),
