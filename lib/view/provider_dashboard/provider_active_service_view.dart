@@ -41,11 +41,11 @@ class _ProviderActiveServiceViewState extends State<ProviderActiveServiceView> {
         stream: _bookingRepo.getBookingStream(bookingId),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-             return const Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator());
           }
           final booking = snapshot.data;
           if (booking == null) {
-             return const Center(child: Text('Booking not found.'));
+            return const Center(child: Text('Booking not found.'));
           }
 
           return SingleChildScrollView(
@@ -56,7 +56,9 @@ class _ProviderActiveServiceViewState extends State<ProviderActiveServiceView> {
                 FutureBuilder(
                   future: _userRepo.getUser(booking.userId),
                   builder: (context, userSnap) {
-                    final userName = userSnap.data?.name ?? 'Customer (${booking.userId.substring(0,5)})';
+                    final userName =
+                        userSnap.data?.name ??
+                        'Customer (${booking.userId.substring(0, 5)})';
                     return Card(
                       child: Padding(
                         padding: const EdgeInsets.all(16.0),
@@ -69,12 +71,14 @@ class _ProviderActiveServiceViewState extends State<ProviderActiveServiceView> {
                             ),
                             const SizedBox(height: 8),
                             Text('Service: ${booking.serviceName}'),
-                            Text('Location: ${booking.address.isNotEmpty ? booking.address : '${booking.latitude}, ${booking.longitude}'}'),
+                            Text(
+                              'Location: ${booking.address.isNotEmpty ? booking.address : '${booking.latitude}, ${booking.longitude}'}',
+                            ),
                           ],
                         ),
                       ),
                     );
-                  }
+                  },
                 ),
                 const SizedBox(height: 24),
                 _buildTimeline(),
@@ -129,9 +133,15 @@ class _ProviderActiveServiceViewState extends State<ProviderActiveServiceView> {
                       const SizedBox(height: 16),
                       ElevatedButton(
                         onPressed: () async {
-                          await _bookingRepo.updateBookingStatus(bookingId, BookingStatus.completed);
+                          await _bookingRepo.updateBookingStatus(
+                            bookingId,
+                            BookingStatus.completed,
+                          );
                           if (context.mounted) {
-                            Navigator.popUntil(context, (route) => route.isFirst);
+                            Navigator.popUntil(
+                              context,
+                              (route) => route.isFirst,
+                            );
                           }
                         },
                         style: ElevatedButton.styleFrom(
@@ -151,7 +161,7 @@ class _ProviderActiveServiceViewState extends State<ProviderActiveServiceView> {
               ],
             ),
           );
-        }
+        },
       ),
     );
   }
@@ -172,9 +182,7 @@ class _ProviderActiveServiceViewState extends State<ProviderActiveServiceView> {
                   height: 24,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isCompleted
-                        ? AppColors.success
-                        : Colors.grey[300],
+                    color: isCompleted ? AppColors.success : Colors.grey[300],
                   ),
                   child: isCompleted
                       ? const Icon(Icons.check, size: 16, color: Colors.white)
@@ -184,7 +192,9 @@ class _ProviderActiveServiceViewState extends State<ProviderActiveServiceView> {
                   Container(
                     width: 2,
                     height: 40,
-                    color: index < _currentStep ? AppColors.success : Colors.grey[300],
+                    color: index < _currentStep
+                        ? AppColors.success
+                        : Colors.grey[300],
                   ),
               ],
             ),
@@ -197,9 +207,7 @@ class _ProviderActiveServiceViewState extends State<ProviderActiveServiceView> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
-                    color: isCompleted
-                        ? AppColors.textPrimary
-                        : Colors.grey,
+                    color: isCompleted ? AppColors.textPrimary : Colors.grey,
                   ),
                 ),
               ),

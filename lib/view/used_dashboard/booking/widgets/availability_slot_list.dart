@@ -21,9 +21,9 @@ class AvailabilitySlotList extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.4),
+            color: Colors.white.withValues(alpha: 0.4),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withOpacity(0.6)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.6)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -33,17 +33,17 @@ class AvailabilitySlotList extends StatelessWidget {
               Text(
                 'No Available Time Slots',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey[800],
-                    ),
+                  fontWeight: FontWeight.bold,
+                  color: Colors.grey[800],
+                ),
               ),
               const SizedBox(height: 8),
               Text(
                 'This provider does not have any free slots for this day.',
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.grey[600],
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
               ),
             ],
           ),
@@ -57,9 +57,9 @@ class AvailabilitySlotList extends StatelessWidget {
         Text(
           'Available Slots',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Colors.grey[800],
-              ),
+            fontWeight: FontWeight.bold,
+            color: Colors.grey[800],
+          ),
         ),
         const SizedBox(height: 12),
         Expanded(
@@ -84,19 +84,21 @@ class AvailabilitySlotList extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: isSelected
                           ? Theme.of(context).primaryColor
-                          : Colors.white.withOpacity(0.5),
+                          : Colors.white.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: isSelected
                             ? Theme.of(context).primaryColor
-                            : Colors.white.withOpacity(0.7),
+                            : Colors.white.withValues(alpha: 0.7),
                         width: 1.5,
                       ),
                       boxShadow: [
                         BoxShadow(
                           color: isSelected
-                              ? Theme.of(context).primaryColor.withOpacity(0.3)
-                              : Colors.black.withOpacity(0.03),
+                              ? Theme.of(
+                                  context,
+                                ).primaryColor.withValues(alpha: 0.3)
+                              : Colors.black.withValues(alpha: 0.03),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -108,13 +110,18 @@ class AvailabilitySlotList extends StatelessWidget {
                       child: BackdropFilter(
                         filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8.0,
+                            vertical: 4.0,
+                          ),
                           child: Text(
                             slot.toString(),
                             style: TextStyle(
                               color: isSelected ? Colors.white : Colors.black87,
                               fontSize: 16,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.w600,
                             ),
                           ),
                         ),

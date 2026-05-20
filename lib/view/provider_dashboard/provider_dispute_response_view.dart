@@ -36,11 +36,11 @@ class _ProviderDisputeResponseViewState
         stream: _disputeRepo.getDisputeStream(disputeId),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-             return const Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator());
           }
           final dispute = snapshot.data;
           if (dispute == null) {
-             return const Center(child: Text('Dispute not found.'));
+            return const Center(child: Text('Dispute not found.'));
           }
 
           return SingleChildScrollView(
@@ -60,7 +60,8 @@ class _ProviderDisputeResponseViewState
                     controller: _responseController,
                     maxLines: 5,
                     decoration: const InputDecoration(
-                      hintText: 'Explain what happened from your perspective...',
+                      hintText:
+                          'Explain what happened from your perspective...',
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -68,10 +69,16 @@ class _ProviderDisputeResponseViewState
                     onPressed: () async {
                       if (_responseController.text.trim().isEmpty) return;
                       // Move to underReview once provider responds
-                      await _disputeRepo.updateDisputeStatus(disputeId, DisputeStatus.underReview);
-                      
+                      await _disputeRepo.updateDisputeStatus(
+                        disputeId,
+                        DisputeStatus.underReview,
+                      );
+
                       if (context.mounted) {
-                        ToastUtils.show(context, 'Response submitted. AI is reviewing.');
+                        ToastUtils.show(
+                          context,
+                          'Response submitted. AI is reviewing.',
+                        );
                         Navigator.pop(context);
                       }
                     },
@@ -102,7 +109,7 @@ class _ProviderDisputeResponseViewState
               ],
             ),
           );
-        }
+        },
       ),
     );
   }
@@ -122,7 +129,7 @@ class _ProviderDisputeResponseViewState
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Dispute #${dispute.uid.substring(0,5)}',
+                      'Dispute #${dispute.uid.substring(0, 5)}',
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     Container(
@@ -160,7 +167,7 @@ class _ProviderDisputeResponseViewState
             ),
           ),
         );
-      }
+      },
     );
   }
 

@@ -291,35 +291,49 @@ class FunctionCallingTools {
     debugPrint(
       'AI Agent is calling function: ${call.name} with args: ${call.args}',
     );
-    
+
     final controller = activityController ?? AgentActivityController();
     final toolName = _mapFunctionNameToToolName(call.name);
-    
+
     return await executeToolWithActivity(
       toolName: toolName,
       controller: controller,
       execution: () => _executeFunctionInternal(call),
     );
   }
-  
+
   static String _mapFunctionNameToToolName(String functionName) {
     switch (functionName) {
-      case 'find_providers': return 'findProvidersTool';
-      case 'calculate_price_quote': return 'calculatePriceQuoteTool';
-      case 'book_service': return 'bookServiceTool';
-      case 'cancel_booking': return 'cancelBookingTool';
-      case 'complete_service_and_rate': return 'completeServiceAndRateTool';
-      case 'raise_dispute': return 'raiseDisputeTool';
-      case 'get_recent_bookings': return 'getRecentBookingsTool';
-      case 'request_user_location': return 'requestUserLocationTool';
-      case 'check_booking_conflicts': return 'checkBookingConflictsTool';
-      case 'switch_booking': return 'switchBookingTool';
-      case 'trigger_confetti': return 'triggerConfettiTool';
-      default: return functionName;
+      case 'find_providers':
+        return 'findProvidersTool';
+      case 'calculate_price_quote':
+        return 'calculatePriceQuoteTool';
+      case 'book_service':
+        return 'bookServiceTool';
+      case 'cancel_booking':
+        return 'cancelBookingTool';
+      case 'complete_service_and_rate':
+        return 'completeServiceAndRateTool';
+      case 'raise_dispute':
+        return 'raiseDisputeTool';
+      case 'get_recent_bookings':
+        return 'getRecentBookingsTool';
+      case 'request_user_location':
+        return 'requestUserLocationTool';
+      case 'check_booking_conflicts':
+        return 'checkBookingConflictsTool';
+      case 'switch_booking':
+        return 'switchBookingTool';
+      case 'trigger_confetti':
+        return 'triggerConfettiTool';
+      default:
+        return functionName;
     }
   }
-  
-  static Future<Map<String, dynamic>> _executeFunctionInternal(FunctionCall call) async {
+
+  static Future<Map<String, dynamic>> _executeFunctionInternal(
+    FunctionCall call,
+  ) async {
     try {
       switch (call.name) {
         case 'find_providers':
@@ -336,30 +350,33 @@ class FunctionCallingTools {
             category: category,
           );
 
-
-
           return {
             'status': 'success',
-            'providers': results.where((r) {
-              final p = r['provider'] as dynamic;
-              return p.availability != null && (p.availability as List).isNotEmpty;
-            }).map((r) {
-              final p = r['provider'] as dynamic;
-              return {
-                'id': p.uid,
-                'name': p.name,
-                'rating': p.rating,
-                'reliabilityScore': p.reliabilityScore,
-                'onTimeScore': p.onTimeScore,
-                'totalReviews': p.totalReviews,
-                'cancellationRate': p.cancellationRate,
-                'basePrice': p.basePrice,
-                'skills': p.skills,
-                'distance_km': r['distance_km'],
-                'estimated_travel_time_mins': r['estimated_travel_time_mins'],
-                'availability': p.availability,
-              };
-            }).toList(),
+            'providers': results
+                .where((r) {
+                  final p = r['provider'] as dynamic;
+                  return p.availability != null &&
+                      (p.availability as List).isNotEmpty;
+                })
+                .map((r) {
+                  final p = r['provider'] as dynamic;
+                  return {
+                    'id': p.uid,
+                    'name': p.name,
+                    'rating': p.rating,
+                    'reliabilityScore': p.reliabilityScore,
+                    'onTimeScore': p.onTimeScore,
+                    'totalReviews': p.totalReviews,
+                    'cancellationRate': p.cancellationRate,
+                    'basePrice': p.basePrice,
+                    'skills': p.skills,
+                    'distance_km': r['distance_km'],
+                    'estimated_travel_time_mins':
+                        r['estimated_travel_time_mins'],
+                    'availability': p.availability,
+                  };
+                })
+                .toList(),
           };
 
         case 'calculate_price_quote':
@@ -421,7 +438,9 @@ class FunctionCallingTools {
             'providerName': provider.name,
             'rating': provider.rating,
             'totalReviews': provider.totalReviews,
-            'category': provider.categories.isNotEmpty ? provider.categories.first.name : 'service',
+            'category': provider.categories.isNotEmpty
+                ? provider.categories.first.name
+                : 'service',
             'breakdown': {
               'baseFee': baseFee.round(),
               'complexityCharge': complexityCharge.round(),
@@ -740,7 +759,10 @@ class FunctionCallingTools {
           final now = DateTime.now();
           final offset = now.timeZoneOffset;
           final hours = offset.inHours.abs().toString().padLeft(2, '0');
-          final minutes = (offset.inMinutes.abs() % 60).toString().padLeft(2, '0');
+          final minutes = (offset.inMinutes.abs() % 60).toString().padLeft(
+            2,
+            '0',
+          );
           final sign = offset.isNegative ? '-' : '+';
           final currentTimeIso = now.isUtc
               ? now.toIso8601String()
@@ -892,13 +914,13 @@ class FunctionCallingTools {
           if (context == null) {
             return {
               'status': 'error',
-              'message': 'Unable to trigger confetti: context not available.'
+              'message': 'Unable to trigger confetti: context not available.',
             };
           }
           Provider.of<ChatController>(context, listen: false).triggerConfetti();
           return {
             'status': 'success',
-            'message': 'Confetti triggered successfully.'
+            'message': 'Confetti triggered successfully.',
           };
 
         default:

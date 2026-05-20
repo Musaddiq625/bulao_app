@@ -17,11 +17,15 @@ class ToastUtils {
     DelightToastBar(
       autoDismiss: true,
       builder: (context) => ToastCard(
-        leading: leading ?? Icon(
-          isError ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded,
-          color: isError ? Colors.redAccent : const Color(0xFF6C63FF),
-          size: 28,
-        ),
+        leading:
+            leading ??
+            Icon(
+              isError
+                  ? Icons.error_outline_rounded
+                  : Icons.check_circle_outline_rounded,
+              color: isError ? Colors.redAccent : const Color(0xFF6C63FF),
+              size: 28,
+            ),
         title: Text(
           message,
           style: GoogleFonts.outfit(

@@ -1,8 +1,4 @@
-enum ActivityStatus {
-  loading,
-  completed,
-  failed,
-}
+enum ActivityStatus { loading, completed, failed }
 
 class AgentActivity {
   final String id;
@@ -17,10 +13,7 @@ class AgentActivity {
     required this.createdAt,
   });
 
-  AgentActivity copyWith({
-    String? title,
-    ActivityStatus? status,
-  }) {
+  AgentActivity copyWith({String? title, ActivityStatus? status}) {
     return AgentActivity(
       id: id,
       title: title ?? this.title,

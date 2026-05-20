@@ -33,13 +33,16 @@ class _AiResponseBubbleState extends State<AiResponseBubble> {
     if (_isPlaying) {
       _ttsService.stop();
     } else {
-      _ttsService.speak(widget.content, onStateChanged: (isPlaying) {
-        if (mounted) {
-          setState(() {
-            _isPlaying = isPlaying;
-          });
-        }
-      });
+      _ttsService.speak(
+        widget.content,
+        onStateChanged: (isPlaying) {
+          if (mounted) {
+            setState(() {
+              _isPlaying = isPlaying;
+            });
+          }
+        },
+      );
     }
   }
 

@@ -8,10 +8,12 @@ class AdminProviderMonitoringView extends StatefulWidget {
   const AdminProviderMonitoringView({super.key});
 
   @override
-  State<AdminProviderMonitoringView> createState() => _AdminProviderMonitoringViewState();
+  State<AdminProviderMonitoringView> createState() =>
+      _AdminProviderMonitoringViewState();
 }
 
-class _AdminProviderMonitoringViewState extends State<AdminProviderMonitoringView> {
+class _AdminProviderMonitoringViewState
+    extends State<AdminProviderMonitoringView> {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   @override
@@ -25,7 +27,16 @@ class _AdminProviderMonitoringViewState extends State<AdminProviderMonitoringVie
             return const Center(child: CircularProgressIndicator());
           }
 
-          final providers = snapshot.data?.docs.map((doc) => ServiceProviderModel.fromJson(doc.data() as Map<String, dynamic>, uid: doc.id)).toList() ?? [];
+          final providers =
+              snapshot.data?.docs
+                  .map(
+                    (doc) => ServiceProviderModel.fromJson(
+                      doc.data() as Map<String, dynamic>,
+                      uid: doc.id,
+                    ),
+                  )
+                  .toList() ??
+              [];
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16.0),
@@ -50,7 +61,7 @@ class _AdminProviderMonitoringViewState extends State<AdminProviderMonitoringVie
               ],
             ),
           );
-        }
+        },
       ),
     );
   }
@@ -88,10 +99,16 @@ class _AdminProviderMonitoringViewState extends State<AdminProviderMonitoringVie
   Widget _buildMetricsGrid(List<ServiceProviderModel> providers) {
     if (providers.isEmpty) return const Text('No providers found.');
 
-    double avgReliability = providers.map((p) => p.reliabilityScore).reduce((a, b) => a + b) / providers.length;
-    double avgCancel = providers.map((p) => p.cancellationRate).reduce((a, b) => a + b) / providers.length;
+    double avgReliability =
+        providers.map((p) => p.reliabilityScore).reduce((a, b) => a + b) /
+        providers.length;
+    double avgCancel =
+        providers.map((p) => p.cancellationRate).reduce((a, b) => a + b) /
+        providers.length;
     int lowRated = providers.where((p) => p.rating < 3.0).length;
-    int suspiciousFlags = providers.where((p) => p.cancellationRate > 0.15 || p.onTimeScore < 0.6).length;
+    int suspiciousFlags = providers
+        .where((p) => p.cancellationRate > 0.15 || p.onTimeScore < 0.6)
+        .length;
 
     return GridView.count(
       crossAxisCount: 2,
@@ -101,10 +118,20 @@ class _AdminProviderMonitoringViewState extends State<AdminProviderMonitoringVie
       crossAxisSpacing: 16,
       childAspectRatio: 2,
       children: [
-        _buildMetricCard('Avg Reliability', '${(avgReliability * 100).toStringAsFixed(1)}%'),
-        _buildMetricCard('System Cancel %', '${(avgCancel * 100).toStringAsFixed(1)}%'),
+        _buildMetricCard(
+          'Avg Reliability',
+          '${(avgReliability * 100).toStringAsFixed(1)}%',
+        ),
+        _buildMetricCard(
+          'System Cancel %',
+          '${(avgCancel * 100).toStringAsFixed(1)}%',
+        ),
         _buildMetricCard('Low Rated (<3*)', '$lowRated'),
-        _buildMetricCard('Suspicious Flags', '$suspiciousFlags', isError: suspiciousFlags > 0),
+        _buildMetricCard(
+          'Suspicious Flags',
+          '$suspiciousFlags',
+          isError: suspiciousFlags > 0,
+        ),
       ],
     );
   }
@@ -113,7 +140,9 @@ class _AdminProviderMonitoringViewState extends State<AdminProviderMonitoringVie
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isError ? AppColors.error.withValues(alpha: 0.1) : AppColors.surface,
+        color: isError
+            ? AppColors.error.withValues(alpha: 0.1)
+            : AppColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isError ? AppColors.error : Colors.grey.withValues(alpha: 0.2),
@@ -143,8 +172,16 @@ class _AdminProviderMonitoringViewState extends State<AdminProviderMonitoringVie
     );
   }
 
-  Widget _buildFlaggedProviderList(BuildContext context, List<ServiceProviderModel> providers) {
-    final flagged = providers.where((p) => p.cancellationRate > 0.1 || p.onTimeScore < 0.7 || p.rating < 3.0).toList();
+  Widget _buildFlaggedProviderList(
+    BuildContext context,
+    List<ServiceProviderModel> providers,
+  ) {
+    final flagged = providers
+        .where(
+          (p) =>
+              p.cancellationRate > 0.1 || p.onTimeScore < 0.7 || p.rating < 3.0,
+        )
+        .toList();
 
     if (flagged.isEmpty) {
       return const Padding(
@@ -160,11 +197,13 @@ class _AdminProviderMonitoringViewState extends State<AdminProviderMonitoringVie
         IconData iconData = Icons.warning;
 
         if (p.cancellationRate > 0.15) {
-          reason = 'High cancellation rate (${(p.cancellationRate * 100).toStringAsFixed(0)}%)';
+          reason =
+              'High cancellation rate (${(p.cancellationRate * 100).toStringAsFixed(0)}%)';
           flagColor = AppColors.error;
           iconData = Icons.block;
         } else if (p.onTimeScore < 0.7) {
-          reason = 'Low on-time score (${(p.onTimeScore * 100).toStringAsFixed(0)}%)';
+          reason =
+              'Low on-time score (${(p.onTimeScore * 100).toStringAsFixed(0)}%)';
         } else if (p.rating < 3.0) {
           reason = 'Low rating (${p.rating.toStringAsFixed(1)})';
         }
@@ -177,9 +216,12 @@ class _AdminProviderMonitoringViewState extends State<AdminProviderMonitoringVie
             ),
             title: Text(p.name),
             subtitle: Text(reason),
-            trailing: TextButton(onPressed: () {
-               ToastUtils.show(context, 'Viewing ${p.name} details.');
-            }, child: const Text('Review')),
+            trailing: TextButton(
+              onPressed: () {
+                ToastUtils.show(context, 'Viewing ${p.name} details.');
+              },
+              child: const Text('Review'),
+            ),
           ),
         );
       }).toList(),

@@ -311,7 +311,7 @@ class _ProviderSettingsViewState extends State<ProviderSettingsView> {
           Switch.adaptive(
             value: value,
             onChanged: onChanged,
-            activeColor: AppColors.accent,
+            activeThumbColor: AppColors.accent,
           ),
         ],
       ),

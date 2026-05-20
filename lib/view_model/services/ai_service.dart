@@ -279,8 +279,10 @@ Use different button option names based on the context (e.g. times like "10:00 A
 
   void _fallbackToStableModel() {
     if (_currentModelName != 'gemini-2.5-flash') {
-      debugPrint('AiService: Falling back to stable gemini-2.5-flash due to overloading/rate-limiting...');
-      
+      debugPrint(
+        'AiService: Falling back to stable gemini-2.5-flash due to overloading/rate-limiting...',
+      );
+
       // Safely preserve chat history if possible
       List<Content>? oldHistory;
       try {
@@ -288,7 +290,9 @@ Use different button option names based on the context (e.g. times like "10:00 A
           oldHistory = _chatSession!.history.toList();
         }
       } catch (e) {
-        debugPrint('AiService: Could not retrieve old chat session history: $e');
+        debugPrint(
+          'AiService: Could not retrieve old chat session history: $e',
+        );
       }
 
       _currentModelName = 'gemini-2.5-flash';
@@ -297,7 +301,9 @@ Use different button option names based on the context (e.g. times like "10:00 A
       if (oldHistory != null && oldHistory.isNotEmpty) {
         try {
           _chatSession = _model.startChat(history: oldHistory);
-          debugPrint('AiService: Successfully restored ${oldHistory.length} chat history turns onto stable fallback model.');
+          debugPrint(
+            'AiService: Successfully restored ${oldHistory.length} chat history turns onto stable fallback model.',
+          );
         } catch (e) {
           debugPrint('AiService: Failed to restore chat history: $e');
         }
@@ -305,7 +311,10 @@ Use different button option names based on the context (e.g. times like "10:00 A
     }
   }
 
-  Future<T> _retryFuture<T>(Future<T> Function() fn, {int maxAttempts = 3}) async {
+  Future<T> _retryFuture<T>(
+    Future<T> Function() fn, {
+    int maxAttempts = 3,
+  }) async {
     int attempts = 0;
     while (true) {
       try {
@@ -313,15 +322,18 @@ Use different button option names based on the context (e.g. times like "10:00 A
         return await fn();
       } catch (e) {
         final errStr = e.toString().toLowerCase();
-        final isOverloaded = errStr.contains('overloaded') || 
-                             errStr.contains('resource exhausted') || 
-                             errStr.contains('limit') || 
-                             errStr.contains('429') ||
-                             errStr.contains('503') ||
-                             errStr.contains('service unavailable');
+        final isOverloaded =
+            errStr.contains('overloaded') ||
+            errStr.contains('resource exhausted') ||
+            errStr.contains('limit') ||
+            errStr.contains('429') ||
+            errStr.contains('503') ||
+            errStr.contains('service unavailable');
         if (isOverloaded && attempts < maxAttempts) {
           final delayMs = attempts * 1000;
-          debugPrint('AiService: Future overloaded/rate-limited. Retrying in ${delayMs}ms (Attempt $attempts of $maxAttempts)...');
+          debugPrint(
+            'AiService: Future overloaded/rate-limited. Retrying in ${delayMs}ms (Attempt $attempts of $maxAttempts)...',
+          );
           await Future.delayed(Duration(milliseconds: delayMs));
         } else {
           if (isOverloaded && _currentModelName != 'gemini-2.5-flash') {
@@ -344,7 +356,7 @@ Use different button option names based on the context (e.g. times like "10:00 A
       attempts++;
       bool hasYielded = false;
       bool isOverloaded = false;
-      
+
       try {
         final stream = streamFactory();
         await for (final chunk in stream) {
@@ -354,19 +366,24 @@ Use different button option names based on the context (e.g. times like "10:00 A
         break; // Stream completed successfully
       } catch (e) {
         final errStr = e.toString().toLowerCase();
-        isOverloaded = errStr.contains('overloaded') || 
-                       errStr.contains('resource exhausted') || 
-                       errStr.contains('limit') || 
-                       errStr.contains('429') ||
-                       errStr.contains('503') ||
-                       errStr.contains('service unavailable');
-                       
+        isOverloaded =
+            errStr.contains('overloaded') ||
+            errStr.contains('resource exhausted') ||
+            errStr.contains('limit') ||
+            errStr.contains('429') ||
+            errStr.contains('503') ||
+            errStr.contains('service unavailable');
+
         if (isOverloaded && attempts < maxAttempts && !hasYielded) {
           final delayMs = attempts * 1000;
-          debugPrint('AiService: Stream overloaded/rate-limited. Retrying in ${delayMs}ms (Attempt $attempts of $maxAttempts)...');
+          debugPrint(
+            'AiService: Stream overloaded/rate-limited. Retrying in ${delayMs}ms (Attempt $attempts of $maxAttempts)...',
+          );
           await Future.delayed(Duration(milliseconds: delayMs));
         } else {
-          if (isOverloaded && !hasYielded && _currentModelName != 'gemini-2.5-flash') {
+          if (isOverloaded &&
+              !hasYielded &&
+              _currentModelName != 'gemini-2.5-flash') {
             _fallbackToStableModel();
             attempts = 0; // Reset attempts for the fallback model
             continue;
@@ -465,9 +482,11 @@ Use different button option names based on the context (e.g. times like "10:00 A
           }
 
           // Return the function execution results to the AI and await its follow-up response
-          final followUpStream = _retryStream(() => _getChatSession().sendMessageStream(
-            Content('function', functionResponses),
-          ));
+          final followUpStream = _retryStream(
+            () => _getChatSession().sendMessageStream(
+              Content('function', functionResponses),
+            ),
+          );
           yield* _processContentStream(followUpStream);
         }
       }
@@ -505,9 +524,9 @@ Use different button option names based on the context (e.g. times like "10:00 A
       ),
     );
 
-    final initialStream = _retryStream(() => chat.sendMessageStream(
-      Content.text('$localTimeContext$message'),
-    ));
+    final initialStream = _retryStream(
+      () => chat.sendMessageStream(Content.text('$localTimeContext$message')),
+    );
     return _processContentStream(initialStream, pendingActivityId: activityId);
   }
 
@@ -553,9 +572,9 @@ Use different button option names based on the context (e.g. times like "10:00 A
             "Conversation Context:\n$historyText\n\nUser's latest query: $message";
       }
 
-      final response = await _retryFuture(() => routerModel.generateContent([
-        Content.text(prompt),
-      ]));
+      final response = await _retryFuture(
+        () => routerModel.generateContent([Content.text(prompt)]),
+      );
       final text = response.text?.trim().toUpperCase() ?? '';
 
       // If it explicitly says OUT_OF_SCOPE, reject it

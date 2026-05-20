@@ -141,20 +141,44 @@ class _VoiceRecordingSheetState extends State<VoiceRecordingSheet>
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: MediaQuery.of(context).size.height * 0.7,
-      decoration: const BoxDecoration(
-        color: AppColors.darkSurface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
-      ),
+      height: MediaQuery.of(context).size.height * 0.38,
+      color: Colors.transparent,
       child: Stack(
         children: [
-          // Close button
+          // Top-right action button: ✓ to submit when recording, ✗ to close otherwise
           Positioned(
             top: 20,
             right: 20,
-            child: IconButton(
-              onPressed: _cancelRecording,
-              icon: const Icon(Icons.close, color: Colors.white54, size: 28),
+            child: GestureDetector(
+              onTap: _state == _SheetState.recording
+                  ? _stopAndTranscribe
+                  : _cancelRecording,
+              child: Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: _state == _SheetState.recording
+                      ? AppColors.primary
+                      : Colors.white24,
+                  shape: BoxShape.circle,
+                  boxShadow: _state == _SheetState.recording
+                      ? [
+                          BoxShadow(
+                            color: AppColors.primary.withValues(alpha: 0.4),
+                            blurRadius: 14,
+                            spreadRadius: 2,
+                          ),
+                        ]
+                      : [],
+                ),
+                child: Icon(
+                  _state == _SheetState.recording
+                      ? Icons.check_rounded
+                      : Icons.close_rounded,
+                  size: 26,
+                  color: AppColors.textPrimary,
+                ),
+              ),
             ),
           ),
 
@@ -176,37 +200,27 @@ class _VoiceRecordingSheetState extends State<VoiceRecordingSheet>
 
   Widget _buildRecording() {
     return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const SizedBox(height: 20),
-        // Handle
-        Container(
-          width: 40,
-          height: 4,
-          decoration: BoxDecoration(
-            color: Colors.white24,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const Spacer(),
         Text(
           'Listening...',
           style: GoogleFonts.outfit(
             color: Colors.white,
-            fontSize: 24,
+            fontSize: 20,
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         Text(
-          'Tap ✓ when done speaking',
-          style: GoogleFonts.outfit(color: Colors.white38, fontSize: 14),
+          'Tap ✓ to finish',
+          style: GoogleFonts.outfit(color: Colors.white38, fontSize: 13),
         ),
-        const SizedBox(height: 40),
+        const SizedBox(height: 24),
 
-        // Siri Orb — amplitude driven by real mic
+        // Siri Orb
         SizedBox(
-          height: 200,
-          width: 200,
+          height: 150,
+          width: 150,
           child: AnimatedBuilder(
             animation: _orbController,
             builder: (_, __) {
@@ -226,38 +240,6 @@ class _VoiceRecordingSheetState extends State<VoiceRecordingSheet>
             },
           ),
         ),
-
-        const Spacer(),
-
-        // Done button
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 40),
-          child: Center(
-            child: GestureDetector(
-              onTap: _stopAndTranscribe,
-              child: Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.4),
-                      blurRadius: 20,
-                      spreadRadius: 5,
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.check_rounded,
-                  size: 40,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -270,8 +252,8 @@ class _VoiceRecordingSheetState extends State<VoiceRecordingSheet>
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           SizedBox(
-            height: 160,
-            width: 160,
+            height: 120,
+            width: 120,
             child: AnimatedBuilder(
               animation: _orbController,
               builder: (_, __) => CustomPaint(
@@ -282,12 +264,12 @@ class _VoiceRecordingSheetState extends State<VoiceRecordingSheet>
               ),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
           Text(
             label,
             style: GoogleFonts.outfit(
               color: Colors.white70,
-              fontSize: 18,
+              fontSize: 16,
               fontWeight: FontWeight.w500,
             ),
           ),

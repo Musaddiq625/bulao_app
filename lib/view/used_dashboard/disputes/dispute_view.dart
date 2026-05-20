@@ -31,32 +31,32 @@ class _DisputeViewState extends State<DisputeView> {
     });
   }
 
-  void _createNewDispute() {
-    final user = Provider.of<SessionController>(
-      context,
-      listen: false,
-    ).userModel;
-    if (user.uid.isEmpty) return;
+  // void _createNewDispute() {
+  //   final user = Provider.of<SessionController>(
+  //     context,
+  //     listen: false,
+  //   ).userModel;
+  //   if (user.uid.isEmpty) return;
 
-    final newDispute = DisputeModel(
-      bookingId:
-          'BK-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
-      userId: user.uid,
-      providerId: 'PV-AUTO',
-      raisedBy: DisputeRaisedBy.user,
-      title: 'Auto-Generated Dispute',
-      description:
-          'This is a sample dispute created via the action button for testing purposes.',
-      status: DisputeStatus.open,
-      type: DisputeType.other,
-      createdAt: DateTime.now(),
-    );
+  //   final newDispute = DisputeModel(
+  //     bookingId:
+  //         'BK-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
+  //     userId: user.uid,
+  //     providerId: 'PV-AUTO',
+  //     raisedBy: DisputeRaisedBy.user,
+  //     title: 'Auto-Generated Dispute',
+  //     description:
+  //         'This is a sample dispute created via the action button for testing purposes.',
+  //     status: DisputeStatus.open,
+  //     type: DisputeType.other,
+  //     createdAt: DateTime.now(),
+  //   );
 
-    Provider.of<DisputeController>(
-      context,
-      listen: false,
-    ).createDispute(newDispute);
-  }
+  //   Provider.of<DisputeController>(
+  //     context,
+  //     listen: false,
+  //   ).createDispute(newDispute);
+  // }
 
   @override
   Widget build(BuildContext context) {

@@ -6,10 +6,8 @@ import 'package:bulao_app/view/used_dashboard/chat/widgets/ai_response_bubble.da
 import 'package:bulao_app/view/used_dashboard/chat/widgets/chat_input_bar.dart';
 import 'package:bulao_app/view/used_dashboard/chat/widgets/date_indicator.dart';
 import 'package:bulao_app/view/used_dashboard/chat/widgets/user_message_bubble.dart';
-import 'package:bulao_app/view/used_dashboard/chat/widgets/voice_recording_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:record/record.dart';
 import 'package:provider/provider.dart';
 import 'package:bulao_app/view_model/controllers/chat_controller.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
@@ -39,9 +37,6 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    if (widget.autoOpenVoice) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _autoOpenVoice());
-    }
     _scrollController.addListener(_onScroll);
     _focusNode.addListener(_onFocusChange);
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
@@ -99,40 +94,6 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
         });
       }
     }
-  }
-
-  // ─── Auto-open logic (from Home button) ────────────────────────────────────
-
-  Future<void> _autoOpenVoice() async {
-    // Use record package's hasPermission() — triggers the real iOS AVAudioSession
-    // dialog so that microphone shows up in Settings.
-    final recorder = AudioRecorder();
-    try {
-      final hasPermission = await recorder.hasPermission();
-      if (!mounted) return;
-      if (hasPermission) {
-        _showVoiceRecordingSheet();
-      }
-      // If denied, stay on chat view silently — user can still type.
-    } finally {
-      await recorder.dispose();
-    }
-  }
-
-  // ─── Voice sheet (also called from mic button tap) ─────────────────────────
-
-  void _showVoiceRecordingSheet() {
-    final chatController = Provider.of<ChatController>(context, listen: false);
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => VoiceRecordingSheet(
-        onTranscribed: (text) {
-          chatController.handleUserMessage(text);
-        },
-      ),
-    );
   }
 
   // void _showModelSelectionSheet() {
@@ -272,7 +233,7 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                             left: 20,
                             right: 20,
                             top: 24,
-                            bottom: 120,
+                            bottom: 24,
                           ),
                           itemCount:
                               chatController.messages.length +
@@ -376,25 +337,32 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                           },
                         ),
                       ),
+                      ChatInputBar(
+                        controller: _controller,
+                        focusNode: _focusNode,
+                        autoStartVoice: widget.autoOpenVoice,
+                        isLoading:
+                            chatController.status == ChatStatus.processing,
+                        onSend: () {
+                          if (_controller.text.trim().isNotEmpty) {
+                            chatController.handleUserMessage(
+                              _controller.text.trim(),
+                            );
+                            _controller.clear();
+                            FocusManager.instance.primaryFocus?.unfocus();
+                            WidgetsBinding.instance.addPostFrameCallback(
+                              (_) => _scrollToBottom(),
+                            );
+                          }
+                        },
+                        onVoiceTranscribed: (text) {
+                          chatController.handleUserMessage(text);
+                          WidgetsBinding.instance.addPostFrameCallback(
+                            (_) => _scrollToBottom(),
+                          );
+                        },
+                      ),
                     ],
-                  ),
-                  ChatInputBar(
-                    controller: _controller,
-                    focusNode: _focusNode,
-                    onVoicePressed: _showVoiceRecordingSheet,
-                    isLoading: chatController.status == ChatStatus.processing,
-                    onSend: () {
-                      if (_controller.text.trim().isNotEmpty) {
-                        chatController.handleUserMessage(
-                          _controller.text.trim(),
-                        );
-                        _controller.clear();
-                        FocusManager.instance.primaryFocus?.unfocus();
-                        WidgetsBinding.instance.addPostFrameCallback(
-                          (_) => _scrollToBottom(),
-                        );
-                      }
-                    },
                   ),
                   Align(
                     alignment: Alignment.topCenter,

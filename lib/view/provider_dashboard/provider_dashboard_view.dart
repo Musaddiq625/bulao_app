@@ -92,43 +92,43 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
                         completedCount,
                         provider.cancellationRate,
                       ),
-                    const SizedBox(height: 24),
-                    _buildAllBookingsButton(context, allBookings),
-                    const SizedBox(height: 32),
-                    _buildSectionHeader('Today\'s Schedule'),
-                    const SizedBox(height: 16),
-                    if (todaysBookings.isEmpty)
-                      _buildEmptyState(
-                        icon: Icons.event_busy_rounded,
-                        message: 'No jobs scheduled for today.',
-                      )
-                    else
-                      ...todaysBookings
-                          .take(3)
-                          .map((b) => _buildBookingCard(context, booking: b)),
-                    const SizedBox(height: 32),
-                    _buildSectionHeader('Upcoming'),
-                    const SizedBox(height: 16),
-                    if (upcomingBookings.isEmpty)
-                      _buildEmptyState(
-                        icon: Icons.calendar_today_rounded,
-                        message: 'No upcoming jobs.',
-                      )
-                    else
-                      ...upcomingBookings
-                          .take(3)
-                          .map((b) => _buildBookingCard(context, booking: b)),
-                    const SizedBox(height: 24),
-                  ],
-                ),
-              );
-            },
+                      const SizedBox(height: 24),
+                      _buildAllBookingsButton(context, allBookings),
+                      const SizedBox(height: 32),
+                      _buildSectionHeader('Today\'s Schedule'),
+                      const SizedBox(height: 16),
+                      if (todaysBookings.isEmpty)
+                        _buildEmptyState(
+                          icon: Icons.event_busy_rounded,
+                          message: 'No jobs scheduled for today.',
+                        )
+                      else
+                        ...todaysBookings
+                            .take(3)
+                            .map((b) => _buildBookingCard(context, booking: b)),
+                      const SizedBox(height: 32),
+                      _buildSectionHeader('Upcoming'),
+                      const SizedBox(height: 16),
+                      if (upcomingBookings.isEmpty)
+                        _buildEmptyState(
+                          icon: Icons.calendar_today_rounded,
+                          message: 'No upcoming jobs.',
+                        )
+                      else
+                        ...upcomingBookings
+                            .take(3)
+                            .map((b) => _buildBookingCard(context, booking: b)),
+                      const SizedBox(height: 24),
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
-        ),
-      );
-    },
-  );
-}
+        );
+      },
+    );
+  }
 
   Widget _buildAvailabilitySummaryCard(
     BuildContext context,

@@ -209,7 +209,10 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
             context,
             'Conflict Resolution',
             Icons.gavel_rounded,
-            () => Navigator.pushNamed(context, RouteConstants.adminDisputeManagement),
+            () => Navigator.pushNamed(
+              context,
+              RouteConstants.adminDisputeManagement,
+            ),
             iconColor: AppColors.accent,
             subtitle: 'Manage active disputes and complaints',
           ),
@@ -218,7 +221,10 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
             context,
             'Booking Oversight',
             Icons.receipt_long_rounded,
-            () => Navigator.pushNamed(context, RouteConstants.adminBookingOversight),
+            () => Navigator.pushNamed(
+              context,
+              RouteConstants.adminBookingOversight,
+            ),
             iconColor: Colors.orange,
             subtitle: 'Monitor booking lifecycle and logs',
           ),
@@ -316,11 +322,16 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
             if (escalations.isEmpty) {
               return Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 32,
+                  horizontal: 16,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.success.withValues(alpha: 0.02),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.success.withValues(alpha: 0.08)),
+                  border: Border.all(
+                    color: AppColors.success.withValues(alpha: 0.08),
+                  ),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,

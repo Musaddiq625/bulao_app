@@ -2,12 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'agent_activity.dart';
 
 class AgentActivityController extends ChangeNotifier {
-  static final AgentActivityController _instance = AgentActivityController._internal();
-  
+  static final AgentActivityController _instance =
+      AgentActivityController._internal();
+
   factory AgentActivityController() {
     return _instance;
   }
-  
+
   AgentActivityController._internal();
 
   List<AgentActivity> _activities = [];

@@ -7,7 +7,8 @@ class AdminBookingOversightView extends StatefulWidget {
   const AdminBookingOversightView({super.key});
 
   @override
-  State<AdminBookingOversightView> createState() => _AdminBookingOversightViewState();
+  State<AdminBookingOversightView> createState() =>
+      _AdminBookingOversightViewState();
 }
 
 class _AdminBookingOversightViewState extends State<AdminBookingOversightView> {
@@ -22,14 +23,14 @@ class _AdminBookingOversightViewState extends State<AdminBookingOversightView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             Text(
               'Active Booking Timelines',
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 12),
             StreamBuilder<QuerySnapshot>(
-              stream: _firestore.collection('bookings')
+              stream: _firestore
+                  .collection('bookings')
                   .orderBy('created_at', descending: true)
                   .limit(10)
                   .snapshots(),
@@ -47,11 +48,13 @@ class _AdminBookingOversightViewState extends State<AdminBookingOversightView> {
 
                 return Column(
                   children: docs.map((doc) {
-                    final booking = BookingModel.fromFirestore(doc as DocumentSnapshot<Map<String, dynamic>>);
+                    final booking = BookingModel.fromFirestore(
+                      doc as DocumentSnapshot<Map<String, dynamic>>,
+                    );
                     return _buildRealBookingTimeline(context, booking);
                   }).toList(),
                 );
-              }
+              },
             ),
           ],
         ),
@@ -61,8 +64,15 @@ class _AdminBookingOversightViewState extends State<AdminBookingOversightView> {
 
   Widget _buildRealBookingTimeline(BuildContext context, BookingModel booking) {
     int currentStep = 0;
-    bool isAlert = booking.status == BookingStatus.cancelled || booking.status == BookingStatus.disputed;
-    List<String> timeline = ['Created', 'Confirmed', 'In Progress', 'Completed'];
+    bool isAlert =
+        booking.status == BookingStatus.cancelled ||
+        booking.status == BookingStatus.disputed;
+    List<String> timeline = [
+      'Created',
+      'Confirmed',
+      'In Progress',
+      'Completed',
+    ];
 
     switch (booking.status) {
       case BookingStatus.pending:

@@ -23,23 +23,17 @@ Future<T> executeToolWithActivity<T>({
     final result = await execution();
     controller.update(activityId, ActivityStatus.completed, ui?.completedTitle);
 
-    Future.delayed(
-      const Duration(seconds: 3),
-      () {
-        controller.remove(activityId);
-      },
-    );
+    Future.delayed(const Duration(seconds: 3), () {
+      controller.remove(activityId);
+    });
 
     return result;
   } catch (e) {
     controller.update(activityId, ActivityStatus.failed);
 
-    Future.delayed(
-      const Duration(seconds: 4),
-      () {
-        controller.remove(activityId);
-      },
-    );
+    Future.delayed(const Duration(seconds: 4), () {
+      controller.remove(activityId);
+    });
 
     rethrow;
   }

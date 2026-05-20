@@ -22,7 +22,9 @@ class ChatController extends ChangeNotifier {
 
   ChatController() {
     _initSurfaceController();
-    confettiController = ConfettiController(duration: const Duration(seconds: 3));
+    confettiController = ConfettiController(
+      duration: const Duration(seconds: 3),
+    );
   }
 
   void _initSurfaceController() {
@@ -587,7 +589,11 @@ class ChatController extends ChangeNotifier {
             // Trigger light haptic when:
             // 1. Minimum 60ms has passed since last haptic (to prevent constant buzzing)
             // AND (3+ characters have been added OR we ended on a space/punctuation boundary OR 120ms has passed)
-            if (timeDiff >= 60 && (charDiff >= 3 || cleanDisplayText.endsWith(' ') || cleanDisplayText.endsWith('.') || timeDiff >= 120)) {
+            if (timeDiff >= 60 &&
+                (charDiff >= 3 ||
+                    cleanDisplayText.endsWith(' ') ||
+                    cleanDisplayText.endsWith('.') ||
+                    timeDiff >= 120)) {
               HapticsUtils.lightImpact();
               lastHapticTime = now;
               lastHapticLength = cleanDisplayText.length;
