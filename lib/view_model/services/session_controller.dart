@@ -111,6 +111,41 @@ class SessionController extends ChangeNotifier {
     }
   }
 
+  Future<void> updateProviderDetails({
+    bool? emergencyAvailable,
+    double? basePrice,
+    double? hourlyRate,
+    double? latitude,
+    double? longitude,
+  }) async {
+    if (_providerModel == null) return;
+    _isLoading = true;
+    notifyListeners();
+    try {
+      final updatedProvider = _providerModel!.copyWith(
+        emergencyAvailable: emergencyAvailable,
+        basePrice: basePrice,
+        hourlyRate: hourlyRate,
+        latitude: latitude,
+        longitude: longitude,
+      );
+      final repo = ServiceProviderRepo();
+      await repo.updateProviderDetails(updatedProvider);
+      _providerModel = updatedProvider;
+      
+      // Also update userModel view
+      _userModel = _userModel.copyWith(
+        latitude: latitude,
+        longitude: longitude,
+      );
+    } catch (e) {
+      debugPrint('updateProviderDetails error: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   // ─── Admin ─────────────────────────────────────────────────────────────────
 
   Future<void> initAsAdmin() async {

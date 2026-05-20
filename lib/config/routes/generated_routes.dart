@@ -13,6 +13,8 @@ import 'package:bulao_app/view/provider_dashboard/provider_booking_detail_view.d
 import 'package:bulao_app/view/provider_dashboard/provider_active_service_view.dart';
 import 'package:bulao_app/view/provider_dashboard/provider_dispute_response_view.dart';
 import 'package:bulao_app/view/provider_dashboard/provider_availability_view.dart';
+import 'package:bulao_app/view/provider_dashboard/profile/provider_profile_view.dart';
+import 'package:bulao_app/view/provider_dashboard/profile/provider_settings_view.dart';
 import 'package:bulao_app/view/admin_dashboard/admin_dashboard_view.dart';
 import 'package:bulao_app/view/admin_dashboard/admin_dispute_management_view.dart';
 import 'package:bulao_app/view/admin_dashboard/admin_provider_monitoring_view.dart';
@@ -52,6 +54,10 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
       return materialRoute(const ProviderDisputeResponseView());
     case RouteConstants.providerAvailability:
       return materialRoute(const ProviderAvailabilityView());
+    case RouteConstants.providerProfile:
+      return materialRoute(const ProviderProfileView());
+    case RouteConstants.providerSettings:
+      return materialRoute(const ProviderSettingsView());
     case RouteConstants.adminDashboard:
       return materialRoute(const AdminDashboardView());
     case RouteConstants.adminDisputeManagement:

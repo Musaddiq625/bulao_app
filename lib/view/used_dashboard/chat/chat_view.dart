@@ -192,204 +192,214 @@ class _ChatViewState extends State<ChatView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            size: 20,
-            color: Colors.black,
-          ),
-        ),
-        centerTitle: true,
-        title: GestureDetector(
-          // onTap: _showModelSelectionSheet,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF1F1F1),
-              borderRadius: BorderRadius.circular(20),
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          leading: IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(
+              Icons.arrow_back_ios_new,
+              size: 20,
+              color: Colors.black,
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.wb_sunny_outlined,
-                  size: 18,
-                  color: Colors.black,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  chatController.selectedModel,
-                  style: GoogleFonts.outfit(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15,
+          ),
+          centerTitle: true,
+          title: GestureDetector(
+            // onTap: _showModelSelectionSheet,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF1F1F1),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.wb_sunny_outlined,
+                    size: 18,
                     color: Colors.black,
                   ),
-                ),
-                // const Icon(
-                //   Icons.keyboard_arrow_down,
-                //   size: 18,
-                //   color: Colors.black,
-                // ),
-              ],
+                  const SizedBox(width: 8),
+                  Text(
+                    chatController.selectedModel,
+                    style: GoogleFonts.outfit(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                      color: Colors.black,
+                    ),
+                  ),
+                  // const Icon(
+                  //   Icons.keyboard_arrow_down,
+                  //   size: 18,
+                  //   color: Colors.black,
+                  // ),
+                ],
+              ),
             ),
           ),
         ),
-      ),
-      body: Consumer<ChatController>(
-        builder: (context, chatController, child) {
-          if (chatController.status == ChatStatus.failure) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(chatController.error ?? 'An error occurred'),
-                ),
-              );
-            });
-          }
-          return SafeArea(
-            child: Stack(
-              children: [
-                Column(
-                  children: [
-                    if (chatController.status == ChatStatus.processing)
-                      LinearProgressIndicator(
-                        color: Theme.of(context).colorScheme.secondary,
-                      ),
-                    Expanded(
-                      child: ListView.builder(
-                        controller: _scrollController,
-                        padding: const EdgeInsets.only(
-                          left: 20,
-                          right: 20,
-                          top: 24,
-                          bottom: 120,
+        body: Consumer<ChatController>(
+          builder: (context, chatController, child) {
+            if (chatController.status == ChatStatus.failure) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(chatController.error ?? 'An error occurred'),
+                  ),
+                );
+              });
+            }
+            return SafeArea(
+              child: Stack(
+                children: [
+                  Column(
+                    children: [
+                      if (chatController.status == ChatStatus.processing)
+                        LinearProgressIndicator(
+                          color: Theme.of(context).colorScheme.secondary,
                         ),
-                        itemCount:
-                            chatController.messages.length +
-                            (chatController.status ==
-                                    ChatStatus.providersDiscovered
-                                ? 1
-                                : 0) +
-                            1,
-                        itemBuilder: (context, index) {
-                          if (index == 0) {
-                            return const Padding(
-                              padding: EdgeInsets.only(bottom: 24),
-                              child: DateIndicator(),
-                            );
-                          }
-                          final msgIndex = index - 1;
-
-                          if (msgIndex < chatController.messages.length) {
-                            final msg = chatController.messages[msgIndex];
-                            final isUser = msg['isUser'];
-                            final content = msg['text'];
-                            final isTrace = msg['isTrace'] ?? false;
-                            final disableView =
-                                msgIndex != chatController.messages.length - 1;
-
-                            if (isUser) {
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 24),
-                                child: UserMessageBubble(content: content),
+                      Expanded(
+                        child: ListView.builder(
+                          controller: _scrollController,
+                          padding: const EdgeInsets.only(
+                            left: 20,
+                            right: 20,
+                            top: 24,
+                            bottom: 120,
+                          ),
+                          itemCount:
+                              chatController.messages.length +
+                              (chatController.status ==
+                                      ChatStatus.providersDiscovered
+                                  ? 1
+                                  : 0) +
+                              1,
+                          itemBuilder: (context, index) {
+                            if (index == 0) {
+                              return const Padding(
+                                padding: EdgeInsets.only(bottom: 24),
+                                child: DateIndicator(),
                               );
-                            } else {
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (msgIndex ==
-                                      chatController.messages.length - 1)
-                                    Consumer<AgentActivityController>(
-                                      builder:
-                                          (context, activityController, child) {
-                                            return Column(
-                                              children: [
-                                                AgentActivityWidget(
-                                                  activities: activityController
-                                                      .activities,
-                                                ),
-                                              ],
-                                            );
-                                          },
-                                    ),
+                            }
+                            final msgIndex = index - 1;
 
-                                  const AiMessageHeader(
-                                    name: 'Bulao Agent',
-                                    time: 'Just now',
-                                  ),
-                                  const SizedBox(height: 12),
-                                  AiResponseBubble(
-                                    content: content,
-                                    isTrace: isTrace,
-                                  ),
-                                  if (msg['surfaceId'] != null) ...[
-                                    const SizedBox(height: 12),
-                                    Opacity(
-                                      opacity: disableView ? 0.3 : 1.0,
-                                      child: AbsorbPointer(
-                                        absorbing: disableView,
-                                        child: Surface(
-                                          surfaceContext: chatController
-                                              .surfaceController
-                                              .contextFor(msg['surfaceId']),
-                                          actionDelegate: ChatActionDelegate(
-                                            onAction: (text) {
-                                              chatController.handleUserMessage(
-                                                text,
+                            if (msgIndex < chatController.messages.length) {
+                              final msg = chatController.messages[msgIndex];
+                              final isUser = msg['isUser'];
+                              final content = msg['text'];
+                              final isTrace = msg['isTrace'] ?? false;
+                              final disableView =
+                                  msgIndex !=
+                                  chatController.messages.length - 1;
+
+                              if (isUser) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 24),
+                                  child: UserMessageBubble(content: content),
+                                );
+                              } else {
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (msgIndex ==
+                                        chatController.messages.length - 1)
+                                      Consumer<AgentActivityController>(
+                                        builder:
+                                            (
+                                              context,
+                                              activityController,
+                                              child,
+                                            ) {
+                                              return Column(
+                                                children: [
+                                                  AgentActivityWidget(
+                                                    activities:
+                                                        activityController
+                                                            .activities,
+                                                  ),
+                                                ],
                                               );
-                                              WidgetsBinding.instance
-                                                  .addPostFrameCallback(
-                                                    (_) => _scrollToBottom(),
-                                                  );
                                             },
+                                      ),
+
+                                    const AiMessageHeader(
+                                      name: 'Bulao Agent',
+                                      time: 'Just now',
+                                    ),
+                                    const SizedBox(height: 12),
+                                    AiResponseBubble(
+                                      content: content,
+                                      isTrace: isTrace,
+                                    ),
+                                    if (msg['surfaceId'] != null) ...[
+                                      const SizedBox(height: 12),
+                                      Opacity(
+                                        opacity: disableView ? 0.3 : 1.0,
+                                        child: AbsorbPointer(
+                                          absorbing: disableView,
+                                          child: Surface(
+                                            surfaceContext: chatController
+                                                .surfaceController
+                                                .contextFor(msg['surfaceId']),
+                                            actionDelegate: ChatActionDelegate(
+                                              onAction: (text) {
+                                                chatController
+                                                    .handleUserMessage(text);
+                                                WidgetsBinding.instance
+                                                    .addPostFrameCallback(
+                                                      (_) => _scrollToBottom(),
+                                                    );
+                                              },
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
+                                    ],
+                                    const SizedBox(height: 24),
                                   ],
-                                  const SizedBox(height: 24),
-                                ],
+                                );
+                              }
+                            } else if (chatController.status ==
+                                ChatStatus.providersDiscovered) {
+                              return _buildProviderCards(
+                                chatController.providers,
                               );
                             }
-                          } else if (chatController.status ==
-                              ChatStatus.providersDiscovered) {
-                            return _buildProviderCards(
-                              chatController.providers,
-                            );
-                          }
-                          return const SizedBox.shrink();
-                        },
+                            return const SizedBox.shrink();
+                          },
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                ChatInputBar(
-                  controller: _controller,
-                  focusNode: _focusNode,
-                  onVoicePressed: _showVoiceRecordingSheet,
-                  isLoading: chatController.status == ChatStatus.processing,
-                  onSend: () {
-                    if (_controller.text.trim().isNotEmpty) {
-                      chatController.handleUserMessage(_controller.text.trim());
-                      _controller.clear();
-                      FocusManager.instance.primaryFocus?.unfocus();
-                      WidgetsBinding.instance.addPostFrameCallback(
-                        (_) => _scrollToBottom(),
-                      );
-                    }
-                  },
-                ),
-              ],
-            ),
-          );
-        },
+                    ],
+                  ),
+                  ChatInputBar(
+                    controller: _controller,
+                    focusNode: _focusNode,
+                    onVoicePressed: _showVoiceRecordingSheet,
+                    isLoading: chatController.status == ChatStatus.processing,
+                    onSend: () {
+                      if (_controller.text.trim().isNotEmpty) {
+                        chatController.handleUserMessage(
+                          _controller.text.trim(),
+                        );
+                        _controller.clear();
+                        FocusManager.instance.primaryFocus?.unfocus();
+                        WidgetsBinding.instance.addPostFrameCallback(
+                          (_) => _scrollToBottom(),
+                        );
+                      }
+                    },
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

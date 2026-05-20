@@ -3,6 +3,7 @@ import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/models/booking_model.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:bulao_app/repo/booking_repo.dart';
+import 'package:bulao_app/view/provider_dashboard/widgets/provider_top_bar.dart';
 import 'package:bulao_app/view_model/services/session_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -40,65 +41,57 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
         }
 
         return Scaffold(
-          appBar: AppBar(
-            title: Text('Welcome, ${provider.name}'),
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.logout),
-                onPressed: () {
-                  session.clearSession();
-                  Navigator.pushReplacementNamed(
-                    context,
-                    RouteConstants.roleSelection,
-                  );
-                },
-              ),
-            ],
-          ),
-          body: StreamBuilder<List<BookingModel>>(
-            stream: _bookingRepo.getProviderBookingsStream(provider.uid),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              }
+          backgroundColor: AppColors.background,
+          body: SafeArea(
+            child: StreamBuilder<List<BookingModel>>(
+              stream: _bookingRepo.getProviderBookingsStream(provider.uid),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
 
-              final allBookings = snapshot.data ?? [];
+                final allBookings = snapshot.data ?? [];
 
-              final todaysBookings = allBookings
-                  .where(
-                    (b) =>
-                        _isToday(b.scheduledAt) &&
-                        (b.status == BookingStatus.confirmed ||
-                            b.status == BookingStatus.inProgress),
-                  )
-                  .toList();
+                final todaysBookings = allBookings
+                    .where(
+                      (b) =>
+                          _isToday(b.scheduledAt) &&
+                          (b.status == BookingStatus.confirmed ||
+                              b.status == BookingStatus.inProgress),
+                    )
+                    .toList();
 
-              final upcomingBookings = allBookings
-                  .where(
-                    (b) =>
-                        b.scheduledAt.isAfter(DateTime.now()) &&
-                        !_isToday(b.scheduledAt) &&
-                        b.status == BookingStatus.confirmed,
-                  )
-                  .toList();
+                final upcomingBookings = allBookings
+                    .where(
+                      (b) =>
+                          b.scheduledAt.isAfter(DateTime.now()) &&
+                          !_isToday(b.scheduledAt) &&
+                          b.status == BookingStatus.confirmed,
+                    )
+                    .toList();
 
-              final completedCount = allBookings
-                  .where((b) => b.status == BookingStatus.completed)
-                  .length;
+                final completedCount = allBookings
+                    .where((b) => b.status == BookingStatus.completed)
+                    .length;
 
-              return SingleChildScrollView(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildAvailabilitySummaryCard(context, provider),
-                    const SizedBox(height: 24),
-                    _buildQuickStats(
-                      provider.rating,
-                      provider.onTimeScore,
-                      completedCount,
-                      provider.cancellationRate,
-                    ),
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24.0,
+                    vertical: 16.0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const ProviderTopBar(),
+                      const SizedBox(height: 32),
+                      _buildAvailabilitySummaryCard(context, provider),
+                      const SizedBox(height: 24),
+                      _buildQuickStats(
+                        provider.rating,
+                        provider.onTimeScore,
+                        completedCount,
+                        provider.cancellationRate,
+                      ),
                     const SizedBox(height: 24),
                     _buildAllBookingsButton(context, allBookings),
                     const SizedBox(height: 32),
@@ -131,10 +124,11 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
               );
             },
           ),
-        );
-      },
-    );
-  }
+        ),
+      );
+    },
+  );
+}
 
   Widget _buildAvailabilitySummaryCard(
     BuildContext context,

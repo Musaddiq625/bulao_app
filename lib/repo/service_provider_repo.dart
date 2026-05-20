@@ -215,6 +215,24 @@ class ServiceProviderRepo {
     }
   }
 
+  /// Updates provider details like pricing, emergency status, and location
+  Future<void> updateProviderDetails(ServiceProviderModel provider) async {
+    debugPrint('Updating details for provider ${provider.uid}');
+    try {
+      await _firestore.collection(collectionPath).doc(provider.uid).update({
+        'emergency_available': provider.emergencyAvailable,
+        'base_price': provider.basePrice,
+        'hourly_rate': provider.hourlyRate,
+        'latitude': provider.latitude,
+        'longitude': provider.longitude,
+      });
+      debugPrint('Provider details updated successfully.');
+    } catch (e) {
+      debugPrint('Error updating provider details: $e');
+      rethrow;
+    }
+  }
+
   /// Deletes a service provider record from Firestore
   Future<void> deleteServiceProvider(String uid) async {
     debugPrint('Deleting service provider record $uid...');
