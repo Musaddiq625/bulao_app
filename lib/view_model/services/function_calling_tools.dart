@@ -9,6 +9,7 @@ import 'package:bulao_app/repo/dispute_repo.dart';
 import 'package:bulao_app/repo/service_provider_repo.dart';
 import 'package:bulao_app/view_model/services/session_controller.dart';
 import 'package:bulao_app/view_model/controllers/location_controller.dart';
+import 'package:bulao_app/view_model/controllers/chat_controller.dart';
 import 'package:bulao_app/view/used_dashboard/home/widgets/location_selection_sheet.dart';
 import 'package:bulao_app/main.dart';
 import 'package:firebase_ai/firebase_ai.dart';
@@ -253,6 +254,12 @@ class FunctionCallingTools {
     },
   );
 
+  static final triggerConfettiTool = FunctionDeclaration(
+    'trigger_confetti',
+    'Trigger a festive confetti burst animation on the chat screen to celebrate a successful booking completion. Call this immediately when a booking is successfully completed.',
+    parameters: {},
+  );
+
   /// Group all tools to pass to the GenerativeModel
   static List<Tool> get allTools => [
     Tool.functionDeclarations([
@@ -269,6 +276,7 @@ class FunctionCallingTools {
       checkBookingConflictsTool,
       switchBookingTool,
       recordSwitchFeedbackTool,
+      triggerConfettiTool,
     ]),
   ];
 
@@ -306,6 +314,7 @@ class FunctionCallingTools {
       case 'request_user_location': return 'requestUserLocationTool';
       case 'check_booking_conflicts': return 'checkBookingConflictsTool';
       case 'switch_booking': return 'switchBookingTool';
+      case 'trigger_confetti': return 'triggerConfettiTool';
       default: return functionName;
     }
   }
@@ -876,6 +885,20 @@ class FunctionCallingTools {
               'longitude': shiftLon,
               'category': category,
             },
+          };
+
+        case 'trigger_confetti':
+          final context = navigatorKey.currentContext;
+          if (context == null) {
+            return {
+              'status': 'error',
+              'message': 'Unable to trigger confetti: context not available.'
+            };
+          }
+          Provider.of<ChatController>(context, listen: false).triggerConfetti();
+          return {
+            'status': 'success',
+            'message': 'Confetti triggered successfully.'
           };
 
         default:

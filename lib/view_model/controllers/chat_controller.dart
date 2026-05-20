@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:genui/genui.dart';
 import 'package:json_schema_builder/json_schema_builder.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:confetti/confetti.dart';
 
 enum ChatStatus {
   initial,
@@ -16,9 +17,11 @@ enum ChatStatus {
 class ChatController extends ChangeNotifier {
   final _aiService = AiService();
   late SurfaceController surfaceController;
+  late final ConfettiController confettiController;
 
   ChatController() {
     _initSurfaceController();
+    confettiController = ConfettiController(duration: const Duration(seconds: 3));
   }
 
   void _initSurfaceController() {
@@ -649,8 +652,13 @@ class ChatController extends ChangeNotifier {
     return result;
   }
 
+  void triggerConfetti() {
+    confettiController.play();
+  }
+
   @override
   void dispose() {
+    confettiController.dispose();
     surfaceController.dispose();
     super.dispose();
   }

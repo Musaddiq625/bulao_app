@@ -17,6 +17,7 @@ import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:genui/genui.dart';
 import 'package:delightful_toast/delight_toast.dart';
 import 'package:delightful_toast/toast/components/toast_card.dart';
+import 'package:confetti/confetti.dart';
 
 class ChatView extends StatefulWidget {
   /// When true, the voice sheet opens automatically as soon as the view loads
@@ -412,6 +413,21 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                         );
                       }
                     },
+                  ),
+                  Align(
+                    alignment: Alignment.topCenter,
+                    child: ConfettiWidget(
+                      confettiController: chatController.confettiController,
+                      blastDirectionality: BlastDirectionality.explosive,
+                      shouldLoop: false,
+                      colors: const [
+                        Colors.green,
+                        Colors.blue,
+                        Colors.pink,
+                        Colors.orange,
+                        Colors.purple,
+                      ],
+                    ),
                   ),
                 ],
               ),
