@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:bulao_app/ai_activity/activity_controller.dart';
 import 'package:bulao_app/ai_activity/agent_activity_widget.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
@@ -34,12 +36,32 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
   final FocusNode _focusNode = FocusNode();
   int _lastMessageCount = 0;
+  bool _isVoiceRecording = false;
+  late final List<String> _suggestedPrompts;
 
   @override
   void initState() {
     super.initState();
+    _isVoiceRecording = widget.autoOpenVoice;
+    _suggestedPrompts = _generateInitialPrompts(5);
     _focusNode.addListener(_onFocusChange);
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+  }
+
+  List<String> _generateInitialPrompts(int count) {
+    const allPrompts = [
+      'Find a trusted cleaner nearby',
+      'Book a plumber for today',
+      'Schedule an electrician visit',
+      'Need urgent electrical help',
+    ];
+
+    final shuffled = List<String>.from(allPrompts)..shuffle(Random());
+    return shuffled.take(count).toList();
+  }
+
+  bool get _hasUserMessage {
+    return chatController.messages.any((msg) => msg['isUser'] == true);
   }
 
   void _onFocusChange() {
@@ -295,6 +317,16 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                                         AiResponseBubble(
                                           content: content,
                                           isTrace: isTrace,
+                                          autoPlay:
+                                              !isUser &&
+                                              msgIndex ==
+                                                  chatController
+                                                          .messages
+                                                          .length -
+                                                      1 &&
+                                              chatController.status !=
+                                                  ChatStatus.processing &&
+                                              !_isVoiceRecording,
                                         ),
                                         if (msg['surfaceId'] != null) ...[
                                           const SizedBox(height: 12),
@@ -341,12 +373,48 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                           ),
                         ),
                       ),
+                      if (!_hasUserMessage) ...[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: _suggestedPrompts.map((prompt) {
+                              return GestureDetector(
+                                onTap: () {
+                                  chatController.handleUserMessage(prompt);
+                                  WidgetsBinding.instance.addPostFrameCallback(
+                                    (_) => _scrollToBottom(),
+                                  );
+                                },
+                                child: Chip(
+                                  backgroundColor: const Color(0xFFF3F4F6),
+                                  label: Text(
+                                    prompt,
+                                    style: const TextStyle(
+                                      color: Colors.black87,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ],
                       ChatInputBar(
                         controller: _controller,
                         focusNode: _focusNode,
                         autoStartVoice: widget.autoOpenVoice,
                         isLoading:
                             chatController.status == ChatStatus.processing,
+                        onVoiceRecordingChanged: (isRecording) {
+                          if (_isVoiceRecording != isRecording) {
+                            setState(() {
+                              _isVoiceRecording = isRecording;
+                            });
+                          }
+                        },
                         onSend: () {
                           if (_controller.text.trim().isNotEmpty) {
                             chatController.handleUserMessage(

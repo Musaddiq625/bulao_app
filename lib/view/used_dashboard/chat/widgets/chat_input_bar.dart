@@ -21,6 +21,7 @@ class ChatInputBar extends StatefulWidget {
   final Function(String) onVoiceTranscribed;
   final bool isLoading;
   final bool autoStartVoice;
+  final ValueChanged<bool>? onVoiceRecordingChanged;
 
   const ChatInputBar({
     super.key,
@@ -30,6 +31,7 @@ class ChatInputBar extends StatefulWidget {
     required this.onVoiceTranscribed,
     required this.isLoading,
     this.autoStartVoice = false,
+    this.onVoiceRecordingChanged,
   });
 
   @override
@@ -79,6 +81,7 @@ class _ChatInputBarState extends State<ChatInputBar>
         _mode = _InputMode.voice;
         _voiceState = _VoiceState.starting;
       });
+      widget.onVoiceRecordingChanged?.call(true);
       await _startRecording();
     } else {
       _showPermissionDialog();
@@ -98,6 +101,7 @@ class _ChatInputBarState extends State<ChatInputBar>
 
       if (!mounted) return;
       setState(() => _voiceState = _VoiceState.recording);
+      widget.onVoiceRecordingChanged?.call(true);
 
       _amplitudeTimer = Timer.periodic(const Duration(milliseconds: 80), (
         _,
@@ -124,6 +128,7 @@ class _ChatInputBarState extends State<ChatInputBar>
         _mode = _InputMode.text;
         _amplitude = 0.1;
       });
+      widget.onVoiceRecordingChanged?.call(false);
     }
   }
 
@@ -152,6 +157,7 @@ class _ChatInputBarState extends State<ChatInputBar>
           _voiceState = _VoiceState.starting;
           _amplitude = 0.1;
         });
+        widget.onVoiceRecordingChanged?.call(false);
         if (text != null && text.trim().isNotEmpty) {
           widget.onVoiceTranscribed(text.trim());
         }
