@@ -33,66 +33,40 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final FocusNode _focusNode = FocusNode();
+  int _lastMessageCount = 0;
 
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_onScroll);
     _focusNode.addListener(_onFocusChange);
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
   }
 
   void _onFocusChange() {
     if (_focusNode.hasFocus) {
-      // Keyboard is appearing, scroll to bottom after a short delay
       Future.delayed(const Duration(milliseconds: 300), () {
         _scrollToBottom();
       });
     }
   }
 
-  bool _isAutoScrolling = false;
-  double _lastMaxScrollExtent = 0;
-
-  void _onScroll() {
-    if (!_isAutoScrolling) {
-      final currentMax = _scrollController.position.maxScrollExtent;
-      if (currentMax != _lastMaxScrollExtent &&
-          currentMax > _lastMaxScrollExtent) {
-        _lastMaxScrollExtent = currentMax;
-        _isAutoScrolling = true;
-        _scrollController
-            .animateTo(
-              currentMax,
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOut,
-            )
-            .then((_) => _isAutoScrolling = false);
-      }
-    }
+  bool get _isNearBottom {
+    if (!_scrollController.hasClients) return true;
+    final position = _scrollController.position;
+    return position.pixels >= position.maxScrollExtent - 80;
   }
 
-  void _scrollToBottom() {
-    if (_scrollController.hasClients) {
-      _lastMaxScrollExtent = _scrollController.position.maxScrollExtent;
+  void _scrollToBottom({bool animated = true}) {
+    if (!_scrollController.hasClients) return;
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    if (animated) {
       _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 300),
+        maxScroll,
+        duration: const Duration(milliseconds: 250),
         curve: Curves.easeOut,
       );
-
-      // Multiple attempts to catch genUI rendering
-      for (int i = 1; i <= 3; i++) {
-        Future.delayed(Duration(milliseconds: 300 * i), () {
-          if (_scrollController.hasClients) {
-            _scrollController.animateTo(
-              _scrollController.position.maxScrollExtent,
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOut,
-            );
-          }
-        });
-      }
+    } else {
+      _scrollController.jumpTo(maxScroll);
     }
   }
 
@@ -217,6 +191,18 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                 ToastUtils.show(context, errorMessage, isError: true);
               });
             }
+
+            final shouldAutoScroll =
+                chatController.messages.length != _lastMessageCount ||
+                (chatController.status == ChatStatus.processing &&
+                    _isNearBottom);
+            if (shouldAutoScroll) {
+              WidgetsBinding.instance.addPostFrameCallback(
+                (_) => _scrollToBottom(),
+              );
+            }
+            _lastMessageCount = chatController.messages.length;
+
             return SafeArea(
               child: Stack(
                 children: [
@@ -227,114 +213,132 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                           color: Theme.of(context).colorScheme.secondary,
                         ),
                       Expanded(
-                        child: ListView.builder(
-                          controller: _scrollController,
-                          padding: const EdgeInsets.only(
-                            left: 20,
-                            right: 20,
-                            top: 24,
-                            bottom: 24,
-                          ),
-                          itemCount:
-                              chatController.messages.length +
-                              (chatController.status ==
-                                      ChatStatus.providersDiscovered
-                                  ? 1
-                                  : 0) +
-                              1,
-                          itemBuilder: (context, index) {
-                            if (index == 0) {
-                              return const Padding(
-                                padding: EdgeInsets.only(bottom: 24),
-                                child: DateIndicator(),
+                        child: NotificationListener<SizeChangedLayoutNotification>(
+                          onNotification: (notification) {
+                            if (_isNearBottom) {
+                              WidgetsBinding.instance.addPostFrameCallback(
+                                (_) => _scrollToBottom(),
                               );
                             }
-                            final msgIndex = index - 1;
-
-                            if (msgIndex < chatController.messages.length) {
-                              final msg = chatController.messages[msgIndex];
-                              final isUser = msg['isUser'];
-                              final content = msg['text'];
-                              final isTrace = msg['isTrace'] ?? false;
-                              final disableView =
-                                  msgIndex !=
-                                  chatController.messages.length - 1;
-
-                              if (isUser) {
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 24),
-                                  child: UserMessageBubble(content: content),
-                                );
-                              } else {
-                                return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (msgIndex ==
-                                        chatController.messages.length - 1)
-                                      Consumer<AgentActivityController>(
-                                        builder:
-                                            (
-                                              context,
-                                              activityController,
-                                              child,
-                                            ) {
-                                              return Column(
-                                                children: [
-                                                  AgentActivityWidget(
-                                                    activities:
-                                                        activityController
-                                                            .activities,
-                                                  ),
-                                                ],
-                                              );
-                                            },
-                                      ),
-
-                                    const AiMessageHeader(
-                                      name: 'Bulao Agent',
-                                      time: 'Just now',
-                                    ),
-                                    const SizedBox(height: 12),
-                                    AiResponseBubble(
-                                      content: content,
-                                      isTrace: isTrace,
-                                    ),
-                                    if (msg['surfaceId'] != null) ...[
-                                      const SizedBox(height: 12),
-                                      Opacity(
-                                        opacity: disableView ? 0.3 : 1.0,
-                                        child: AbsorbPointer(
-                                          absorbing: disableView,
-                                          child: Surface(
-                                            surfaceContext: chatController
-                                                .surfaceController
-                                                .contextFor(msg['surfaceId']),
-                                            actionDelegate: ChatActionDelegate(
-                                              onAction: (text) {
-                                                chatController
-                                                    .handleUserMessage(text);
-                                                WidgetsBinding.instance
-                                                    .addPostFrameCallback(
-                                                      (_) => _scrollToBottom(),
-                                                    );
-                                              },
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                    const SizedBox(height: 24),
-                                  ],
+                            return false;
+                          },
+                          child: ListView.builder(
+                            controller: _scrollController,
+                            padding: const EdgeInsets.only(
+                              left: 20,
+                              right: 20,
+                              top: 24,
+                              bottom: 24,
+                            ),
+                            itemCount:
+                                chatController.messages.length +
+                                (chatController.status ==
+                                        ChatStatus.providersDiscovered
+                                    ? 1
+                                    : 0) +
+                                1,
+                            itemBuilder: (context, index) {
+                              if (index == 0) {
+                                return const Padding(
+                                  padding: EdgeInsets.only(bottom: 24),
+                                  child: DateIndicator(),
                                 );
                               }
-                            } else if (chatController.status ==
-                                ChatStatus.providersDiscovered) {
-                              return _buildProviderCards(
-                                chatController.providers,
-                              );
-                            }
-                            return const SizedBox.shrink();
-                          },
+                              final msgIndex = index - 1;
+
+                              if (msgIndex < chatController.messages.length) {
+                                final msg = chatController.messages[msgIndex];
+                                final isUser = msg['isUser'];
+                                final content = msg['text'];
+                                final isTrace = msg['isTrace'] ?? false;
+                                final disableView =
+                                    msgIndex !=
+                                    chatController.messages.length - 1;
+
+                                if (isUser) {
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 24),
+                                    child: UserMessageBubble(content: content),
+                                  );
+                                } else {
+                                  return SizeChangedLayoutNotifier(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        if (msgIndex ==
+                                            chatController.messages.length - 1)
+                                          Consumer<AgentActivityController>(
+                                            builder:
+                                                (
+                                                  context,
+                                                  activityController,
+                                                  child,
+                                                ) {
+                                                  return Column(
+                                                    children: [
+                                                      AgentActivityWidget(
+                                                        activities:
+                                                            activityController
+                                                                .activities,
+                                                      ),
+                                                    ],
+                                                  );
+                                                },
+                                          ),
+
+                                        const AiMessageHeader(
+                                          name: 'Bulao Agent',
+                                          time: 'Just now',
+                                        ),
+                                        const SizedBox(height: 12),
+                                        AiResponseBubble(
+                                          content: content,
+                                          isTrace: isTrace,
+                                        ),
+                                        if (msg['surfaceId'] != null) ...[
+                                          const SizedBox(height: 12),
+                                          Opacity(
+                                            opacity: disableView ? 0.3 : 1.0,
+                                            child: AbsorbPointer(
+                                              absorbing: disableView,
+                                              child: Surface(
+                                                surfaceContext: chatController
+                                                    .surfaceController
+                                                    .contextFor(
+                                                      msg['surfaceId'],
+                                                    ),
+                                                actionDelegate: ChatActionDelegate(
+                                                  onAction: (text) {
+                                                    chatController
+                                                        .handleUserMessage(
+                                                          text,
+                                                        );
+                                                    WidgetsBinding.instance
+                                                        .addPostFrameCallback(
+                                                          (_) =>
+                                                              _scrollToBottom(),
+                                                        );
+                                                  },
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                        const SizedBox(height: 24),
+                                      ],
+                                    ),
+                                  );
+                                }
+                              } else if (chatController.status ==
+                                  ChatStatus.providersDiscovered) {
+                                return _buildProviderCards(
+                                  chatController.providers,
+                                );
+                              }
+                              return const SizedBox.shrink();
+                            },
+                          ),
                         ),
                       ),
                       ChatInputBar(
