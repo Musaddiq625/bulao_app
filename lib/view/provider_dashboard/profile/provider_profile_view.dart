@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:bulao_app/utils/toast_utils.dart';
 
 class ProviderProfileView extends StatefulWidget {
   const ProviderProfileView({super.key});
@@ -30,9 +31,7 @@ class _ProviderProfileViewState extends State<ProviderProfileView> {
       await launchUrl(emailLaunchUri);
     } else {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not launch email app')),
-        );
+        ToastUtils.show(context, 'Could not launch email app', isError: true);
       }
     }
   }
@@ -41,9 +40,7 @@ class _ProviderProfileViewState extends State<ProviderProfileView> {
     final Uri uri = Uri.parse(url);
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not launch browser')),
-        );
+        ToastUtils.show(context, 'Could not launch browser', isError: true);
       }
     }
   }

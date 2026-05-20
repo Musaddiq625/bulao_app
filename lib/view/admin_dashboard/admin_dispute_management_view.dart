@@ -1,6 +1,7 @@
 import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/models/dispute_model.dart';
 import 'package:bulao_app/repo/dispute_repo.dart';
+import 'package:bulao_app/utils/toast_utils.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -368,17 +369,8 @@ class _AdminDisputeManagementViewState
   ) {
     return ListTile(
       onTap: () async {
-        await onAction();
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              content: Text('Action "$title" executed successfully.'),
-            ),
-          );
+          ToastUtils.show(context, 'Action "$title" executed successfully.');
         }
       },
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),

@@ -15,8 +15,7 @@ import 'package:bulao_app/view_model/controllers/chat_controller.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:genui/genui.dart';
-import 'package:delightful_toast/delight_toast.dart';
-import 'package:delightful_toast/toast/components/toast_card.dart';
+import 'package:bulao_app/utils/toast_utils.dart';
 import 'package:confetti/confetti.dart';
 
 class ChatView extends StatefulWidget {
@@ -254,24 +253,7 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
               final errorMessage = chatController.error ?? 'An error occurred';
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 chatController.clearError();
-                DelightToastBar(
-                  autoDismiss: true,
-                  builder: (context) => ToastCard(
-                    leading: const Icon(
-                      Icons.error_outline_rounded,
-                      color: Colors.redAccent,
-                      size: 28,
-                    ),
-                    title: Text(
-                      errorMessage,
-                      style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                        color: Colors.black87,
-                      ),
-                    ),
-                  ),
-                ).show(context);
+                ToastUtils.show(context, errorMessage, isError: true);
               });
             }
             return SafeArea(

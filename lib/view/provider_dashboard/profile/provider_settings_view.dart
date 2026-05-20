@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:bulao_app/view/provider_dashboard/profile/simple_map_picker_view.dart';
+import 'package:bulao_app/utils/toast_utils.dart';
 
 class ProviderSettingsView extends StatefulWidget {
   const ProviderSettingsView({super.key});
@@ -64,24 +65,16 @@ class _ProviderSettingsViewState extends State<ProviderSettingsView> {
           _longitude = position.longitude;
         });
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Location updated to current position'),
-            ),
-          );
+          ToastUtils.show(context, 'Location updated to current position');
         }
       } else {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Location permission denied')),
-          );
+          ToastUtils.show(context, 'Location permission denied', isError: true);
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error getting location: $e')));
+        ToastUtils.show(context, 'Error getting location: $e', isError: true);
       }
     } finally {
       setState(() => _isLocating = false);
@@ -107,9 +100,7 @@ class _ProviderSettingsViewState extends State<ProviderSettingsView> {
         _longitude = result.longitude;
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Location selected from map')),
-        );
+        ToastUtils.show(context, 'Location selected from map');
       }
     }
   }
@@ -125,9 +116,7 @@ class _ProviderSettingsViewState extends State<ProviderSettingsView> {
         longitude: _longitude,
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Settings saved successfully')),
-        );
+        ToastUtils.show(context, 'Settings saved successfully');
         Navigator.pop(context);
       }
     }

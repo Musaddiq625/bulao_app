@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'dart:ui';
+import 'package:bulao_app/utils/toast_utils.dart';
 
 class BookingView extends StatelessWidget {
   final Map<String, dynamic> args;
@@ -63,12 +64,7 @@ class _BookingViewViewState extends State<_BookingViewView> {
             }
 
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(errorMsg),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
+              ToastUtils.show(context, errorMsg, isError: true);
               bookingController.reset();
             });
           }

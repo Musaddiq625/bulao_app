@@ -2,6 +2,7 @@ import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:bulao_app/utils/toast_utils.dart';
 
 class AdminProviderMonitoringView extends StatefulWidget {
   const AdminProviderMonitoringView({super.key});
@@ -177,7 +178,7 @@ class _AdminProviderMonitoringViewState extends State<AdminProviderMonitoringVie
             title: Text(p.name),
             subtitle: Text(reason),
             trailing: TextButton(onPressed: () {
-               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Viewing ${p.name} details.')));
+               ToastUtils.show(context, 'Viewing ${p.name} details.');
             }, child: const Text('Review')),
           ),
         );

@@ -1,4 +1,5 @@
 import 'package:bulao_app/models/service_provider_model.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/view_model/services/ai_service.dart';
 import 'package:flutter/material.dart';
 import 'package:genui/genui.dart';
@@ -566,15 +567,32 @@ class ChatController extends ChangeNotifier {
 
       final responseStream = _aiService.sendMessageStream(processedText);
       String accumulatedText = "";
+      int lastHapticLength = 0;
+      DateTime lastHapticTime = DateTime.fromMillisecondsSinceEpoch(0);
 
       await for (final chunk in responseStream) {
         final chunkText = chunk.text;
         if (chunkText != null && chunkText.isNotEmpty) {
           accumulatedText += chunkText;
-          _messages[responseIndex]["text"] = _getCleanDisplayText(
-            accumulatedText,
-          );
+          final cleanDisplayText = _getCleanDisplayText(accumulatedText);
+          _messages[responseIndex]["text"] = cleanDisplayText;
           notifyListeners();
+
+          // Sync haptics to the text actually showing on UI
+          if (cleanDisplayText.length > lastHapticLength) {
+            final now = DateTime.now();
+            final timeDiff = now.difference(lastHapticTime).inMilliseconds;
+            final charDiff = cleanDisplayText.length - lastHapticLength;
+
+            // Trigger light haptic when:
+            // 1. Minimum 60ms has passed since last haptic (to prevent constant buzzing)
+            // AND (3+ characters have been added OR we ended on a space/punctuation boundary OR 120ms has passed)
+            if (timeDiff >= 60 && (charDiff >= 3 || cleanDisplayText.endsWith(' ') || cleanDisplayText.endsWith('.') || timeDiff >= 120)) {
+              HapticsUtils.lightImpact();
+              lastHapticTime = now;
+              lastHapticLength = cleanDisplayText.length;
+            }
+          }
         }
       }
 

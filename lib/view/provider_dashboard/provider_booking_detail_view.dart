@@ -7,6 +7,7 @@ import 'package:bulao_app/repo/user_repo.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:bulao_app/utils/toast_utils.dart';
 
 class ProviderBookingDetailView extends StatefulWidget {
   const ProviderBookingDetailView({super.key});
@@ -387,21 +388,10 @@ class _ProviderBookingDetailViewState extends State<ProviderBookingDetailView> {
                                     if (DateTime.now().isBefore(
                                       booking.scheduledAt,
                                     )) {
-                                      ScaffoldMessenger.of(
+                                      ToastUtils.show(
                                         context,
-                                      ).showSnackBar(
-                                        SnackBar(
-                                          content: const Text(
-                                            'Cannot start the job before the scheduled time.',
-                                          ),
-                                          backgroundColor: AppColors.error,
-                                          behavior: SnackBarBehavior.floating,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              10,
-                                            ),
-                                          ),
-                                        ),
+                                        'Cannot start the job before the scheduled time.',
+                                        isError: true,
                                       );
                                       return;
                                     }

@@ -3,6 +3,7 @@ import 'package:bulao_app/models/dispute_model.dart';
 import 'package:bulao_app/repo/dispute_repo.dart';
 import 'package:bulao_app/repo/user_repo.dart';
 import 'package:flutter/material.dart';
+import 'package:bulao_app/utils/toast_utils.dart';
 
 class ProviderDisputeResponseView extends StatefulWidget {
   const ProviderDisputeResponseView({super.key});
@@ -70,11 +71,7 @@ class _ProviderDisputeResponseViewState
                       await _disputeRepo.updateDisputeStatus(disputeId, DisputeStatus.underReview);
                       
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Response submitted. AI is reviewing.'),
-                          ),
-                        );
+                        ToastUtils.show(context, 'Response submitted. AI is reviewing.');
                         Navigator.pop(context);
                       }
                     },

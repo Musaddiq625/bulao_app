@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:bulao_app/utils/toast_utils.dart';
 
 import 'package:bulao_app/view_model/controllers/dispute_controller.dart';
 
@@ -51,9 +52,7 @@ class _ProfileViewState extends State<ProfileView> {
       await launchUrl(emailLaunchUri);
     } else {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not launch email app')),
-        );
+        ToastUtils.show(context, 'Could not launch email app', isError: true);
       }
     }
   }
@@ -62,9 +61,7 @@ class _ProfileViewState extends State<ProfileView> {
     final Uri uri = Uri.parse(url);
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not launch browser')),
-        );
+        ToastUtils.show(context, 'Could not launch browser', isError: true);
       }
     }
   }

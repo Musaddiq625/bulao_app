@@ -209,12 +209,21 @@ class _VoiceRecordingSheetState extends State<VoiceRecordingSheet>
           width: 200,
           child: AnimatedBuilder(
             animation: _orbController,
-            builder: (_, __) => CustomPaint(
-              painter: SiriOrbPainter(
-                amplitude: _amplitude,
-                phase: _orbController.value,
-              ),
-            ),
+            builder: (_, __) {
+              final sine =
+                  0.3 + math.sin(_orbController.value * math.pi * 2) * 0.2;
+              final displayAmplitude =
+                  (_state == _SheetState.recording || _amplitudeTimer != null)
+                  ? _amplitude
+                  : math.max(_amplitude, sine);
+
+              return CustomPaint(
+                painter: SiriOrbPainter(
+                  amplitude: displayAmplitude,
+                  phase: _orbController.value,
+                ),
+              );
+            },
           ),
         ),
 
@@ -267,8 +276,7 @@ class _VoiceRecordingSheetState extends State<VoiceRecordingSheet>
               animation: _orbController,
               builder: (_, __) => CustomPaint(
                 painter: SiriOrbPainter(
-                  amplitude:
-                      0.3 + math.sin(_orbController.value * math.pi * 2) * 0.2,
+                  amplitude: _amplitude,
                   phase: _orbController.value,
                 ),
               ),
