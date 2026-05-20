@@ -6,7 +6,7 @@ import 'package:bulao_app/view/used_dashboard/chat/widgets/ai_response_bubble.da
 import 'package:bulao_app/view/used_dashboard/chat/widgets/chat_input_bar.dart';
 import 'package:bulao_app/view/used_dashboard/chat/widgets/date_indicator.dart';
 import 'package:bulao_app/view/used_dashboard/chat/widgets/user_message_bubble.dart';
-import 'package:bulao_app/view/used_dashboard/chat/widgets/voice_recording_sheet.dart';
+import 'package:bulao_app/view/used_dashboard/chat/widgets/voice_recording_view.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:record/record.dart';
@@ -28,11 +28,13 @@ class ChatView extends StatefulWidget {
   State<ChatView> createState() => _ChatViewState();
 }
 
-class _ChatViewState extends State<ChatView> {
+class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
   late final chatController = Provider.of<ChatController>(context);
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final FocusNode _focusNode = FocusNode();
+
+  bool voiceEnabled = false;
 
   @override
   void initState() {
@@ -101,15 +103,30 @@ class _ChatViewState extends State<ChatView> {
 
   // ─── Auto-open logic (from Home button) ────────────────────────────────────
 
-  Future<void> _autoOpenVoice() async {
-    // Use record package's hasPermission() — triggers the real iOS AVAudioSession
-    // dialog so that microphone shows up in Settings.
+  // Future<void> _autoOpenVoice() async {
+  //   // Use record package's hasPermission() — triggers the real iOS AVAudioSession
+  //   // dialog so that microphone shows up in Settings.
+  //   final recorder = AudioRecorder();
+  //   try {
+  //     final hasPermission = await recorder.hasPermission();
+  //     if (!mounted) return;
+  //     if (hasPermission) {
+  //       _showVoiceRecordingSheet();
+  //     }
+  //     // If denied, stay on chat view silently — user can still type.
+  //   } finally {
+  //     await recorder.dispose();
+  //   }
+  // }
+
+  void onMicTap() async {
     final recorder = AudioRecorder();
     try {
       final hasPermission = await recorder.hasPermission();
       if (!mounted) return;
       if (hasPermission) {
-        _showVoiceRecordingSheet();
+        voiceEnabled = !voiceEnabled;
+        setState(() {});
       }
       // If denied, stay on chat view silently — user can still type.
     } finally {
@@ -119,19 +136,19 @@ class _ChatViewState extends State<ChatView> {
 
   // ─── Voice sheet (also called from mic button tap) ─────────────────────────
 
-  void _showVoiceRecordingSheet() {
-    final chatController = Provider.of<ChatController>(context, listen: false);
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => VoiceRecordingSheet(
-        onTranscribed: (text) {
-          chatController.handleUserMessage(text);
-        },
-      ),
-    );
-  }
+  // void _showVoiceRecordingSheet() {
+  //   final chatController = Provider.of<ChatController>(context, listen: false);
+  //   showModalBottomSheet(
+  //     context: context,
+  //     isScrollControlled: true,
+  //     backgroundColor: Colors.transparent,
+  //     builder: (_) => VoiceRecordingView(
+  //       onTranscribed: (text) {
+  //         chatController.handleUserMessage(text);
+  //       },
+  //     ),
+  //   );
+  // }
 
   // void _showModelSelectionSheet() {
   //   final chatController = Provider.of<ChatController>(context, listen: false);
@@ -361,6 +378,16 @@ class _ChatViewState extends State<ChatView> {
                                         ),
                                       ),
                                     ],
+                                    if (voiceEnabled)
+                                      VoiceRecordingView(
+                                        onTranscribed: (text) {
+                                          voiceEnabled = false;
+                                          setState(() {});
+                                          chatController.handleUserMessage(
+                                            text,
+                                          );
+                                        },
+                                      ),
                                     const SizedBox(height: 24),
                                   ],
                                 );
@@ -380,7 +407,8 @@ class _ChatViewState extends State<ChatView> {
                   ChatInputBar(
                     controller: _controller,
                     focusNode: _focusNode,
-                    onVoicePressed: _showVoiceRecordingSheet,
+                    onVoicePressed: onMicTap,
+                    isVoiceEnabled: voiceEnabled,
                     isLoading: chatController.status == ChatStatus.processing,
                     onSend: () {
                       if (_controller.text.trim().isNotEmpty) {
