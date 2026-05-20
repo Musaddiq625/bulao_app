@@ -65,6 +65,8 @@ class _AiResponseBubbleState extends State<AiResponseBubble> {
   void _toggleSpeak() {
     if (_isPlaying) {
       _ttsService.stop();
+      _isPlaying = false;
+      setState(() {});
     } else {
       _startSpeak();
     }
