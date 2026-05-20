@@ -79,55 +79,99 @@ sequenceDiagram
 
 ## 3. Data Architecture (ERD)
 The relationship between core entities in the Bulao ecosystem.
-
-```mermaid
 erDiagram
-    USER ||--o{ BOOKING : makes
-    USER {
+    users {
         string uid PK
         string name
+        string email
         string phone
+        string profile_image
         double latitude
         double longitude
+        double user_rating
     }
-    
-    SERVICE_PROVIDER ||--o{ BOOKING : accepts
-    SERVICE_PROVIDER {
+
+    service_providers {
         string uid PK
+        string user_id FK
         string name
-        double rating
-        double basePrice
-        list categories
-        list availability
-        double reliabilityScore
-    }
-    
-    BOOKING ||--o{ DISPUTE : generates
-    BOOKING {
-        string bookingId PK
-        string userId FK
-        string providerId FK
-        datetime scheduledAt
-        string status
-        double totalPrice
-    }
-    
-    DISPUTE {
-        string disputeId PK
-        string bookingId FK
-        string userId FK
-        string type
-        string status
+        string business_name
+        string phone
+        string email
+        string profile_image
         string description
+        list categories
+        list services
+        double rating
+        int total_reviews
+        double reliability_score
+        double on_time_score
+        double cancellation_rate
+        double base_price
+        double hourly_rate
+        boolean emergency_available
+        double latitude
+        double longitude
+        list skills
+        list availability
     }
-    
-    BOOKING ||--o{ FEEDBACK : triggers
-    FEEDBACK {
-        string userId FK
-        string reason
-        string explanation
+
+    bookings {
+        string booking_id PK
+        string user_id FK
+        string provider_id FK
+        string service_name
+        string description
+        timestamp scheduled_at
+        string address
+        double latitude
+        double longitude
+        double total_price
+        string status
+        boolean has_dispute
+        boolean support_transferred
+        timestamp created_at
+        timestamp completed_at
     }
-```
+
+    disputes {
+        string uid PK
+        string booking_id FK
+        string user_id FK
+        string provider_id FK
+        string raised_by
+        string type
+        string title
+        string description
+        string status
+        boolean support_transferred
+        string support_agent_id
+        double risk_score
+        string resolution
+        timestamp created_at
+        timestamp resolved_at
+    }
+
+    user_performance_history {
+        string doc_id PK
+        string user_id FK
+        string booking_id FK
+        string action
+        timestamp timestamp
+        map details
+    }
+
+    api {
+        string doc_id PK
+        string apiKey
+    }
+
+    users ||--o{ bookings : "places"
+    service_providers ||--o{ bookings : "fulfills"
+    bookings ||--o| disputes : "may trigger"
+    users ||--o{ disputes : "raises"
+    users ||--o{ user_performance_history : "generates"
+    bookings ||--o{ user_performance_history : "logs"
 
 ---
 
