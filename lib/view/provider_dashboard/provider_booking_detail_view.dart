@@ -18,7 +18,6 @@ class ProviderBookingDetailView extends StatefulWidget {
 
 class _ProviderBookingDetailViewState extends State<ProviderBookingDetailView> {
   final _bookingRepo = BookingRepo();
-  final _userRepo = UserRepo();
 
   Widget _buildTopBar(BuildContext context) {
     return Padding(
@@ -385,8 +384,12 @@ class _ProviderBookingDetailViewState extends State<ProviderBookingDetailView> {
                               Expanded(
                                 child: ElevatedButton(
                                   onPressed: () async {
-                                    if (DateTime.now().isBefore(booking.scheduledAt)) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
+                                    if (DateTime.now().isBefore(
+                                      booking.scheduledAt,
+                                    )) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
                                         SnackBar(
                                           content: const Text(
                                             'Cannot start the job before the scheduled time.',
@@ -394,7 +397,9 @@ class _ProviderBookingDetailViewState extends State<ProviderBookingDetailView> {
                                           backgroundColor: AppColors.error,
                                           behavior: SnackBarBehavior.floating,
                                           shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(10),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
                                           ),
                                         ),
                                       );

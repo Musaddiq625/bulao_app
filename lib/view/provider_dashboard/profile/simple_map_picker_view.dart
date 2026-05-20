@@ -22,10 +22,19 @@ class _SimpleMapPickerViewState extends State<SimpleMapPickerView> {
   }
 
   @override
+  void dispose() {
+    _mapController?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Pick Location', style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
+        title: Text(
+          'Pick Location',
+          style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+        ),
         backgroundColor: Colors.white,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
