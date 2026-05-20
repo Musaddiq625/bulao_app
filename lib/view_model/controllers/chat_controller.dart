@@ -607,8 +607,9 @@ class ChatController extends ChangeNotifier {
 
       _status = ChatStatus.initial;
       notifyListeners();
-    } catch (e) {
+    } catch (e, s) {
       debugPrint('Error in ChatController: $e');
+      debugPrint('Stack trace:\n$s');
       _messages[responseIndex]["text"] =
           "Sorry, I encountered an error while communicating with the AI. Please try again.";
       _error = e.toString();
