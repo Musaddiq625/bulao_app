@@ -2,6 +2,9 @@ import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/models/booking_model.dart';
 import 'package:bulao_app/models/dispute_model.dart';
+import 'package:bulao_app/cache/admin_cache.dart';
+import 'package:bulao_app/repo/user_repo.dart';
+import 'package:bulao_app/repo/service_provider_repo.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -15,6 +18,37 @@ class AdminDashboardView extends StatefulWidget {
 
 class _AdminDashboardViewState extends State<AdminDashboardView> {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  bool _isLoadingData = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAndCacheData();
+  }
+
+  Future<void> _loadAndCacheData() async {
+    try {
+      final users = await UserRepo().getAllUsers();
+      final providers = await ServiceProviderRepo().getServiceProviders();
+
+      final cache = AdminCache();
+      cache.clear();
+      for (var u in users) {
+        cache.users[u.uid] = u;
+      }
+      for (var p in providers) {
+        cache.serviceProviders[p.uid] = p;
+      }
+    } catch (e) {
+      debugPrint('Error caching admin data: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoadingData = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,24 +65,26 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildSystemOverview(),
-            const SizedBox(height: 24),
-            Text(
-              'Quick Actions',
-              style: Theme.of(context).textTheme.titleLarge,
+      body: _isLoadingData
+          ? const Center(child: CircularProgressIndicator())
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildSystemOverview(),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Quick Actions',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 12),
+                  _buildActionGrid(context),
+                  const SizedBox(height: 24),
+                  _buildAlertsSection(context),
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
-            _buildActionGrid(context),
-            const SizedBox(height: 24),
-            _buildAlertsSection(context),
-          ],
-        ),
-      ),
     );
   }
 
@@ -209,7 +245,10 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
             context,
             'Conflict Resolution',
             Icons.gavel_rounded,
-            () => Navigator.pushNamed(context, RouteConstants.adminDisputeManagement),
+            () => Navigator.pushNamed(
+              context,
+              RouteConstants.adminDisputeManagement,
+            ),
             iconColor: AppColors.accent,
             subtitle: 'Manage active disputes and complaints',
           ),
@@ -218,7 +257,10 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
             context,
             'Booking Oversight',
             Icons.receipt_long_rounded,
-            () => Navigator.pushNamed(context, RouteConstants.adminBookingOversight),
+            () => Navigator.pushNamed(
+              context,
+              RouteConstants.adminBookingOversight,
+            ),
             iconColor: Colors.orange,
             subtitle: 'Monitor booking lifecycle and logs',
           ),
@@ -263,7 +305,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
               ),
             )
           : null,
-      trailing: Icon(Icons.chevron_right_rounded, color: Colors.grey[300]),
+      trailing: Icon(Icons.chevron_right_rounded, color: Colors.grey),
     );
   }
 
@@ -316,11 +358,16 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
             if (escalations.isEmpty) {
               return Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 32,
+                  horizontal: 16,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.success.withValues(alpha: 0.02),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.success.withValues(alpha: 0.08)),
+                  border: Border.all(
+                    color: AppColors.success.withValues(alpha: 0.08),
+                  ),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,

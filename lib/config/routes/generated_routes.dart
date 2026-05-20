@@ -19,6 +19,7 @@ import 'package:bulao_app/view/admin_dashboard/admin_dashboard_view.dart';
 import 'package:bulao_app/view/admin_dashboard/admin_dispute_management_view.dart';
 import 'package:bulao_app/view/admin_dashboard/admin_provider_monitoring_view.dart';
 import 'package:bulao_app/view/admin_dashboard/admin_booking_oversight_view.dart';
+import 'package:bulao_app/view/admin_dashboard/admin_booking_detail_view.dart';
 import 'package:flutter/material.dart';
 
 Route<dynamic> onGenerateRoute(RouteSettings settings) {
@@ -66,6 +67,9 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
       return materialRoute(const AdminProviderMonitoringView());
     case RouteConstants.adminBookingOversight:
       return materialRoute(const AdminBookingOversightView());
+    case RouteConstants.adminBookingDetail:
+      final booking = settings.arguments as BookingModel;
+      return materialRoute(AdminBookingDetailView(booking: booking));
     default:
       return materialRoute(
         const Scaffold(body: Center(child: Text('Unknown Route'))),

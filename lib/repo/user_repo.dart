@@ -20,6 +20,20 @@ class UserRepo {
     }
   }
 
+  /// Fetch all users from Firestore
+  Future<List<UserModel>> getAllUsers() async {
+    try {
+      debugPrint('Fetching all users from Firestore');
+      final snapshot = await _firestore.collection(collectionPath).get();
+      return snapshot.docs
+          .map((doc) => UserModel.fromFirestore(doc))
+          .toList();
+    } catch (e) {
+      debugPrint('Error fetching all users: $e');
+      rethrow;
+    }
+  }
+
   /// Fetch user data from Firestore by UID
   Future<UserModel?> getUser(String uid) async {
     try {

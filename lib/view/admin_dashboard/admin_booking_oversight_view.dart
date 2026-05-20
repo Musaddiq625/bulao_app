@@ -1,5 +1,8 @@
+import 'package:bulao_app/cache/admin_cache.dart';
+import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/models/booking_model.dart';
+import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
@@ -7,7 +10,8 @@ class AdminBookingOversightView extends StatefulWidget {
   const AdminBookingOversightView({super.key});
 
   @override
-  State<AdminBookingOversightView> createState() => _AdminBookingOversightViewState();
+  State<AdminBookingOversightView> createState() =>
+      _AdminBookingOversightViewState();
 }
 
 class _AdminBookingOversightViewState extends State<AdminBookingOversightView> {
@@ -16,20 +20,20 @@ class _AdminBookingOversightViewState extends State<AdminBookingOversightView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Booking Oversight')),
+      appBar: AppBar(title: const Text('Booking Oversight'), centerTitle: true),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             Text(
               'Active Booking Timelines',
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 12),
             StreamBuilder<QuerySnapshot>(
-              stream: _firestore.collection('bookings')
+              stream: _firestore
+                  .collection('bookings')
                   .orderBy('created_at', descending: true)
                   .limit(10)
                   .snapshots(),
@@ -47,11 +51,13 @@ class _AdminBookingOversightViewState extends State<AdminBookingOversightView> {
 
                 return Column(
                   children: docs.map((doc) {
-                    final booking = BookingModel.fromFirestore(doc as DocumentSnapshot<Map<String, dynamic>>);
+                    final booking = BookingModel.fromFirestore(
+                      doc as DocumentSnapshot<Map<String, dynamic>>,
+                    );
                     return _buildRealBookingTimeline(context, booking);
                   }).toList(),
                 );
-              }
+              },
             ),
           ],
         ),
@@ -61,8 +67,15 @@ class _AdminBookingOversightViewState extends State<AdminBookingOversightView> {
 
   Widget _buildRealBookingTimeline(BuildContext context, BookingModel booking) {
     int currentStep = 0;
-    bool isAlert = booking.status == BookingStatus.cancelled || booking.status == BookingStatus.disputed;
-    List<String> timeline = ['Created', 'Confirmed', 'In Progress', 'Completed'];
+    bool isAlert =
+        booking.status == BookingStatus.cancelled ||
+        booking.status == BookingStatus.disputed;
+    List<String> timeline = [
+      'Created',
+      'Confirmed',
+      'In Progress',
+      'Completed',
+    ];
 
     switch (booking.status) {
       case BookingStatus.pending:
@@ -89,13 +102,24 @@ class _AdminBookingOversightViewState extends State<AdminBookingOversightView> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
-      child: _buildBookingTimelineCard(
-        context,
-        bookingId: '#${booking.bookingId.substring(0, 5)}',
-        status: booking.status.name.toUpperCase(),
-        timeline: timeline,
-        currentStep: currentStep,
-        isAlert: isAlert,
+      child: GestureDetector(
+        onTap: () {
+          Navigator.pushNamed(
+            context,
+            RouteConstants.adminBookingDetail,
+            arguments: booking,
+          );
+        },
+        child: _buildBookingTimelineCard(
+          context,
+          bookingId: '#${booking.bookingId.substring(0, 5)}',
+          status: booking.status.name.toUpperCase(),
+          timeline: timeline,
+          currentStep: currentStep,
+          isAlert: isAlert,
+          createdAt: booking.scheduledAt,
+          providerId: booking.providerId,
+        ),
       ),
     );
   }
@@ -107,8 +131,40 @@ class _AdminBookingOversightViewState extends State<AdminBookingOversightView> {
     required List<String> timeline,
     required int currentStep,
     bool isAlert = false,
+    required DateTime createdAt,
+    required String providerId,
   }) {
-    return Card(
+    String date = '${createdAt.day}/${createdAt.month}/${createdAt.year}';
+    int hour = createdAt.hour;
+    String period = 'AM';
+
+    if (hour >= 12) {
+      period = 'PM';
+      if (hour > 12) {
+        hour = hour - 12;
+      }
+    } else if (hour == 0) {
+      hour = 12;
+    }
+
+    String minute = createdAt.minute.toString().padLeft(2, '0');
+    String time = '$hour:$minute $period';
+    String dateAndTime = '$date - $time';
+
+    final cache = AdminCache();
+    final provider = cache.serviceProviders[providerId];
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -119,6 +175,21 @@ class _AdminBookingOversightViewState extends State<AdminBookingOversightView> {
               children: [
                 Text(
                   'Booking $bookingId',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: Colors.grey),
+              ],
+            ),
+            Text('Scheduled at: $dateAndTime'),
+            // const Divider(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Provider: ${provider?.name ?? 'N/A'}',
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,

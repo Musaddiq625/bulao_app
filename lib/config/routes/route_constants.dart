@@ -24,4 +24,5 @@ abstract class RouteConstants {
   static const String adminDisputeManagement = '/admin-dispute-management';
   static const String adminProviderMonitoring = '/admin-provider-monitoring';
   static const String adminBookingOversight = '/admin-booking-oversight';
+  static const String adminBookingDetail = '/admin-booking-detail';
 }
