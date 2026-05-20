@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:bulao_app/ai_activity/activity_controller.dart';
 import 'package:bulao_app/ai_activity/agent_activity_widget.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
@@ -6,15 +8,16 @@ import 'package:bulao_app/view/used_dashboard/chat/widgets/ai_response_bubble.da
 import 'package:bulao_app/view/used_dashboard/chat/widgets/chat_input_bar.dart';
 import 'package:bulao_app/view/used_dashboard/chat/widgets/date_indicator.dart';
 import 'package:bulao_app/view/used_dashboard/chat/widgets/user_message_bubble.dart';
-import 'package:bulao_app/view/used_dashboard/chat/widgets/voice_recording_view.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:record/record.dart';
 import 'package:provider/provider.dart';
 import 'package:bulao_app/view_model/controllers/chat_controller.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:genui/genui.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
+import 'package:bulao_app/utils/toast_utils.dart';
+import 'package:confetti/confetti.dart';
 
 class ChatView extends StatefulWidget {
   /// When true, the voice sheet opens automatically as soon as the view loads
@@ -33,122 +36,64 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final FocusNode _focusNode = FocusNode();
-
-  bool voiceEnabled = false;
+  final ChatInputBarController _chatInputBarController =
+      ChatInputBarController();
+  int _lastMessageCount = 0;
+  bool _isVoiceRecording = false;
+  late final List<String> _suggestedPrompts;
 
   @override
   void initState() {
     super.initState();
-    if (widget.autoOpenVoice) {
-      // WidgetsBinding.instance.addPostFrameCallback((_) => _autoOpenVoice());
-    }
-    _scrollController.addListener(_onScroll);
+    _isVoiceRecording = widget.autoOpenVoice;
+    _suggestedPrompts = _generateInitialPrompts(5);
     _focusNode.addListener(_onFocusChange);
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
   }
 
+  List<String> _generateInitialPrompts(int count) {
+    const allPrompts = [
+      'Find a trusted cleaner nearby',
+      'Book a plumber for today',
+      'Schedule an electrician visit',
+      'Need urgent electrical help',
+    ];
+
+    final shuffled = List<String>.from(allPrompts)..shuffle(Random());
+    return shuffled.take(count).toList();
+  }
+
+  bool get _hasUserMessage {
+    return chatController.messages.any((msg) => msg['isUser'] == true);
+  }
+
   void _onFocusChange() {
     if (_focusNode.hasFocus) {
-      // Keyboard is appearing, scroll to bottom after a short delay
       Future.delayed(const Duration(milliseconds: 300), () {
         _scrollToBottom();
       });
     }
   }
 
-  bool _isAutoScrolling = false;
-  double _lastMaxScrollExtent = 0;
-
-  void _onScroll() {
-    if (!_isAutoScrolling) {
-      final currentMax = _scrollController.position.maxScrollExtent;
-      if (currentMax != _lastMaxScrollExtent &&
-          currentMax > _lastMaxScrollExtent) {
-        _lastMaxScrollExtent = currentMax;
-        _isAutoScrolling = true;
-        _scrollController
-            .animateTo(
-              currentMax,
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOut,
-            )
-            .then((_) => _isAutoScrolling = false);
-      }
-    }
+  bool get _isNearBottom {
+    if (!_scrollController.hasClients) return true;
+    final position = _scrollController.position;
+    return position.pixels >= position.maxScrollExtent - 80;
   }
 
-  void _scrollToBottom() {
-    if (_scrollController.hasClients) {
-      _lastMaxScrollExtent = _scrollController.position.maxScrollExtent;
+  void _scrollToBottom({bool animated = true}) {
+    if (!_scrollController.hasClients) return;
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    if (animated) {
       _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 300),
+        maxScroll,
+        duration: const Duration(milliseconds: 250),
         curve: Curves.easeOut,
       );
-
-      // Multiple attempts to catch genUI rendering
-      for (int i = 1; i <= 3; i++) {
-        Future.delayed(Duration(milliseconds: 300 * i), () {
-          if (_scrollController.hasClients) {
-            _scrollController.animateTo(
-              _scrollController.position.maxScrollExtent,
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOut,
-            );
-          }
-        });
-      }
+    } else {
+      _scrollController.jumpTo(maxScroll);
     }
   }
-
-  // ─── Auto-open logic (from Home button) ────────────────────────────────────
-
-  // Future<void> _autoOpenVoice() async {
-  //   // Use record package's hasPermission() — triggers the real iOS AVAudioSession
-  //   // dialog so that microphone shows up in Settings.
-  //   final recorder = AudioRecorder();
-  //   try {
-  //     final hasPermission = await recorder.hasPermission();
-  //     if (!mounted) return;
-  //     if (hasPermission) {
-  //       _showVoiceRecordingSheet();
-  //     }
-  //     // If denied, stay on chat view silently — user can still type.
-  //   } finally {
-  //     await recorder.dispose();
-  //   }
-  // }
-
-  void onMicTap() async {
-    final recorder = AudioRecorder();
-    try {
-      final hasPermission = await recorder.hasPermission();
-      if (!mounted) return;
-      if (hasPermission) {
-        voiceEnabled = !voiceEnabled;
-        setState(() {});
-      }
-      // If denied, stay on chat view silently — user can still type.
-    } finally {
-      await recorder.dispose();
-    }
-  }
-
-  // ─── Voice sheet (also called from mic button tap) ─────────────────────────
-
-  // void _showVoiceRecordingSheet() {
-  //   final chatController = Provider.of<ChatController>(context, listen: false);
-  //   showModalBottomSheet(
-  //     context: context,
-  //     isScrollControlled: true,
-  //     backgroundColor: Colors.transparent,
-  //     builder: (_) => VoiceRecordingView(
-  //       onTranscribed: (text) {
-  //         chatController.handleUserMessage(text);
-  //       },
-  //     ),
-  //   );
-  // }
 
   // void _showModelSelectionSheet() {
   //   final chatController = Provider.of<ChatController>(context, listen: false);
@@ -218,7 +163,10 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
           elevation: 0,
           scrolledUnderElevation: 0,
           leading: IconButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () {
+              HapticsUtils.lightImpact();
+              Navigator.pop(context);
+            },
             icon: const Icon(
               Icons.arrow_back_ios_new,
               size: 20,
@@ -263,15 +211,26 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
         ),
         body: Consumer<ChatController>(
           builder: (context, chatController, child) {
-            if (chatController.status == ChatStatus.failure) {
+            if (chatController.status == ChatStatus.failure &&
+                chatController.error != null) {
+              final errorMessage = chatController.error ?? 'An error occurred';
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(chatController.error ?? 'An error occurred'),
-                  ),
-                );
+                chatController.clearError();
+                ToastUtils.show(context, errorMessage, isError: true);
               });
             }
+
+            final shouldAutoScroll =
+                chatController.messages.length != _lastMessageCount ||
+                (chatController.status == ChatStatus.processing &&
+                    _isNearBottom);
+            if (shouldAutoScroll) {
+              WidgetsBinding.instance.addPostFrameCallback(
+                (_) => _scrollToBottom(),
+              );
+            }
+            _lastMessageCount = chatController.messages.length;
+
             return SafeArea(
               child: Stack(
                 children: [
@@ -282,146 +241,227 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                           color: Theme.of(context).colorScheme.secondary,
                         ),
                       Expanded(
-                        child: ListView.builder(
-                          controller: _scrollController,
-                          padding: const EdgeInsets.only(
-                            left: 20,
-                            right: 20,
-                            top: 24,
-                            bottom: 120,
-                          ),
-                          itemCount:
-                              chatController.messages.length +
-                              (chatController.status ==
-                                      ChatStatus.providersDiscovered
-                                  ? 1
-                                  : 0) +
-                              1,
-                          itemBuilder: (context, index) {
-                            if (index == 0) {
-                              return const Padding(
-                                padding: EdgeInsets.only(bottom: 24),
-                                child: DateIndicator(),
+                        child: NotificationListener<SizeChangedLayoutNotification>(
+                          onNotification: (notification) {
+                            if (_isNearBottom) {
+                              WidgetsBinding.instance.addPostFrameCallback(
+                                (_) => _scrollToBottom(),
                               );
                             }
-                            final msgIndex = index - 1;
-
-                            if (msgIndex < chatController.messages.length) {
-                              final msg = chatController.messages[msgIndex];
-                              final isUser = msg['isUser'];
-                              final content = msg['text'];
-                              final isTrace = msg['isTrace'] ?? false;
-                              final disableView =
-                                  msgIndex !=
-                                  chatController.messages.length - 1;
-
-                              if (isUser) {
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 24),
-                                  child: UserMessageBubble(content: content),
-                                );
-                              } else {
-                                return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (msgIndex ==
-                                        chatController.messages.length - 1)
-                                      Consumer<AgentActivityController>(
-                                        builder:
-                                            (
-                                              context,
-                                              activityController,
-                                              child,
-                                            ) {
-                                              return Column(
-                                                children: [
-                                                  AgentActivityWidget(
-                                                    activities:
-                                                        activityController
-                                                            .activities,
-                                                  ),
-                                                ],
-                                              );
-                                            },
-                                      ),
-
-                                    const AiMessageHeader(
-                                      name: 'Bulao Agent',
-                                      time: 'Just now',
-                                    ),
-                                    const SizedBox(height: 12),
-                                    AiResponseBubble(
-                                      content: content,
-                                      isTrace: isTrace,
-                                    ),
-                                    if (msg['surfaceId'] != null) ...[
-                                      const SizedBox(height: 12),
-                                      Opacity(
-                                        opacity: disableView ? 0.3 : 1.0,
-                                        child: AbsorbPointer(
-                                          absorbing: disableView,
-                                          child: Surface(
-                                            surfaceContext: chatController
-                                                .surfaceController
-                                                .contextFor(msg['surfaceId']),
-                                            actionDelegate: ChatActionDelegate(
-                                              onAction: (text) {
-                                                chatController
-                                                    .handleUserMessage(text);
-                                                WidgetsBinding.instance
-                                                    .addPostFrameCallback(
-                                                      (_) => _scrollToBottom(),
-                                                    );
-                                              },
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                    if (voiceEnabled)
-                                      VoiceRecordingView(
-                                        onTranscribed: (text) {
-                                          voiceEnabled = false;
-                                          setState(() {});
-                                          chatController.handleUserMessage(
-                                            text,
-                                          );
-                                        },
-                                      ),
-                                    const SizedBox(height: 24),
-                                  ],
+                            return false;
+                          },
+                          child: ListView.builder(
+                            controller: _scrollController,
+                            padding: const EdgeInsets.only(
+                              left: 20,
+                              right: 20,
+                              top: 24,
+                              bottom: 24,
+                            ),
+                            itemCount:
+                                chatController.messages.length +
+                                (chatController.status ==
+                                        ChatStatus.providersDiscovered
+                                    ? 1
+                                    : 0) +
+                                1,
+                            itemBuilder: (context, index) {
+                              if (index == 0) {
+                                return const Padding(
+                                  padding: EdgeInsets.only(bottom: 24),
+                                  child: DateIndicator(),
                                 );
                               }
-                            } else if (chatController.status ==
-                                ChatStatus.providersDiscovered) {
-                              return _buildProviderCards(
-                                chatController.providers,
-                              );
-                            }
-                            return const SizedBox.shrink();
-                          },
+                              final msgIndex = index - 1;
+
+                              if (msgIndex < chatController.messages.length) {
+                                final msg = chatController.messages[msgIndex];
+                                final isUser = msg['isUser'];
+                                final content = msg['text'];
+                                final isTrace = msg['isTrace'] ?? false;
+                                final disableView =
+                                    msgIndex !=
+                                    chatController.messages.length - 1;
+
+                                if (isUser) {
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 24),
+                                    child: UserMessageBubble(content: content),
+                                  );
+                                } else {
+                                  return SizeChangedLayoutNotifier(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        if (msgIndex ==
+                                            chatController.messages.length - 1)
+                                          Consumer<AgentActivityController>(
+                                            builder:
+                                                (
+                                                  context,
+                                                  activityController,
+                                                  child,
+                                                ) {
+                                                  return Column(
+                                                    children: [
+                                                      AgentActivityWidget(
+                                                        activities:
+                                                            activityController
+                                                                .activities,
+                                                      ),
+                                                    ],
+                                                  );
+                                                },
+                                          ),
+
+                                        const AiMessageHeader(
+                                          name: 'Bulao Agent',
+                                          time: 'Just now',
+                                        ),
+                                        const SizedBox(height: 12),
+                                        AiResponseBubble(
+                                          content: content,
+                                          isTrace: isTrace,
+                                          autoPlay:
+                                              !isUser &&
+                                              msgIndex ==
+                                                  chatController
+                                                          .messages
+                                                          .length -
+                                                      1 &&
+                                              chatController.status !=
+                                                  ChatStatus.processing &&
+                                              !_isVoiceRecording,
+                                        ),
+                                        if (msg['surfaceId'] != null) ...[
+                                          const SizedBox(height: 12),
+                                          Opacity(
+                                            opacity: disableView ? 0.3 : 1.0,
+                                            child: AbsorbPointer(
+                                              absorbing: disableView,
+                                              child: Surface(
+                                                surfaceContext: chatController
+                                                    .surfaceController
+                                                    .contextFor(
+                                                      msg['surfaceId'],
+                                                    ),
+                                                actionDelegate: ChatActionDelegate(
+                                                  onAction: (text) {
+                                                    chatController
+                                                        .handleUserMessage(
+                                                          text,
+                                                        );
+                                                    WidgetsBinding.instance
+                                                        .addPostFrameCallback(
+                                                          (_) =>
+                                                              _scrollToBottom(),
+                                                        );
+                                                  },
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                        const SizedBox(height: 24),
+                                      ],
+                                    ),
+                                  );
+                                }
+                              } else if (chatController.status ==
+                                  ChatStatus.providersDiscovered) {
+                                return _buildProviderCards(
+                                  chatController.providers,
+                                );
+                              }
+                              return const SizedBox.shrink();
+                            },
+                          ),
                         ),
+                      ),
+                      if (!_hasUserMessage) ...[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: _suggestedPrompts.map((prompt) {
+                              return GestureDetector(
+                                onTap: () {
+                                  HapticsUtils.selectionClick();
+                                  if (_isVoiceRecording) {
+                                    _chatInputBarController.stopRecording();
+                                  }
+                                  chatController.handleUserMessage(prompt);
+                                  WidgetsBinding.instance.addPostFrameCallback(
+                                    (_) => _scrollToBottom(),
+                                  );
+                                },
+                                child: Chip(
+                                  backgroundColor: const Color(0xFFF3F4F6),
+                                  label: Text(
+                                    prompt,
+                                    style: const TextStyle(
+                                      color: Colors.black87,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ],
+                      ChatInputBar(
+                        textController: _controller,
+                        focusNode: _focusNode,
+                        controller: _chatInputBarController,
+                        autoStartVoice: widget.autoOpenVoice,
+                        isLoading:
+                            chatController.status == ChatStatus.processing,
+                        onVoiceRecordingChanged: (isRecording) {
+                          if (_isVoiceRecording != isRecording) {
+                            setState(() {
+                              _isVoiceRecording = isRecording;
+                            });
+                          }
+                        },
+                        onSend: () {
+                          if (_controller.text.trim().isNotEmpty) {
+                            HapticsUtils.mediumImpact();
+                            chatController.handleUserMessage(
+                              _controller.text.trim(),
+                            );
+                            _controller.clear();
+                            FocusManager.instance.primaryFocus?.unfocus();
+                            WidgetsBinding.instance.addPostFrameCallback(
+                              (_) => _scrollToBottom(),
+                            );
+                          }
+                        },
+                        onVoiceTranscribed: (text) {
+                          chatController.handleUserMessage(text);
+                          WidgetsBinding.instance.addPostFrameCallback(
+                            (_) => _scrollToBottom(),
+                          );
+                        },
                       ),
                     ],
                   ),
-                  ChatInputBar(
-                    controller: _controller,
-                    focusNode: _focusNode,
-                    onVoicePressed: onMicTap,
-                    isVoiceEnabled: voiceEnabled,
-                    isLoading: chatController.status == ChatStatus.processing,
-                    onSend: () {
-                      if (_controller.text.trim().isNotEmpty) {
-                        chatController.handleUserMessage(
-                          _controller.text.trim(),
-                        );
-                        _controller.clear();
-                        FocusManager.instance.primaryFocus?.unfocus();
-                        WidgetsBinding.instance.addPostFrameCallback(
-                          (_) => _scrollToBottom(),
-                        );
-                      }
-                    },
+                  Align(
+                    alignment: Alignment.topCenter,
+                    child: ConfettiWidget(
+                      confettiController: chatController.confettiController,
+                      blastDirectionality: BlastDirectionality.explosive,
+                      shouldLoop: false,
+                      colors: const [
+                        Colors.green,
+                        Colors.blue,
+                        Colors.pink,
+                        Colors.orange,
+                        Colors.purple,
+                      ],
+                    ),
                   ),
                 ],
               ),

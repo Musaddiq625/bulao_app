@@ -1,4 +1,5 @@
 import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:bulao_app/view_model/services/session_controller.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +9,8 @@ class ProviderAvailabilityView extends StatefulWidget {
   const ProviderAvailabilityView({super.key});
 
   @override
-  State<ProviderAvailabilityView> createState() => _ProviderAvailabilityViewState();
+  State<ProviderAvailabilityView> createState() =>
+      _ProviderAvailabilityViewState();
 }
 
 class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
@@ -25,9 +27,7 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Weekly Availability'),
-      ),
+      appBar: AppBar(title: const Text('My Weekly Availability')),
       body: Consumer<SessionController>(
         builder: (context, session, child) {
           final provider = session.providerModel;
@@ -77,7 +77,9 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                 const SizedBox(height: 24),
                 Card(
                   elevation: 2,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: Column(
@@ -88,15 +90,16 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                           children: [
                             Text(
                               'Weekly Schedule',
-                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.bold),
                             ),
                             if (session.isLoading)
                               const SizedBox(
                                 width: 20,
                                 height: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               ),
                           ],
                         ),
@@ -105,19 +108,24 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: _daysOfWeek.length,
-                          separatorBuilder: (context, index) => const Divider(height: 1),
+                          separatorBuilder: (context, index) =>
+                              const Divider(height: 1),
                           itemBuilder: (context, index) {
                             final day = _daysOfWeek[index];
                             final slotIndex = provider.availability.indexWhere(
                               (s) => s['day'] == day,
                             );
                             final isAvailable = slotIndex != -1;
-                            final slot = isAvailable ? provider.availability[slotIndex] : null;
+                            final slot = isAvailable
+                                ? provider.availability[slotIndex]
+                                : null;
                             final fromTime = slot?['from'] ?? '09:00';
                             final toTime = slot?['to'] ?? '17:00';
 
                             return Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12.0),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 12.0,
+                              ),
                               child: Row(
                                 children: [
                                   Expanded(
@@ -127,7 +135,9 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                                       style: TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
-                                        color: isAvailable ? Colors.black87 : Colors.grey[500],
+                                        color: isAvailable
+                                            ? Colors.black87
+                                            : Colors.grey[500],
                                       ),
                                     ),
                                   ),
@@ -135,30 +145,40 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                                     flex: 5,
                                     child: isAvailable
                                         ? InkWell(
-                                            onTap: () => _editTimeSlot(
-                                              context,
-                                              session,
-                                              provider,
-                                              day,
-                                              fromTime,
-                                              toTime,
+                                            onTap: () {
+                                              HapticsUtils.lightImpact();
+                                              _editTimeSlot(
+                                                context,
+                                                session,
+                                                provider,
+                                                day,
+                                                fromTime,
+                                                toTime,
+                                              );
+                                            },
+                                            borderRadius: BorderRadius.circular(
+                                              8,
                                             ),
-                                            borderRadius: BorderRadius.circular(8),
                                             child: Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                horizontal: 10,
-                                                vertical: 8,
-                                              ),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 10,
+                                                    vertical: 8,
+                                                  ),
                                               decoration: BoxDecoration(
                                                 border: Border.all(
-                                                  color: AppColors.accent.withValues(alpha: 0.3),
+                                                  color: AppColors.accent
+                                                      .withValues(alpha: 0.3),
                                                 ),
-                                                borderRadius: BorderRadius.circular(8),
-                                                color: AppColors.accent.withValues(alpha: 0.05),
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                                color: AppColors.accent
+                                                    .withValues(alpha: 0.05),
                                               ),
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
-                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
                                                 children: [
                                                   Icon(
                                                     Icons.access_time_rounded,
@@ -170,7 +190,8 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                                                     '${_formatTimeStr12h(fromTime)} - ${_formatTimeStr12h(toTime)}',
                                                     style: TextStyle(
                                                       fontSize: 13,
-                                                      fontWeight: FontWeight.w500,
+                                                      fontWeight:
+                                                          FontWeight.w500,
                                                       color: AppColors.accent,
                                                     ),
                                                   ),
@@ -196,6 +217,7 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                                     value: isAvailable,
                                     activeTrackColor: AppColors.accent,
                                     onChanged: (bool val) {
+                                      HapticsUtils.selectionClick();
                                       _toggleAvailability(
                                         context,
                                         session,
@@ -233,13 +255,11 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
     String defaultFrom,
     String defaultTo,
   ) async {
-    final newAvailability = List<Map<String, dynamic>>.from(provider.availability);
+    final newAvailability = List<Map<String, dynamic>>.from(
+      provider.availability,
+    );
     if (enable) {
-      newAvailability.add({
-        'day': day,
-        'from': defaultFrom,
-        'to': defaultTo,
-      });
+      newAvailability.add({'day': day, 'from': defaultFrom, 'to': defaultTo});
     } else {
       newAvailability.removeWhere((element) => element['day'] == day);
     }
@@ -280,15 +300,23 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
             final toStr = _formatTimeOfDay(toTod);
 
             return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              title: Text('Edit Hours - $day', style: const TextStyle(fontWeight: FontWeight.bold)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              title: Text(
+                'Edit Hours - $day',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   ListTile(
                     title: const Text('Start Time'),
                     trailing: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         border: Border.all(color: Colors.grey.shade300),
                         borderRadius: BorderRadius.circular(8),
@@ -305,10 +333,11 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                         builder: (context, child) {
                           return Theme(
                             data: Theme.of(context).copyWith(
-                              colorScheme: Theme.of(context).colorScheme.copyWith(
-                                primary: AppColors.accent,
-                                onPrimary: Colors.white,
-                              ),
+                              colorScheme: Theme.of(context).colorScheme
+                                  .copyWith(
+                                    primary: AppColors.accent,
+                                    onPrimary: Colors.white,
+                                  ),
                             ),
                             child: child!,
                           );
@@ -325,7 +354,10 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                   ListTile(
                     title: const Text('End Time'),
                     trailing: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         border: Border.all(color: Colors.grey.shade300),
                         borderRadius: BorderRadius.circular(8),
@@ -342,10 +374,11 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                         builder: (context, child) {
                           return Theme(
                             data: Theme.of(context).copyWith(
-                              colorScheme: Theme.of(context).colorScheme.copyWith(
-                                primary: AppColors.accent,
-                                onPrimary: Colors.white,
-                              ),
+                              colorScheme: Theme.of(context).colorScheme
+                                  .copyWith(
+                                    primary: AppColors.accent,
+                                    onPrimary: Colors.white,
+                                  ),
                             ),
                             child: child!,
                           );
@@ -369,11 +402,17 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.accent,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                   onPressed: () async {
-                    final newAvailability = List<Map<String, dynamic>>.from(provider.availability);
-                    final index = newAvailability.indexWhere((element) => element['day'] == day);
+                    final newAvailability = List<Map<String, dynamic>>.from(
+                      provider.availability,
+                    );
+                    final index = newAvailability.indexWhere(
+                      (element) => element['day'] == day,
+                    );
 
                     final newSlot = {
                       'day': day,

@@ -7,6 +7,8 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'dart:ui';
+import 'package:bulao_app/utils/haptics_utils.dart';
+import 'package:bulao_app/utils/toast_utils.dart';
 
 class BookingView extends StatelessWidget {
   final Map<String, dynamic> args;
@@ -53,7 +55,8 @@ class _BookingViewViewState extends State<_BookingViewView> {
 
           if (bookingController.status == BookingUIStatus.failure) {
             final errorMsg = bookingController.error ?? 'Booking failed';
-            final isNetworkError = errorMsg.contains('SocketException') ||
+            final isNetworkError =
+                errorMsg.contains('SocketException') ||
                 errorMsg.contains('network') ||
                 errorMsg.contains('offline') ||
                 errorMsg.contains('connection');
@@ -63,12 +66,7 @@ class _BookingViewViewState extends State<_BookingViewView> {
             }
 
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(errorMsg),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
+              ToastUtils.show(context, errorMsg, isError: true);
               bookingController.reset();
             });
           }
@@ -85,8 +83,11 @@ class _BookingViewViewState extends State<_BookingViewView> {
 
   Widget _buildSelectionView(BuildContext context) {
     // Determine the day name using intl for localization
-    final String dayName = _selectedDate != null 
-        ? DateFormat('EEEE', Localizations.localeOf(context).toString()).format(_selectedDate!) 
+    final String dayName = _selectedDate != null
+        ? DateFormat(
+            'EEEE',
+            Localizations.localeOf(context).toString(),
+          ).format(_selectedDate!)
         : '';
 
     return Container(
@@ -105,48 +106,64 @@ class _BookingViewViewState extends State<_BookingViewView> {
             children: [
               Text(
                 'Select Date & Time Slot',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
                 'Choose a convenient time for your service.',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.grey[700]),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: Colors.grey[700]),
               ),
               const SizedBox(height: 24),
               // Glassmorphism Date Picker Card
               _buildDateCard(context),
               const SizedBox(height: 24),
-              
+
               // Time Slots Section
               Expanded(
-                child: _selectedDate == null 
-                  ? Center(
-                      child: Text(
-                        'Please select a date first.',
-                        style: TextStyle(color: Colors.grey[600], fontStyle: FontStyle.italic),
-                      ),
-                    )
-                  : (!provider.isDayEnabled(_selectedDate!.weekday))
-                      ? Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.event_busy, size: 64, color: Colors.grey[400]),
-                              const SizedBox(height: 16),
-                              Text(
-                                '${provider.name} is not available on ${dayName}s.',
-                                style: const TextStyle(fontSize: 16, color: Colors.redAccent),
-                              ),
-                            ],
+                child: _selectedDate == null
+                    ? Center(
+                        child: Text(
+                          'Please select a date first.',
+                          style: TextStyle(
+                            color: Colors.grey[600],
+                            fontStyle: FontStyle.italic,
                           ),
-                        )
-                      : _buildSlotList(context),
+                        ),
+                      )
+                    : (!provider.isDayEnabled(_selectedDate!.weekday))
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.event_busy,
+                              size: 64,
+                              color: Colors.grey[400],
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              '${provider.name} is not available on ${dayName}s.',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                color: Colors.redAccent,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : _buildSlotList(context),
               ),
-              
+
               const SizedBox(height: 16),
               // Confirm Button
               AnimatedOpacity(
-                opacity: (_selectedDate != null && _selectedSlot != null) ? 1.0 : 0.5,
+                opacity: (_selectedDate != null && _selectedSlot != null)
+                    ? 1.0
+                    : 0.5,
                 duration: const Duration(milliseconds: 300),
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
@@ -160,9 +177,16 @@ class _BookingViewViewState extends State<_BookingViewView> {
                   ),
                   onPressed: (_selectedDate != null && _selectedSlot != null)
                       ? () {
+                          HapticsUtils.heavyImpact();
                           final date = _selectedDate!;
                           final start = _selectedSlot!.start;
-                          final scheduledAt = DateTime(date.year, date.month, date.day, start.hour, start.minute);
+                          final scheduledAt = DateTime(
+                            date.year,
+                            date.month,
+                            date.day,
+                            start.hour,
+                            start.minute,
+                          );
                           context.read<BookingController>().confirmBooking(
                             providerId: provider.uid,
                             serviceName: serviceType,
@@ -191,12 +215,15 @@ class _BookingViewViewState extends State<_BookingViewView> {
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.6),
+            color: Colors.white.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withOpacity(0.8), width: 1.5),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.8),
+              width: 1.5,
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -210,14 +237,23 @@ class _BookingViewViewState extends State<_BookingViewView> {
                 children: [
                   Text(
                     'Date',
-                    style: TextStyle(fontSize: 14, color: Colors.grey[600], fontWeight: FontWeight.w500),
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey[600],
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     _selectedDate == null
                         ? 'Choose Date'
-                        : DateFormat.yMMMMd(Localizations.localeOf(context).toString()).format(_selectedDate!),
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        : DateFormat.yMMMMd(
+                            Localizations.localeOf(context).toString(),
+                          ).format(_selectedDate!),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -225,9 +261,12 @@ class _BookingViewViewState extends State<_BookingViewView> {
                 icon: const Icon(Icons.calendar_month),
                 label: const Text('Select'),
                 style: ElevatedButton.styleFrom(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
                 onPressed: () async {
+                  HapticsUtils.lightImpact();
                   final now = DateTime.now();
                   final picked = await showDatePicker(
                     context: context,
@@ -242,7 +281,7 @@ class _BookingViewViewState extends State<_BookingViewView> {
                     });
                   }
                 },
-              )
+              ),
             ],
           ),
         ),
@@ -318,9 +357,12 @@ class _BookingViewViewState extends State<_BookingViewView> {
               child: Container(
                 padding: const EdgeInsets.all(32),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.6),
+                  color: Colors.white.withValues(alpha: 0.6),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: Colors.white.withOpacity(0.8), width: 1.5),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.8),
+                    width: 1.5,
+                  ),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -328,19 +370,28 @@ class _BookingViewViewState extends State<_BookingViewView> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.redAccent.withOpacity(0.1),
+                        color: Colors.redAccent.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.wifi_off, size: 64, color: Colors.redAccent),
+                      child: const Icon(
+                        Icons.wifi_off,
+                        size: 64,
+                        color: Colors.redAccent,
+                      ),
                     ),
                     const SizedBox(height: 24),
                     const Text(
                       'Connection Error',
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.black87),
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      errorMessage.contains('SocketException') || errorMessage.contains('network')
+                      errorMessage.contains('SocketException') ||
+                              errorMessage.contains('network')
                           ? 'Please check your internet connection and try again.'
                           : errorMessage,
                       textAlign: TextAlign.center,
@@ -354,8 +405,13 @@ class _BookingViewViewState extends State<_BookingViewView> {
                       icon: const Icon(Icons.refresh),
                       label: const Text('Retry Connection'),
                       style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                     ),
                   ],

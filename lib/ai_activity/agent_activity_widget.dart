@@ -4,10 +4,7 @@ import 'agent_activity.dart';
 class AgentActivityWidget extends StatelessWidget {
   final List<AgentActivity> activities;
 
-  const AgentActivityWidget({
-    super.key,
-    required this.activities,
-  });
+  const AgentActivityWidget({super.key, required this.activities});
 
   @override
   Widget build(BuildContext context) {
@@ -46,18 +43,12 @@ class AgentActivityWidget extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(
               children: [
-                Icon(
-                  icon,
-                  size: 18,
-                  color: iconColor,
-                ),
+                Icon(icon, size: 18, color: iconColor),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     activity.title,
-                    style: const TextStyle(
-                      fontSize: 14,
-                    ),
+                    style: const TextStyle(fontSize: 14),
                   ),
                 ),
               ],

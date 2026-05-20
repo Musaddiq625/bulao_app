@@ -1,9 +1,11 @@
 import 'package:bulao_app/models/service_provider_model.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/view_model/services/ai_service.dart';
 import 'package:flutter/material.dart';
 import 'package:genui/genui.dart';
 import 'package:json_schema_builder/json_schema_builder.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:confetti/confetti.dart';
 
 enum ChatStatus {
   initial,
@@ -16,9 +18,13 @@ enum ChatStatus {
 class ChatController extends ChangeNotifier {
   final _aiService = AiService();
   late SurfaceController surfaceController;
+  late final ConfettiController confettiController;
 
   ChatController() {
     _initSurfaceController();
+    confettiController = ConfettiController(
+      duration: const Duration(seconds: 3),
+    );
   }
 
   void _initSurfaceController() {
@@ -499,6 +505,14 @@ class ChatController extends ChangeNotifier {
     _error = null;
   }
 
+  void clearError() {
+    _error = null;
+    if (_status == ChatStatus.failure) {
+      _status = ChatStatus.initial;
+    }
+    notifyListeners();
+  }
+
   void resetChat() {
     _messages.clear();
     _messages.add({
@@ -555,15 +569,36 @@ class ChatController extends ChangeNotifier {
 
       final responseStream = _aiService.sendMessageStream(processedText);
       String accumulatedText = "";
+      int lastHapticLength = 0;
+      DateTime lastHapticTime = DateTime.fromMillisecondsSinceEpoch(0);
 
       await for (final chunk in responseStream) {
         final chunkText = chunk.text;
         if (chunkText != null && chunkText.isNotEmpty) {
           accumulatedText += chunkText;
-          _messages[responseIndex]["text"] = _getCleanDisplayText(
-            accumulatedText,
-          );
+          final cleanDisplayText = _getCleanDisplayText(accumulatedText);
+          _messages[responseIndex]["text"] = cleanDisplayText;
           notifyListeners();
+
+          // Sync haptics to the text actually showing on UI
+          if (cleanDisplayText.length > lastHapticLength) {
+            final now = DateTime.now();
+            final timeDiff = now.difference(lastHapticTime).inMilliseconds;
+            final charDiff = cleanDisplayText.length - lastHapticLength;
+
+            // Trigger light haptic when:
+            // 1. Minimum 60ms has passed since last haptic (to prevent constant buzzing)
+            // AND (3+ characters have been added OR we ended on a space/punctuation boundary OR 120ms has passed)
+            if (timeDiff >= 60 &&
+                (charDiff >= 3 ||
+                    cleanDisplayText.endsWith(' ') ||
+                    cleanDisplayText.endsWith('.') ||
+                    timeDiff >= 120)) {
+              HapticsUtils.lightImpact();
+              lastHapticTime = now;
+              lastHapticLength = cleanDisplayText.length;
+            }
+          }
         }
       }
 
@@ -599,8 +634,9 @@ class ChatController extends ChangeNotifier {
 
       _status = ChatStatus.initial;
       notifyListeners();
-    } catch (e) {
+    } catch (e, s) {
       debugPrint('Error in ChatController: $e');
+      debugPrint('Stack trace:\n$s');
       _messages[responseIndex]["text"] =
           "Sorry, I encountered an error while communicating with the AI. Please try again.";
       _error = e.toString();
@@ -640,8 +676,13 @@ class ChatController extends ChangeNotifier {
     return result;
   }
 
+  void triggerConfetti() {
+    confettiController.play();
+  }
+
   @override
   void dispose() {
+    confettiController.dispose();
     surfaceController.dispose();
     super.dispose();
   }

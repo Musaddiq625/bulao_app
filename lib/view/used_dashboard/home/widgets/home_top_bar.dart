@@ -1,4 +1,5 @@
 import 'package:bulao_app/components/network_image_widget.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/view/used_dashboard/home/widgets/location_selection_sheet.dart';
 import 'package:bulao_app/view_model/controllers/location_controller.dart';
@@ -23,7 +24,10 @@ class HomeTopBar extends StatelessWidget {
             return GestureDetector(
               onTap: isLoading
                   ? null
-                  : () => LocationSelectionSheet.show(context),
+                  : () {
+                      HapticsUtils.lightImpact();
+                      LocationSelectionSheet.show(context);
+                    },
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -91,6 +95,7 @@ class HomeTopBar extends StatelessWidget {
               children: [
                 GestureDetector(
                   onTap: () {
+                    HapticsUtils.lightImpact();
                     Navigator.pushNamed(context, RouteConstants.profile);
                   },
                   child: Container(
@@ -117,6 +122,7 @@ class HomeTopBar extends StatelessWidget {
                 const SizedBox(width: 8),
                 GestureDetector(
                   onTap: () {
+                    HapticsUtils.heavyImpact();
                     Navigator.pushNamedAndRemoveUntil(
                       context,
                       RouteConstants.roleSelection,

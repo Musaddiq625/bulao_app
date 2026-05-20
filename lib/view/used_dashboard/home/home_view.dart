@@ -16,11 +16,7 @@ class HomeView extends StatelessWidget {
       //   onPressed: () async {
       //     await ServiceProviderRepo().seedProviders();
       //     if (context.mounted) {
-      //       ScaffoldMessenger.of(context).showSnackBar(
-      //         const SnackBar(
-      //           content: Text('Mock providers seeded successfully!'),
-      //         ),
-      //       );
+      //       ToastUtils.show(context, 'Mock providers seeded successfully!');
       //     }
       //   },
       //   backgroundColor: AppColors.primary,

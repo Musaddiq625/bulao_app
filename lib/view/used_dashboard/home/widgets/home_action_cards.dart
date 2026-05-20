@@ -1,4 +1,5 @@
 import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/view/used_dashboard/chat/chat_view.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -14,6 +15,7 @@ class HomeActionCards extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
+        HapticsUtils.mediumImpact();
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -59,6 +61,7 @@ class HomeActionCards extends StatelessWidget {
               width: screenWidth * 0.44, // Slightly wider to balance
               child: GestureDetector(
                 onTap: () {
+                  HapticsUtils.mediumImpact();
                   Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const ChatView()),

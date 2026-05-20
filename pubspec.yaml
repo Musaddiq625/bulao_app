@@ -58,6 +58,8 @@ dependencies:
   connectivity_plus: ^7.1.1
   internet_connection_checker_plus: ^3.0.0
   flutter_tts: ^4.2.5
+  delightful_toast: ^1.1.0
+  confetti: ^0.8.0
 
 dev_dependencies:
   flutter_test:

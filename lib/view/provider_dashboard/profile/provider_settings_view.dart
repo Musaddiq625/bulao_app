@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:bulao_app/view/provider_dashboard/profile/simple_map_picker_view.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
+import 'package:bulao_app/utils/toast_utils.dart';
 
 class ProviderSettingsView extends StatefulWidget {
   const ProviderSettingsView({super.key});
@@ -64,24 +66,16 @@ class _ProviderSettingsViewState extends State<ProviderSettingsView> {
           _longitude = position.longitude;
         });
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Location updated to current position'),
-            ),
-          );
+          ToastUtils.show(context, 'Location updated to current position');
         }
       } else {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Location permission denied')),
-          );
+          ToastUtils.show(context, 'Location permission denied', isError: true);
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error getting location: $e')));
+        ToastUtils.show(context, 'Error getting location: $e', isError: true);
       }
     } finally {
       setState(() => _isLocating = false);
@@ -107,14 +101,13 @@ class _ProviderSettingsViewState extends State<ProviderSettingsView> {
         _longitude = result.longitude;
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Location selected from map')),
-        );
+        ToastUtils.show(context, 'Location selected from map');
       }
     }
   }
 
   Future<void> _saveSettings() async {
+    HapticsUtils.mediumImpact();
     if (_formKey.currentState!.validate()) {
       final session = Provider.of<SessionController>(context, listen: false);
       await session.updateProviderDetails(
@@ -125,9 +118,7 @@ class _ProviderSettingsViewState extends State<ProviderSettingsView> {
         longitude: _longitude,
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Settings saved successfully')),
-        );
+        ToastUtils.show(context, 'Settings saved successfully');
         Navigator.pop(context);
       }
     }
@@ -184,8 +175,10 @@ class _ProviderSettingsViewState extends State<ProviderSettingsView> {
                       subtitle:
                           'Show as available for immediate emergency requests',
                       value: _emergencyAvailable,
-                      onChanged: (val) =>
-                          setState(() => _emergencyAvailable = val),
+                      onChanged: (val) {
+                        HapticsUtils.lightImpact();
+                        setState(() => _emergencyAvailable = val);
+                      },
                       icon: Icons.emergency_rounded,
                     ),
                     const SizedBox(height: 32),
@@ -322,7 +315,7 @@ class _ProviderSettingsViewState extends State<ProviderSettingsView> {
           Switch.adaptive(
             value: value,
             onChanged: onChanged,
-            activeColor: AppColors.accent,
+            activeThumbColor: AppColors.accent,
           ),
         ],
       ),
@@ -373,7 +366,10 @@ class _ProviderSettingsViewState extends State<ProviderSettingsView> {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: _isLocating ? null : _getCurrentLocation,
+                  onPressed: _isLocating ? null : () {
+                    HapticsUtils.lightImpact();
+                    _getCurrentLocation();
+                  },
                   icon: _isLocating
                       ? const SizedBox(
                           width: 18,
@@ -401,7 +397,10 @@ class _ProviderSettingsViewState extends State<ProviderSettingsView> {
               const SizedBox(width: 12),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: _pickFromMap,
+                  onPressed: () {
+                    HapticsUtils.lightImpact();
+                    _pickFromMap();
+                  },
                   icon: const Icon(Icons.map_rounded, size: 18),
                   label: Text(
                     'Pick from Map',

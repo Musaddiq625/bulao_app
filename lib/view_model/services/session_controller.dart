@@ -94,12 +94,16 @@ class SessionController extends ChangeNotifier {
     }
   }
 
-  Future<void> updateProviderAvailability(List<Map<String, dynamic>> availability) async {
+  Future<void> updateProviderAvailability(
+    List<Map<String, dynamic>> availability,
+  ) async {
     if (_providerModel == null) return;
     _isLoading = true;
     notifyListeners();
     try {
-      final updatedProvider = _providerModel!.copyWith(availability: availability);
+      final updatedProvider = _providerModel!.copyWith(
+        availability: availability,
+      );
       final repo = ServiceProviderRepo();
       await repo.updateProviderAvailability(updatedProvider.uid, availability);
       _providerModel = updatedProvider;
@@ -132,7 +136,7 @@ class SessionController extends ChangeNotifier {
       final repo = ServiceProviderRepo();
       await repo.updateProviderDetails(updatedProvider);
       _providerModel = updatedProvider;
-      
+
       // Also update userModel view
       _userModel = _userModel.copyWith(
         latitude: latitude,

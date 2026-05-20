@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
+import 'package:bulao_app/utils/toast_utils.dart';
 
 class ProviderProfileView extends StatefulWidget {
   const ProviderProfileView({super.key});
@@ -30,9 +32,7 @@ class _ProviderProfileViewState extends State<ProviderProfileView> {
       await launchUrl(emailLaunchUri);
     } else {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not launch email app')),
-        );
+        ToastUtils.show(context, 'Could not launch email app', isError: true);
       }
     }
   }
@@ -41,9 +41,7 @@ class _ProviderProfileViewState extends State<ProviderProfileView> {
     final Uri uri = Uri.parse(url);
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not launch browser')),
-        );
+        ToastUtils.show(context, 'Could not launch browser', isError: true);
       }
     }
   }
@@ -101,7 +99,10 @@ class _ProviderProfileViewState extends State<ProviderProfileView> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         GestureDetector(
-          onTap: () => Navigator.pop(context),
+          onTap: () {
+            HapticsUtils.lightImpact();
+            Navigator.pop(context);
+          },
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -132,6 +133,7 @@ class _ProviderProfileViewState extends State<ProviderProfileView> {
         ),
         GestureDetector(
           onTap: () {
+            HapticsUtils.heavyImpact();
             Provider.of<SessionController>(
               context,
               listen: false,
@@ -330,16 +332,19 @@ class _ProviderProfileViewState extends State<ProviderProfileView> {
           _buildMinimalTile(
             'Account Settings',
             Icons.settings_suggest_rounded,
-            () => Navigator.pushNamed(context, RouteConstants.providerSettings),
+            () {
+              HapticsUtils.lightImpact();
+              Navigator.pushNamed(context, RouteConstants.providerSettings);
+            },
           ),
           _buildDivider(),
           _buildMinimalTile(
             'Availability',
             Icons.calendar_month_rounded,
-            () => Navigator.pushNamed(
-              context,
-              RouteConstants.providerAvailability,
-            ),
+            () {
+              HapticsUtils.lightImpact();
+              Navigator.pushNamed(context, RouteConstants.providerAvailability);
+            },
           ),
         ],
       ),
@@ -364,13 +369,19 @@ class _ProviderProfileViewState extends State<ProviderProfileView> {
           _buildMinimalTile(
             'Help & Support',
             Icons.help_center_rounded,
-            () => _launchEmail(),
+            () {
+              HapticsUtils.lightImpact();
+              _launchEmail();
+            },
           ),
           _buildDivider(),
           _buildMinimalTile(
             'Privacy Policy',
             Icons.shield_rounded,
-            () => _launchUrl(_privacyUrl),
+            () {
+              HapticsUtils.lightImpact();
+              _launchUrl(_privacyUrl);
+            },
           ),
         ],
       ),

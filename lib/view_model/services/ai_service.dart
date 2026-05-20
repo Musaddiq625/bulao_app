@@ -62,7 +62,7 @@ CRITICAL BOOKING & SLOT-FILLING RULES:
    - urgency: The urgency of the service (either 'normal' or 'high').
    Do NOT ask for the booking time yet, and never predict or auto-fill any of these 3 details.
 2. ASK ONE AT A TIME: Ask for missing details one at a time. For example, if they request a plumber but omit day and urgency, ask for the day first. When they reply, ask for the urgency.
-3. SEARCHING AND SELECTING PROVIDERS (STEP 2): Once you have service, day, and urgency, check if you have the user's location. If not, invoke `request_user_location` to get it. Then, invoke `find_providers` to search for nearby providers and present them to the user using the ProviderCard GenUI component.
+3. SEARCHING AND SELECTING PROVIDERS (STEP 2): Once you have service, day, and urgency, you MUST first invoke the `request_user_location` tool with `method: "choose_from_map"` to prompt the user to select the location on the map where they want the provider to come for the service. Do NOT use any existing cached/pre-fetched location, and do NOT invoke it with "current_location" (GPS). You MUST always ask the user to choose their location from the map. Once the user picks the location and the tool returns the coordinates, invoke `find_providers` to search for nearby providers and present them to the user using the ProviderCard GenUI component.
 4. PARSING PROVIDER AVAILABILITY (STEP 3): Once a provider is selected:
    - Identify the weekday of the selected 'day' (Monday, Tuesday, etc.) using `get_current_time` as a reference context for relative dates.
    - Inspect the selected provider's `availability` field (which is a list of maps returned by `find_providers`, e.g., `[{"day": "Monday", "from": "09:00", "to": "17:00"}]`).
@@ -73,7 +73,8 @@ CRITICAL BOOKING & SLOT-FILLING RULES:
    - You are strictly forbidden from asking the user for a time at the beginning or guessing a time.
    - If the user types or suggests any time outside the provider's availability, you MUST reject that choice and restrict the user to select only from the listed available timings.
 6. CALCULATING QUOTE & BOOKING: Once the user chooses one of the available times, call `calculate_price_quote` and then `book_service` with the full scheduled date-time (e.g., `2026-05-19T09:00:00+05:00`). Pay close attention to the timezone offset (+05:00) in the local time context.
-7. HANDLING USER CORRECTIONS: If the user says a detail was wrong (e.g., "No, I want 10 AM, not 3 PM"), cancel any incorrect bookings, accept the correction, update details, and re-run availability calculations/checks based on the corrected inputs.
+7. CELEBRATING SUCCESSFUL BOOKING: Immediately after a booking is successfully confirmed (status: 'success' from `book_service` or `switch_booking`), you MUST call the `trigger_confetti` tool before presenting the final confirmation response. Celebrate the booking success with confetti!
+8. HANDLING USER CORRECTIONS: If the user says a detail was wrong (e.g., "No, I want 10 AM, not 3 PM"), cancel any incorrect bookings, accept the correction, update details, and re-run availability calculations/checks based on the corrected inputs.
 
 CRITICAL RULE 1: NEVER ask the user for a Booking ID or Database ID. If a user wants to file a dispute, cancel a booking, 
 or ask about a past service, immediately use the `get_recent_bookings` tool to fetch their recent bookings. 
@@ -276,6 +277,123 @@ Use different button option names based on the context (e.g. times like "10:00 A
     }
   }
 
+  void _fallbackToStableModel() {
+    if (_currentModelName != 'gemini-2.5-flash') {
+      debugPrint(
+        'AiService: Falling back to stable gemini-2.5-flash due to overloading/rate-limiting...',
+      );
+
+      // Safely preserve chat history if possible
+      List<Content>? oldHistory;
+      try {
+        if (_chatSession != null) {
+          oldHistory = _chatSession!.history.toList();
+        }
+      } catch (e) {
+        debugPrint(
+          'AiService: Could not retrieve old chat session history: $e',
+        );
+      }
+
+      _currentModelName = 'gemini-2.5-flash';
+      _initModel(); // Re-initializes model, resets _chatSession to null
+
+      if (oldHistory != null && oldHistory.isNotEmpty) {
+        try {
+          _chatSession = _model.startChat(history: oldHistory);
+          debugPrint(
+            'AiService: Successfully restored ${oldHistory.length} chat history turns onto stable fallback model.',
+          );
+        } catch (e) {
+          debugPrint('AiService: Failed to restore chat history: $e');
+        }
+      }
+    }
+  }
+
+  Future<T> _retryFuture<T>(
+    Future<T> Function() fn, {
+    int maxAttempts = 3,
+  }) async {
+    int attempts = 0;
+    while (true) {
+      try {
+        attempts++;
+        return await fn();
+      } catch (e) {
+        final errStr = e.toString().toLowerCase();
+        final isOverloaded =
+            errStr.contains('overloaded') ||
+            errStr.contains('resource exhausted') ||
+            errStr.contains('limit') ||
+            errStr.contains('429') ||
+            errStr.contains('503') ||
+            errStr.contains('service unavailable');
+        if (isOverloaded && attempts < maxAttempts) {
+          final delayMs = attempts * 1000;
+          debugPrint(
+            'AiService: Future overloaded/rate-limited. Retrying in ${delayMs}ms (Attempt $attempts of $maxAttempts)...',
+          );
+          await Future.delayed(Duration(milliseconds: delayMs));
+        } else {
+          if (isOverloaded && _currentModelName != 'gemini-2.5-flash') {
+            _fallbackToStableModel();
+            attempts = 0; // Reset attempts for the fallback model
+            continue;
+          }
+          rethrow;
+        }
+      }
+    }
+  }
+
+  Stream<GenerateContentResponse> _retryStream(
+    Stream<GenerateContentResponse> Function() streamFactory, {
+    int maxAttempts = 3,
+  }) async* {
+    int attempts = 0;
+    while (true) {
+      attempts++;
+      bool hasYielded = false;
+      bool isOverloaded = false;
+
+      try {
+        final stream = streamFactory();
+        await for (final chunk in stream) {
+          hasYielded = true;
+          yield chunk;
+        }
+        break; // Stream completed successfully
+      } catch (e) {
+        final errStr = e.toString().toLowerCase();
+        isOverloaded =
+            errStr.contains('overloaded') ||
+            errStr.contains('resource exhausted') ||
+            errStr.contains('limit') ||
+            errStr.contains('429') ||
+            errStr.contains('503') ||
+            errStr.contains('service unavailable');
+
+        if (isOverloaded && attempts < maxAttempts && !hasYielded) {
+          final delayMs = attempts * 1000;
+          debugPrint(
+            'AiService: Stream overloaded/rate-limited. Retrying in ${delayMs}ms (Attempt $attempts of $maxAttempts)...',
+          );
+          await Future.delayed(Duration(milliseconds: delayMs));
+        } else {
+          if (isOverloaded &&
+              !hasYielded &&
+              _currentModelName != 'gemini-2.5-flash') {
+            _fallbackToStableModel();
+            attempts = 0; // Reset attempts for the fallback model
+            continue;
+          }
+          rethrow;
+        }
+      }
+    }
+  }
+
   ChatSession _getChatSession() {
     _chatSession ??= _model.startChat();
     return _chatSession!;
@@ -364,8 +482,10 @@ Use different button option names based on the context (e.g. times like "10:00 A
           }
 
           // Return the function execution results to the AI and await its follow-up response
-          final followUpStream = _getChatSession().sendMessageStream(
-            Content('function', functionResponses),
+          final followUpStream = _retryStream(
+            () => _getChatSession().sendMessageStream(
+              Content('function', functionResponses),
+            ),
           );
           yield* _processContentStream(followUpStream);
         }
@@ -404,8 +524,8 @@ Use different button option names based on the context (e.g. times like "10:00 A
       ),
     );
 
-    final initialStream = chat.sendMessageStream(
-      Content.text('$localTimeContext$message'),
+    final initialStream = _retryStream(
+      () => chat.sendMessageStream(Content.text('$localTimeContext$message')),
     );
     return _processContentStream(initialStream, pendingActivityId: activityId);
   }
@@ -452,9 +572,9 @@ Use different button option names based on the context (e.g. times like "10:00 A
             "Conversation Context:\n$historyText\n\nUser's latest query: $message";
       }
 
-      final response = await routerModel.generateContent([
-        Content.text(prompt),
-      ]);
+      final response = await _retryFuture(
+        () => routerModel.generateContent([Content.text(prompt)]),
+      );
       final text = response.text?.trim().toUpperCase() ?? '';
 
       // If it explicitly says OUT_OF_SCOPE, reject it

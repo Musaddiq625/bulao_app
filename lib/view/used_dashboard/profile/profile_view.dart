@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
+import 'package:bulao_app/utils/toast_utils.dart';
 
 import 'package:bulao_app/view_model/controllers/dispute_controller.dart';
 
@@ -51,9 +53,7 @@ class _ProfileViewState extends State<ProfileView> {
       await launchUrl(emailLaunchUri);
     } else {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not launch email app')),
-        );
+        ToastUtils.show(context, 'Could not launch email app', isError: true);
       }
     }
   }
@@ -62,9 +62,7 @@ class _ProfileViewState extends State<ProfileView> {
     final Uri uri = Uri.parse(url);
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not launch browser')),
-        );
+        ToastUtils.show(context, 'Could not launch browser', isError: true);
       }
     }
   }
@@ -120,7 +118,10 @@ class _ProfileViewState extends State<ProfileView> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         GestureDetector(
-          onTap: () => Navigator.pop(context),
+          onTap: () {
+            HapticsUtils.lightImpact();
+            Navigator.pop(context);
+          },
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -151,6 +152,7 @@ class _ProfileViewState extends State<ProfileView> {
         ),
         GestureDetector(
           onTap: () {
+            HapticsUtils.heavyImpact();
             Navigator.pushNamedAndRemoveUntil(
               context,
               RouteConstants.roleSelection,
@@ -328,7 +330,10 @@ class _ProfileViewState extends State<ProfileView> {
           _buildMinimalTile(
             'My Bookings',
             Icons.history_rounded,
-            () => Navigator.pushNamed(context, RouteConstants.bookings),
+            () {
+              HapticsUtils.lightImpact();
+              Navigator.pushNamed(context, RouteConstants.bookings);
+            },
           ),
           _buildDivider(),
           _buildMinimalTile(
@@ -375,7 +380,10 @@ class _ProfileViewState extends State<ProfileView> {
           _buildMinimalTile(
             'Open Disputes',
             Icons.gavel_rounded,
-            () => Navigator.pushNamed(context, RouteConstants.disputes),
+            () {
+              HapticsUtils.lightImpact();
+              Navigator.pushNamed(context, RouteConstants.disputes);
+            },
             iconColor: activeDisputes > 0
                 ? AppColors.error
                 : AppColors.textPrimary,
@@ -403,7 +411,10 @@ class _ProfileViewState extends State<ProfileView> {
           _buildMinimalTile(
             'File a Dispute',
             Icons.report_gmailerrorred_rounded,
-            () => Navigator.pushNamed(context, RouteConstants.chat),
+            () {
+              HapticsUtils.lightImpact();
+              Navigator.pushNamed(context, RouteConstants.chat);
+            },
           ),
         ],
       ),
@@ -428,16 +439,23 @@ class _ProfileViewState extends State<ProfileView> {
           _buildMinimalTile(
             'Help Center',
             Icons.help_center_rounded,
-            () => _launchEmail(),
+            () {
+              HapticsUtils.lightImpact();
+              _launchEmail();
+            },
           ),
           _buildDivider(),
           _buildMinimalTile(
             'Privacy & Terms',
             Icons.shield_rounded,
-            () => _launchUrl(_privacyUrl),
+            () {
+              HapticsUtils.lightImpact();
+              _launchUrl(_privacyUrl);
+            },
           ),
           _buildDivider(),
           _buildMinimalTile('Sign Out', Icons.logout_rounded, () {
+            HapticsUtils.heavyImpact();
             Navigator.pushNamedAndRemoveUntil(
               context,
               RouteConstants.roleSelection,

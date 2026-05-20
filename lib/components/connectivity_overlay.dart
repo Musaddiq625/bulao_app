@@ -29,7 +29,7 @@ class _ConnectivityOverlayState extends State<ConnectivityOverlay> {
               canPop: false,
               onPopInvokedWithResult: (didPop, result) {},
               child: Container(
-                color: Colors.black.withOpacity(0.7),
+                color: Colors.black.withValues(alpha: 0.7),
                 child: Center(
                   child: Card(
                     margin: const EdgeInsets.symmetric(horizontal: 32),
@@ -48,7 +48,7 @@ class _ConnectivityOverlayState extends State<ConnectivityOverlay> {
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: Colors.red.withOpacity(0.1),
+                              color: Colors.red.withValues(alpha: 0.1),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(

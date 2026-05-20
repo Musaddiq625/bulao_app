@@ -5,11 +5,13 @@ import 'package:google_fonts/google_fonts.dart';
 class AiResponseBubble extends StatefulWidget {
   final String content;
   final bool isTrace;
+  final bool autoPlay;
 
   const AiResponseBubble({
     super.key,
     required this.content,
     this.isTrace = false,
+    this.autoPlay = false,
   });
 
   @override
@@ -21,25 +23,50 @@ class _AiResponseBubbleState extends State<AiResponseBubble> {
   bool _isPlaying = false;
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.autoPlay && widget.content.trim().isNotEmpty) {
+      _startSpeak();
+    }
+  }
+
+  @override
+  void didUpdateWidget(AiResponseBubble oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.autoPlay &&
+        widget.content.trim().isNotEmpty &&
+        widget.content != oldWidget.content &&
+        !_isPlaying) {
+      _startSpeak();
+    }
+  }
+
+  @override
   void dispose() {
-    // If this bubble was playing, stop it when disposed
     if (_isPlaying) {
       _ttsService.stop();
     }
     super.dispose();
   }
 
-  void _toggleSpeak() {
-    if (_isPlaying) {
-      _ttsService.stop();
-    } else {
-      _ttsService.speak(widget.content, onStateChanged: (isPlaying) {
+  void _startSpeak() {
+    _ttsService.speak(
+      widget.content,
+      onStateChanged: (isPlaying) {
         if (mounted) {
           setState(() {
             _isPlaying = isPlaying;
           });
         }
-      });
+      },
+    );
+  }
+
+  void _toggleSpeak() {
+    if (_isPlaying) {
+      _ttsService.stop();
+    } else {
+      _startSpeak();
     }
   }
 

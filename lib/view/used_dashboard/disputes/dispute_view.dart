@@ -1,4 +1,5 @@
 import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/models/dispute_model.dart';
 import 'package:bulao_app/view_model/controllers/dispute_controller.dart';
 import 'package:bulao_app/view_model/services/session_controller.dart';
@@ -31,32 +32,32 @@ class _DisputeViewState extends State<DisputeView> {
     });
   }
 
-  void _createNewDispute() {
-    final user = Provider.of<SessionController>(
-      context,
-      listen: false,
-    ).userModel;
-    if (user.uid.isEmpty) return;
+  // void _createNewDispute() {
+  //   final user = Provider.of<SessionController>(
+  //     context,
+  //     listen: false,
+  //   ).userModel;
+  //   if (user.uid.isEmpty) return;
 
-    final newDispute = DisputeModel(
-      bookingId:
-          'BK-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
-      userId: user.uid,
-      providerId: 'PV-AUTO',
-      raisedBy: DisputeRaisedBy.user,
-      title: 'Auto-Generated Dispute',
-      description:
-          'This is a sample dispute created via the action button for testing purposes.',
-      status: DisputeStatus.open,
-      type: DisputeType.other,
-      createdAt: DateTime.now(),
-    );
+  //   final newDispute = DisputeModel(
+  //     bookingId:
+  //         'BK-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
+  //     userId: user.uid,
+  //     providerId: 'PV-AUTO',
+  //     raisedBy: DisputeRaisedBy.user,
+  //     title: 'Auto-Generated Dispute',
+  //     description:
+  //         'This is a sample dispute created via the action button for testing purposes.',
+  //     status: DisputeStatus.open,
+  //     type: DisputeType.other,
+  //     createdAt: DateTime.now(),
+  //   );
 
-    Provider.of<DisputeController>(
-      context,
-      listen: false,
-    ).createDispute(newDispute);
-  }
+  //   Provider.of<DisputeController>(
+  //     context,
+  //     listen: false,
+  //   ).createDispute(newDispute);
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -171,7 +172,10 @@ class _DisputeViewState extends State<DisputeView> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         GestureDetector(
-          onTap: () => Navigator.pop(context),
+          onTap: () {
+            HapticsUtils.lightImpact();
+            Navigator.pop(context);
+          },
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
