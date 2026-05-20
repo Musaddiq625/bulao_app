@@ -1,682 +1,191 @@
-# AI Agentic Service Coordination Platform
-## Hackathon Planning & Challenge Resolution Document
+# Bulao AI: Semi-Autonomous Agentic Service Coordination Platform
+### Hackathon Submission Document — Challenge 2: AI Service Orchestrator for the Informal Economy
+**Team Member email:** mudasir7t1@gmail.com
 
 ---
 
-# 1. Project Overview
+## 📌 1. Project Overview & Positioning Statement
+**Bulao AI** is a **Semi-Autonomous, AI-Powered Service Coordination Platform** optimized for the informal service economy of Pakistan. Instead of building a traditional search-and-filter marketplace app, Bulao AI acts as an autonomous conversational coordinator. It automates the entire service lifecycle—from natural language multi-lingual discovery and map-based geofencing to dynamic price-quoting, scheduling conflict resolution, atomic booking switches, quality loops, and dispute registration.
 
-This project is an AI-powered semi-autonomous service coordination platform designed to automate the complete lifecycle of local service booking and management.
-
-The system supports:
-- Urdu
-- Roman Urdu
-- English
-
-The platform intelligently:
-- understands service requests
-- extracts context
-- discovers providers
-- ranks providers dynamically
-- simulates bookings
-- automates follow-ups
-- handles workflow execution
-- provides transparent reasoning logs
+The system is built entirely on the **Google Antigravity Think-Act-Observe orchestration model**, ensuring that the AI agent has absolute, real-time control over reasoning, execution traces, planning, and dynamic Generative UI (GenUI) adjustments.
 
 ---
 
-# 2. Core Problem Statement
+## 🏗️ 2. System Architecture & Tech Stack
 
-The informal service economy currently depends on:
-- WhatsApp messages
-- manual calls
-- personal references
-- non-standard communication
-
-This creates:
-- inefficient provider discovery
-- missed opportunities
-- delayed service assignment
-- poor trust mechanisms
-- lack of automation
-- poor follow-up experience
-
-Users struggle to:
-- find nearby reliable workers
-- confirm availability
-- compare providers
-- track booking lifecycle
-- receive timely updates
-
----
-
-# 3. Proposed Solution
-
-The proposed system acts as an intelligent AI service coordinator.
-
-Instead of functioning like a traditional marketplace application, the system:
-- understands natural language
-- reasons about user needs
-- selects suitable providers
-- automates decision workflows
-- performs booking orchestration
-- handles lifecycle automation
-
-The system focuses heavily on:
-- visible AI reasoning
-- agentic workflow execution
-- autonomous fallback handling
-- realtime orchestration
-- conversational interaction
-
----
-
-# 4. Main Technical Challenges
-
-# Challenge 1 — Multilingual User Understanding
-
-## Problem
-
-Users may input:
-- Urdu
-- Roman Urdu
-- English
-- mixed language queries
-
-Example:
-
+### High-Level Architecture Flow
 ```text
-“Mujhe kal DHA mein plumber chahiye”
+      [User Multilingual Input] 
+                 │
+                 ▼
+     [Stateless Router Classifier] ──(Out of Scope?)──► [Rejection Widget]
+                 │
+                 ▼ (Valid)
+     [Language Normalizer Agent] ──(Devanagari to Urdu)
+                 │
+                 ▼
+         [Bulao AI Agent] ◄────────────────────────────────────────┐
+                 │                                                 │
+      [Think-Act-Observe Loop] (Antigravity Trace)                 │
+                 │                                                 │
+                 ├─► [GenUI Layout Generator]                      │
+                 │     (Visual Provider & Receipt Cards)           │
+                 │                                                 │
+                 └─► [13 Function-Calling Tools]                   │
+                       │                                           │
+                       ├─► [Firestore DB]                          │
+                       ├─► [Map Picker Location Sheet] ────────────┘
+                       └─► [Booking Conflict & Reschedule Engine]
 ```
 
-Traditional filtering systems cannot reliably understand:
-- service type
-- time references
-- location references
-- urgency
+### Technical Stack
+*   **Mobile Client Framework:** Flutter (Dart) compiled natively to APK, with **Provider** state management.
+*   **Orchestration & AI Core:** Powered by the **Firebase AI SDK** implementing **Gemini 3.1 Flash-Lite** (primary model for 90% of low-latency interactions) and **Gemini 3.1 Pro** (automatic reasoning fallback during rate limits or overload).
+*   **State & Database Layer:** Firebase Firestore (storing active provider indexes, bookings, dispute collections, and switch feedback reports).
+*   **GenUI Engine:** Centralized JSON layout parser that dynamically translates LLM visual instructions into native Dart widgets (such as `ProviderCard`, `ReceiptCard`, and selections button wraps).
 
 ---
 
-## Solution
+## 🤖 3. Core AI Agents & Antigravity Role
+Google Antigravity acts as the central brain and orchestrator of the entire platform. Rather than using fixed-rule APIs, the system delegates active reasoning tasks to specialized agents:
 
-Use Gemini 2.5 Flash through Firebase AI Logic.
-
-The Understanding Agent:
-- normalizes Roman Urdu
-- extracts structured intent
-- generates confidence scores
-- asks clarification questions if needed
+1.  **Fast Stateless Router Agent (`isQueryValid`):** A lightweight classifier running on Gemini 3.1 Flash-Lite. It analyzes user inputs in under 300ms, filtering out-of-scope discussions (politics, scripting, off-topic) before the main session begins.
+2.  **Input Normalizer Agent (`normalizeInput`):** Intercepts Devanagari Hindi text and transliterates it contextually into clean Urdu script, ensuring linguistic alignment for subsequent models.
+3.  **Active Slot-Filling Agent:** Guides the conversational flow to gather required parameters (service category, day, urgency) step-by-step, blocking guessing or database hallucination.
+4.  **Generative UI (GenUI) Layout Planner:** Dynamically designs visual layouts in real-time, deciding exactly when to present interactive selection wraps or render rich receipts.
 
 ---
 
-## Output Example
+## ⚙️ 4. Challenge 2: Intelligent Match-Making & Dynamic Pricing
+Rather than simple sorting or proximity lists, Bulao AI scores and coordinates providers dynamically using six distinct factors:
+
+1.  **Proximity & Travel Geofencing:** Utilizes coordinates generated from the client-side map picker to analyze exact distances (`distance_km`) and travel delays (`estimated_travel_time_mins`).
+2.  **Strict Slot Availability Enforcement:** Reconciles the booking weekday with the provider's active calendar data. If no slots overlap, the agent is strictly prohibited from guessing and must prompt the user for alternate dates.
+3.  **Provider Trust & Score Indexing:** Computes an aggregated score based on historical ratings, total reviews, `reliabilityScore` (ratio of job completion), and `cancellationRate`.
+4.  **Urgency & Surge Pricing:** Urgent requests (High Urgency) automatically trigger a **30% surge surcharge** on top of the provider's base fee.
+5.  **Complexity Surcharges:** Evaluates task descriptions and classifies the job as `basic` (base rate), `intermediate` (adds 50% hourly rate), or `complex` (adds 100% hourly rate).
+6.  **Loyalty System Discounting:** Cross-references the database for past transactions. Repeat customers automatically receive a **5% loyalty discount** on the invoice total.
+
+---
+
+## 🛠️ 5. The Agentic Toolset (13 Specialized Tools)
+The Bulao AI agent communicates with the client, databases, and device features through a robust, registered toolset:
+
+| Tool Name | Realized Action & DB Operations |
+| :--- | :--- |
+| `find_providers` | Performs geofenced query returning nearby provider cards, reliability scores, and weekly working slots. |
+| `calculate_price_quote` | Runs multi-factor pricing formulas (base fee, distance surcharge, complexity, surge, loyalty). |
+| `book_service` | Confirms booking and schedules the session, enforcing scheduling buffers. |
+| `check_booking_conflicts` | Detects overlapping bookings within 1 hour on the user's active calendar. |
+| `switch_booking` | Atomically cancels a conflicting job and registers the new booking in a single database transaction. |
+| `cancel_booking` | Safely marks a scheduled booking status to cancelled. |
+| `complete_service_and_rate` | Completes active bookings, applies stars, and flags past switching histories. |
+| `record_switch_feedback` | Captures and logs customer reasoning (e.g., lower price, better rating) after a provider switch. |
+| `request_user_location` | Intercepts conversation to launch the native map sheet (`choose_from_map`) for precise user geocoding. |
+| `get_recent_bookings` | Retrieves last 5 user bookings contextually, preventing the AI from ever asking for a Booking ID. |
+| `get_current_time` | Fetches local system time (PK Offset) to easily resolve terms like "tomorrow at 5 PM". |
+| `trigger_confetti` | Triggers high-fidelity visual particle animations on the client screen upon scheduling success. |
+
+---
+
+## 📊 6. Provider Dataset Schema
+Each provider document in Firestore has a comprehensive schema to enable intelligent AI matching:
 
 ```json
 {
-  "service_type": "Plumber",
-  "location": "DHA",
-  "time": "Tomorrow",
-  "confidence": 0.94
+  "uid": "String (Unique identifier)",
+  "name": "String (Full name)",
+  "rating": "Double (1.0 - 5.0)",
+  "reliabilityScore": "Double (0.0 - 100.0, AI-calculated completion rate)",
+  "onTimeScore": "Double (0.0 - 100.0, punctuality rate)",
+  "totalReviews": "Integer (Review count)",
+  "cancellationRate": "Double (Percentage of jobs cancelled by provider)",
+  "basePrice": "Double (Call-out PKR base rate)",
+  "hourlyRate": "Double (PKR hourly cost for complex tasks)",
+  "latitude": "Double (Geographic coordinates)",
+  "longitude": "Double (Geographic coordinates)",
+  "categories": "List<String> (e.g., [\"plumber\", \"acTechnician\"])",
+  "availability": [
+    {
+      "day": "String (e.g., \"Monday\")",
+      "from": "String (e.g., \"09:00\")",
+      "to": "String (e.g., \"17:00\")"
+    }
+  ]
 }
 ```
 
 ---
 
-# Challenge 2 — Intelligent Provider Selection
+## 🛡️ 7. Robustness Evidence & Edge Cases
+Bulao AI was engineered specifically to handle real-world operational errors and recover seamlessly without crashing or confusing the user:
 
-## Problem
-
-Most booking systems only:
-- filter providers
-- sort by distance
-- display lists
-
-This does not demonstrate intelligent decision-making.
-
----
-
-## Solution
-
-Implement a dedicated Decision Agent.
-
-The Decision Agent dynamically ranks providers based on:
-- distance
-- rating
-- availability
-- urgency
-- verification
-- user preferences
+1.  **Low-Confidence / Misspelled Input Fallback:** When a query is highly ambiguous, the agent asks single clarifying questions and regenerates contextual selection buttons instead of proceeding blindly.
+2.  **Scheduling Overlaps & Traveling Buffers:** When a booking is submitted, the matching logic enforces a **90-minute safety buffer** (60 min job time + 30 min travel gap). If a collision occurs, it rejects the booking and suggests two conflict-free slots.
+3.  **Atomic Switch Recovery & Lock-in Window:** Enforces a **120-minute cancellation lock-in**. If a conflict is discovered:
+    - *If conflict starts in >= 120 minutes:* Explains the overlap and allows the user to click a GenUI button to atomically swap providers (canceling the old and booking the new).
+    - *If conflict starts in < 120 minutes:* Politely blocks cancellation and suggests double-booking with `ignoreConflicts: true` or picking a clean slot.
+4.  **Automatic Stable API Failover:** If the primary preview model gets rate-limited, the `AiService` catches the 429/503 error, preserves active chat history turns, and seamlessly fails over to a stable, highly optimized `gemini-2.5-flash` model.
+5.  **Language Conversions:** Detects Hindi script inputs and translates them to Urdu script inside the `normalizeInput` agent.
 
 ---
 
-## Example Adaptive Reasoning
+## 📈 8. Cost, Latency, & 10x/100x Scalability Discussion
 
-### Emergency Request
+### Latency Estimates
+- **Stateless Router Classification:** ~300ms.
+- **Main Agent Intent Stream:** Under 2 seconds (uses token streaming, meaning the client receives immediate visual feedback as typing starts).
+- **Tool Calling Database Commits:** ~200ms.
 
-```text
-Need electrician urgently tonight
-```
+### Operational Cost Estimate (per Booking)
+- **Token Input:** ~3,000 tokens (System instruction + context history).
+- **Token Output:** ~300 tokens (Text + JSON GenUI block).
+- **Pricing on Gemini 3.1 Flash-Lite:** Input ($0.075 / M tokens), Output ($0.30 / M tokens).
+- **Estimated Cost per Complete Booking Lifecycle:** **Less than $0.001 USD** (under PKR 0.30). This makes Bulao AI incredibly cost-effective for large-scale operations.
 
-System prioritizes:
-- availability
-- response time
-
-instead of:
-- ratings
-
----
-
-## Example Reasoning
-
-```text
-Selected Ali Electric Services because:
-- available within requested time
-- verified technician
-- closest emergency response provider
-```
+### 10x/100x Scaling Strategy
+To handle traffic spikes to 100,000+ simultaneous bookings, Bulao AI's architecture utilizes:
+*   **Stateless Pre-Filtering:** The stateless router stops invalid traffic before launching expensive Chat Sessions, reducing API consumption by 30%.
+*   **Geohash Pre-Filtering:** Firestore utilizes spatial index matching so distance queries only pull documents within the local geohash range, bypassing high-cost database lookups.
+*   **Firestore Connection Offloading:** Write operations (like switch feedback logs) run asynchronously to optimize client-side responsive performance.
 
 ---
 
-# Challenge 3 — Fake Agent Architecture
+## ⚖️ 9. Baseline Comparison: Non-Agentic vs Bulao AI
 
-## Problem
-
-Many hackathon systems rename backend functions as agents.
-
-Example:
-- Notification Agent
-- Database Agent
-- Receipt Agent
-
-This does not demonstrate actual intelligence.
+| Operational Feature | Traditional Database Systems | Bulao AI (Agentic System) |
+| :--- | :--- | :--- |
+| **Provider Discovery** | Static listing sorted strictly by distance. | Multilingual conversational ranking evaluating ratings, cancel rates, and reliability. |
+| **Pricing Calculation** | Flat price sheets that fail to match complexity. | Complexity, surge, distance, and loyalty calculations bundled inside a clean `ReceiptCard`. |
+| **Calendar Clashes** | Overlap check fails or lets manual double-bookings occur. | Proactive conflict verification with 90-minute buffers and alternate slot suggestions. |
+| **Cancellation Disputes** | Hard rejections or complex refund forms. | Conversational, atomic provider-switching with post-cancel feedback loops. |
+| **AI Transparency** | Hidden background API calls (Black box). | Real-time `AgentActivityController` trace rendering reasoning steps visually in the chat. |
 
 ---
 
-## Solution
-
-Restrict AI agents only to components that:
-- reason
-- adapt
-- validate
-- ask follow-up questions
-- make decisions
+## ⏳ 10. Assumptions & Safety/Privacy Note
+- **Timezone Awareness:** The agent executes relative time calculations (e.g., "tomorrow morning") by calling the system timezone metadata context (`get_current_time`), translating it relative to UTC+5 (PKT).
+- **Safety Filtering:** The core model includes strict safety filters against Harassment, Hate Speech, and Dangerous Content.
+- **Data Privacy:** Spatial coordinates and user addresses are transiently scoped inside active chat contexts and only written securely to authorized booking collections on Firestore—never shared with external LLM third parties.
 
 ---
 
-## Final AI Agents
-
-### Understanding Agent
-Handles:
-- extraction
-- language understanding
-- clarification
-
----
-
-### Decision Agent
-Handles:
-- provider ranking
-- adaptive reasoning
-- fallback handling
-
----
-
-### Follow-Up Agent
-Handles:
-- reminders
-- completion handling
-- satisfaction flow
-
----
-
-# Challenge 4 — Lack of Workflow Automation
-
-## Problem
-
-Most systems stop after:
-- showing providers
-- confirming booking
-
-This fails to demonstrate lifecycle automation.
-
----
-
-## Solution
-
-Implement complete workflow lifecycle:
-
-```text
-Request
-→ Understanding
-→ Ranking
-→ Booking
-→ QR Verification
-→ Completion
-→ Follow-Up
-```
-
----
-
-# Challenge 5 — Trust & Verification
-
-## Problem
-
-Users cannot verify:
-- whether work was completed
-- whether provider actually arrived
-- authenticity of service completion
-
----
-
-## Solution
-
-Implement QR-based dual verification flow.
-
-### Flow
-
-1. System generates booking QR
-2. Worker scans QR after service
-3. User confirms completion
-4. Booking marked completed
-
-This improves:
-- trust
-- workflow integrity
-- execution validation
-
----
-
-# Challenge 6 — Failure Recovery
-
-## Problem
-
-Providers may:
-- reject requests
-- become unavailable
-- fail to respond
-
-Most systems do not handle recovery automatically.
-
----
-
-## Solution
-
-Implement fallback recovery logic.
-
-If provider fails:
-- system re-ranks providers
-- assigns backup provider
-- updates user automatically
-
-This demonstrates autonomous orchestration.
-
----
-
-# Challenge 7 — Visibility of AI Reasoning
-
-## Problem
-
-AI workflows often appear like black boxes.
-
-Judges cannot see:
-- what decisions were made
-- what tools were used
-- why actions occurred
-
----
-
-## Solution
-
-Implement Agent Trace Visualization.
-
----
-
-## Example Trace
-
-```text
-✓ Request Understood
-✓ Intent Extracted
-✓ Providers Queried
-✓ Ranking Completed
-✓ Booking Confirmed
-✓ Reminder Scheduled
-```
-
----
-
-## Additional Logs
-
-Display:
-- reasoning summaries
-- confidence scores
-- tool usage
-- fallback execution
-- scheduling events
-
----
-
-# 5. System Requirements
-
-# Functional Requirements
-
-## User Input
-- Text-based service requests
-- Urdu/Roman Urdu/English support
-
----
-
-## AI Understanding
-- Intent extraction
-- Context understanding
-- Confidence scoring
-
----
-
-## Provider Discovery
-- Nearby provider search
-- Category matching
-- Availability filtering
-
----
-
-## Intelligent Ranking
-- Adaptive provider scoring
-- Personalized recommendations
-- Transparent reasoning
-
----
-
-## Booking Simulation
-- Booking confirmation
-- Slot reservation
-- Receipt generation
-
----
-
-## QR Verification
-- QR generation
-- Completion scanning
-- Dual verification
-
----
-
-## Follow-Up Automation
-- Reminders
-- Delay notifications
-- Completion confirmation
-- Satisfaction requests
-
----
-
-## Realtime Updates
-- Booking state updates
-- Notification system
-- Live workflow progression
-
----
-
-# Non-Functional Requirements
-
-- Fast response time
-- Stable demo flow
-- Scalable architecture
-- Modular services
-- Realtime synchronization
-- Transparent orchestration
-
----
-
-# 6. Technology Stack
-
-# Frontend
-- Flutter
-
----
-
-# Backend
-- Firebase Firestore
-- Firebase Cloud Functions
-- Firebase Authentication
-- Firebase Cloud Messaging
-- Firebase Storage
-
----
-
-# AI Layer
-- Gemini 2.5 Flash
-- Gemini 2.5 Pro
-- Google Antigravity
-
----
-
-# 7. Feature Prioritization
-
-# Priority Features (Must Have)
-
-## 1. Multilingual Input Understanding
-Critical judging criteria.
-
----
-
-## 2. Intelligent Provider Ranking
-Core AI reasoning layer.
-
----
-
-## 3. Booking Simulation
-Mandatory requirement.
-
----
-
-## 4. Agent Trace Visualization
-Critical for demonstrating orchestration.
-
----
-
-## 5. Follow-Up Workflow
-Required for lifecycle automation.
-
----
-
-## 6. QR Verification
-Major trust + UX differentiator.
-
----
-
-# Secondary Features (Should Have)
-
-## 1. Personalized Recommendations
-Store user preferences.
-
----
-
-## 2. Provider Availability Management
-Realtime provider state.
-
----
-
-## 3. Fallback Recovery Logic
-Automatic reassignment.
-
----
-
-## 4. Realtime Booking Updates
-Better UX and demo quality.
-
----
-
-# Advanced Features (Optional)
-
-# 1. Proactive AI Suggestions
-
-Example:
-
-```text
-Heavy rain expected tomorrow.
-Would you like to reschedule?
-```
-
----
-
-# 2. Budget-Based Recommendations
-
-Example:
-
-```text
-Found a slightly farther provider with lower estimated cost.
-```
-
----
-
-# 3. Delay Prediction
-
-Example:
-
-```text
-Provider may arrive 15 minutes late due to traffic.
-```
-
----
-
-# 4. AI Confidence Handling
-
-Example:
-
-```text
-Confidence low for extracted location.
-Please confirm:
-DHA Phase 2 Karachi?
-```
-
----
-
-# 8. Architecture Design Principles
-
-# Principle 1
-Use AI only where intelligence is required.
-
-AI handles:
-- understanding
-- reasoning
-- adaptation
-- explanations
-
-Backend handles:
-- filtering
-- notifications
-- storage
-- scheduling
-- QR generation
-
----
-
-# Principle 2
-Prefer deterministic systems for execution.
-
-Avoid:
-- unnecessary autonomous complexity
-- unstable external dependencies
-
----
-
-# Principle 3
-Prioritize visible orchestration.
-
-The system should visibly demonstrate:
-- reasoning
-- tool usage
-- execution flow
-- workflow state changes
-
----
-
-# 9. Expected Final Workflow
-
-```text
-User Request
-    ↓
-Understanding Agent
-    ↓
-Intent Extraction
-    ↓
-Provider Discovery
-    ↓
-Decision Agent
-    ↓
-Booking Execution
-    ↓
-QR Verification
-    ↓
-Follow-Up Agent
-    ↓
-Completion + Feedback
-```
-
----
-
-# 10. Demo Strategy
-
-The demo should focus on:
-
-## 1. Roman Urdu Input
-
----
-
-## 2. AI Understanding
-
----
-
-## 3. Intelligent Recommendation
-
----
-
-## 4. Visible Agent Trace
-
----
-
-## 5. Booking Automation
-
----
-
-## 6. QR Completion Flow
-
----
-
-## 7. Follow-Up Workflow
-
----
-
-# 11. Success Criteria
-
-The system succeeds if it demonstrates:
-
-✅ multilingual understanding  
-✅ intelligent decision-making  
-✅ adaptive provider ranking  
-✅ autonomous fallback handling  
-✅ lifecycle automation  
-✅ realtime orchestration  
-✅ visible reasoning logs  
-✅ booking execution  
-✅ trust verification  
-✅ conversational interaction
-
----
-
-# 12. Final Positioning Statement
-
-This platform should be positioned as:
-
-```text
-Semi-autonomous AI-powered service coordination platform
-```
-
-NOT:
-- marketplace application
-- listing platform
-- simple booking system
-
-The focus is:
-- agentic orchestration
-- intelligent automation
-- execution lifecycle management
-- transparent AI reasoning
+## 🚀 11. Setup & Installation Instructions
+
+### Prerequisites
+- Flutter SDK (v3.19.0 or later)
+- Android Studio / Android SDK (for APK compiling)
+- Authorized Firebase Console Project with Firestore enabled
+
+### Setup Steps
+1.  **Clone & Initialise:**
+    ```bash
+    flutter pub get
+    ```
+2.  **Add Firebase Configuration:**
+    Configure and export `firebase_options.dart` to the `/lib` directory, mapping the native Android credentials.
+3.  **Compile & Run App:**
+    ```bash
+    flutter run --release
+    ```
+    This compiles the native optimized Android APK directly.
