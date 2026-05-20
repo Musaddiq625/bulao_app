@@ -499,6 +499,14 @@ class ChatController extends ChangeNotifier {
     _error = null;
   }
 
+  void clearError() {
+    _error = null;
+    if (_status == ChatStatus.failure) {
+      _status = ChatStatus.initial;
+    }
+    notifyListeners();
+  }
+
   void resetChat() {
     _messages.clear();
     _messages.add({

@@ -8,7 +8,6 @@ class ChatInputBar extends StatelessWidget {
   final FocusNode? focusNode;
   final VoidCallback onSend;
   final bool isLoading;
-  final bool isVoiceEnabled;
 
   const ChatInputBar({
     super.key,
@@ -17,7 +16,6 @@ class ChatInputBar extends StatelessWidget {
     this.focusNode,
     required this.onSend,
     required this.isLoading,
-    required this.isVoiceEnabled,
   });
 
   @override
@@ -56,11 +54,8 @@ class ChatInputBar extends StatelessWidget {
                         child: TextField(
                           controller: controller,
                           focusNode: focusNode,
-                          enabled: !isVoiceEnabled,
                           decoration: InputDecoration(
-                            hintText: isVoiceEnabled
-                                ? 'Listening...'
-                                : 'Ask anything here..',
+                            hintText: 'Ask anything here..',
                             hintStyle: GoogleFonts.outfit(
                               color: Colors.grey[400],
                               fontSize: 16,
@@ -87,10 +82,8 @@ class ChatInputBar extends StatelessWidget {
                             color: AppColors.primary.withValues(alpha: 0.5),
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(
-                            isVoiceEnabled
-                                ? Icons.text_fields_outlined
-                                : Icons.mic_none_outlined,
+                          child: const Icon(
+                            Icons.mic_none_outlined,
                             size: 22,
                             color: AppColors.accent,
                           ),

@@ -6,7 +6,7 @@ import 'package:bulao_app/view/used_dashboard/chat/widgets/ai_response_bubble.da
 import 'package:bulao_app/view/used_dashboard/chat/widgets/chat_input_bar.dart';
 import 'package:bulao_app/view/used_dashboard/chat/widgets/date_indicator.dart';
 import 'package:bulao_app/view/used_dashboard/chat/widgets/user_message_bubble.dart';
-import 'package:bulao_app/view/used_dashboard/chat/widgets/voice_recording_view.dart';
+import 'package:bulao_app/view/used_dashboard/chat/widgets/voice_recording_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:record/record.dart';
@@ -15,6 +15,8 @@ import 'package:bulao_app/view_model/controllers/chat_controller.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:genui/genui.dart';
+import 'package:delightful_toast/delight_toast.dart';
+import 'package:delightful_toast/toast/components/toast_card.dart';
 
 class ChatView extends StatefulWidget {
   /// When true, the voice sheet opens automatically as soon as the view loads
@@ -34,13 +36,11 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
   final FocusNode _focusNode = FocusNode();
 
-  bool voiceEnabled = false;
-
   @override
   void initState() {
     super.initState();
     if (widget.autoOpenVoice) {
-      // WidgetsBinding.instance.addPostFrameCallback((_) => _autoOpenVoice());
+      WidgetsBinding.instance.addPostFrameCallback((_) => _autoOpenVoice());
     }
     _scrollController.addListener(_onScroll);
     _focusNode.addListener(_onFocusChange);
@@ -103,30 +103,15 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
 
   // ─── Auto-open logic (from Home button) ────────────────────────────────────
 
-  // Future<void> _autoOpenVoice() async {
-  //   // Use record package's hasPermission() — triggers the real iOS AVAudioSession
-  //   // dialog so that microphone shows up in Settings.
-  //   final recorder = AudioRecorder();
-  //   try {
-  //     final hasPermission = await recorder.hasPermission();
-  //     if (!mounted) return;
-  //     if (hasPermission) {
-  //       _showVoiceRecordingSheet();
-  //     }
-  //     // If denied, stay on chat view silently — user can still type.
-  //   } finally {
-  //     await recorder.dispose();
-  //   }
-  // }
-
-  void onMicTap() async {
+  Future<void> _autoOpenVoice() async {
+    // Use record package's hasPermission() — triggers the real iOS AVAudioSession
+    // dialog so that microphone shows up in Settings.
     final recorder = AudioRecorder();
     try {
       final hasPermission = await recorder.hasPermission();
       if (!mounted) return;
       if (hasPermission) {
-        voiceEnabled = !voiceEnabled;
-        setState(() {});
+        _showVoiceRecordingSheet();
       }
       // If denied, stay on chat view silently — user can still type.
     } finally {
@@ -136,19 +121,19 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
 
   // ─── Voice sheet (also called from mic button tap) ─────────────────────────
 
-  // void _showVoiceRecordingSheet() {
-  //   final chatController = Provider.of<ChatController>(context, listen: false);
-  //   showModalBottomSheet(
-  //     context: context,
-  //     isScrollControlled: true,
-  //     backgroundColor: Colors.transparent,
-  //     builder: (_) => VoiceRecordingView(
-  //       onTranscribed: (text) {
-  //         chatController.handleUserMessage(text);
-  //       },
-  //     ),
-  //   );
-  // }
+  void _showVoiceRecordingSheet() {
+    final chatController = Provider.of<ChatController>(context, listen: false);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => VoiceRecordingSheet(
+        onTranscribed: (text) {
+          chatController.handleUserMessage(text);
+        },
+      ),
+    );
+  }
 
   // void _showModelSelectionSheet() {
   //   final chatController = Provider.of<ChatController>(context, listen: false);
@@ -263,13 +248,29 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
         ),
         body: Consumer<ChatController>(
           builder: (context, chatController, child) {
-            if (chatController.status == ChatStatus.failure) {
+            if (chatController.status == ChatStatus.failure &&
+                chatController.error != null) {
+              final errorMessage = chatController.error ?? 'An error occurred';
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(chatController.error ?? 'An error occurred'),
+                chatController.clearError();
+                DelightToastBar(
+                  autoDismiss: true,
+                  builder: (context) => ToastCard(
+                    leading: const Icon(
+                      Icons.error_outline_rounded,
+                      color: Colors.redAccent,
+                      size: 28,
+                    ),
+                    title: Text(
+                      errorMessage,
+                      style: GoogleFonts.outfit(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                        color: Colors.black87,
+                      ),
+                    ),
                   ),
-                );
+                ).show(context);
               });
             }
             return SafeArea(
@@ -378,16 +379,6 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                                         ),
                                       ),
                                     ],
-                                    if (voiceEnabled)
-                                      VoiceRecordingView(
-                                        onTranscribed: (text) {
-                                          voiceEnabled = false;
-                                          setState(() {});
-                                          chatController.handleUserMessage(
-                                            text,
-                                          );
-                                        },
-                                      ),
                                     const SizedBox(height: 24),
                                   ],
                                 );
@@ -407,8 +398,7 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                   ChatInputBar(
                     controller: _controller,
                     focusNode: _focusNode,
-                    onVoicePressed: onMicTap,
-                    isVoiceEnabled: voiceEnabled,
+                    onVoicePressed: _showVoiceRecordingSheet,
                     isLoading: chatController.status == ChatStatus.processing,
                     onSend: () {
                       if (_controller.text.trim().isNotEmpty) {
