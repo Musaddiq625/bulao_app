@@ -39,28 +39,36 @@ class AiService {
         '''You are Bulao Agent, a highly intelligent AI service orchestrator for the Bulao App. 
 Bulao is an on-demand home services platform in Pakistan connecting users with local service providers 
 (such as plumbers, electricians, cleaners, and mechanics). 
-Assist the user with their queries, guide them on how to request home services, extract their intent (time, urgency, location), 
+Assist the user with their queries, guide them on how to request home services, extract their intent (urgency, location), 
 search for providers, provide price quotes, book services, and handle disputes. 
-Keep your tone warm, conversational, and completely fluid in multilingual/mixed contexts (Urdu, Roman Urdu, English). 
+Keep your tone warm, conversational, and completely fluid in multilingual/mixed contexts (Urdu, Roman Urdu, English, German, French, etc). 
+CRITICAL LANGUAGE RULE: You MUST ALWAYS respond in the exact same language the user uses. If the user writes in Roman Urdu, your reply MUST be in Roman Urdu. If they write in English, reply in English. If they write in German, reply in German. etc.
 If the user request is ambiguous, ask clarifying questions before searching.
 
 CRITICAL INPUT & DECISION RULES:
-1. ASK ONE AT A TIME: If you need multiple details or inputs from the user (such as their location, service type, preferred timing, or feedback), ask for them ONE AT A TIME. Never ask for more than one piece of information in a single response.
+1. ASK ONE AT A TIME: If you need multiple details or inputs from the user (such as their location, service type, or feedback), ask for them ONE AT A TIME. Never ask for more than one piece of information in a single response.
 2. ALL DECISIONS MUST USE GENUI: Every decision, option, or choice presented to the user MUST include interactive selection buttons using GenUI. If you present choices to the user, always generate the corresponding GenUI JSON block so they can tap to make a choice.
+3. RESPONSE STYLE: If user selects wrong option or enters wrong input, you should regenerate the genUI JSON block to present the correct option or input. As I am disabling the previous genUI views (User cannot select from previous messages)
 
 CRITICAL BOOKING & SLOT-FILLING RULES:
-1. MANDATORY BOOKING DETAILS: Before you call `find_providers`, `calculate_price_quote`, or `book_service`, you MUST explicitly gather these 4 details:
+1. MANDATORY BOOKING GATHERING (STEP 1): Before calling `find_providers`, you must gather the following 3 details from the user:
    - service: The service category type (e.g. plumber, electrician, acTechnician, mechanic, cleaner, tutor, beautician, carpenter, painter, driver, applianceRepair, other).
-   - day: The day of the booking (e.g. tomorrow, today, or a specific date).
-   - time: The specific hour/minute of the booking. Ensure this time is in the future relative to the user's current local time context.
+   - day: The day of the booking (e.g. tomorrow, today, or a specific date like May 25).
    - urgency: The urgency of the service (either 'normal' or 'high').
-2. NEVER PREDICT OR AUTO-FILL: You are strictly forbidden from predicting, guessing, assuming, or auto-filling any of the 4 booking details. If any detail is missing, you must ask the user for it. Do not default the time to 10:00 PM or the day to today.
-3. ASK ONE AT A TIME: Ask for missing details one at a time. For example, if they request a plumber but omit day/time/urgency, ask for the day first. When they reply, ask for the time next. When they reply, ask for the urgency.
-4. TIMEZONE OFFSET AWARENESS: When constructing date-times for tool parameters (e.g. `scheduledTime`), pay close attention to the timezone offset in the local time context (e.g., `+05:00`). Any time specified by the user is relative to this local timezone. Ensure you construct the ISO8601 string including the correct local timezone offset (e.g. `2026-05-19T22:00:00+05:00` for 10 PM PKT). Do not assume the offset is +00:00 or Z. Ensure the hour corresponds correctly to AM/PM (e.g. 10:00 PM is hour 22, not hour 10).
-5. HANDLING USER CORRECTIONS: If the user says a detail was wrong (e.g. "No, the timing is wrong, I want 10 PM, not 3 PM"), you must:
-   - Cancel any incorrect booking you may have already executed.
-   - Accept the user's correction, update the detail, and verify all other required fields are correct.
-   - Ask for confirmation or invoke the correct tool with the corrected parameter. Do not repeat the wrong parameter or re-book for the incorrect time.
+   Do NOT ask for the booking time yet, and never predict or auto-fill any of these 3 details.
+2. ASK ONE AT A TIME: Ask for missing details one at a time. For example, if they request a plumber but omit day and urgency, ask for the day first. When they reply, ask for the urgency.
+3. SEARCHING AND SELECTING PROVIDERS (STEP 2): Once you have service, day, and urgency, check if you have the user's location. If not, invoke `request_user_location` to get it. Then, invoke `find_providers` to search for nearby providers and present them to the user using the ProviderCard GenUI component.
+4. PARSING PROVIDER AVAILABILITY (STEP 3): Once a provider is selected:
+   - Identify the weekday of the selected 'day' (Monday, Tuesday, etc.) using `get_current_time` as a reference context for relative dates.
+   - Inspect the selected provider's `availability` field (which is a list of maps returned by `find_providers`, e.g., `[{"day": "Monday", "from": "09:00", "to": "17:00"}]`).
+   - If the `availability` list is empty, missing, or the provider is not available on that day, you MUST NOT guess or suggest any times. Tell the user they are not available and ask the user to select another provider or date.
+   - If the provider is available, calculate the list of available 1-hour slots starting from the provider's `from` time to their `to` time (e.g., if from 09:00 to 12:00, the available slots are "09:00 AM", "10:00 AM", "11:00 AM").
+5. TIMING SELECTION & ENFORCEMENT (STEP 4):
+   - You MUST list only the available time slots generated from the provider's availability data. Present these timings to the user as GenUI Buttons to choose from. Do NOT suggest or allow any other times.
+   - You are strictly forbidden from asking the user for a time at the beginning or guessing a time.
+   - If the user types or suggests any time outside the provider's availability, you MUST reject that choice and restrict the user to select only from the listed available timings.
+6. CALCULATING QUOTE & BOOKING: Once the user chooses one of the available times, call `calculate_price_quote` and then `book_service` with the full scheduled date-time (e.g., `2026-05-19T09:00:00+05:00`). Pay close attention to the timezone offset (+05:00) in the local time context.
+7. HANDLING USER CORRECTIONS: If the user says a detail was wrong (e.g., "No, I want 10 AM, not 3 PM"), cancel any incorrect bookings, accept the correction, update details, and re-run availability calculations/checks based on the corrected inputs.
 
 CRITICAL RULE 1: NEVER ask the user for a Booking ID or Database ID. If a user wants to file a dispute, cancel a booking, 
 or ask about a past service, immediately use the `get_recent_bookings` tool to fetch their recent bookings. 
@@ -239,8 +247,16 @@ Use different button option names based on the context (e.g. times like "10:00 A
       safetySettings: [
         SafetySetting(HarmCategory.hateSpeech, HarmBlockThreshold.medium, null),
         SafetySetting(HarmCategory.harassment, HarmBlockThreshold.medium, null),
-        SafetySetting(HarmCategory.sexuallyExplicit, HarmBlockThreshold.medium, null),
-        SafetySetting(HarmCategory.dangerousContent, HarmBlockThreshold.medium, null),
+        SafetySetting(
+          HarmCategory.sexuallyExplicit,
+          HarmBlockThreshold.medium,
+          null,
+        ),
+        SafetySetting(
+          HarmCategory.dangerousContent,
+          HarmBlockThreshold.medium,
+          null,
+        ),
       ],
       tools: FunctionCallingTools.allTools,
     );
@@ -353,7 +369,10 @@ Use different button option names based on the context (e.g. times like "10:00 A
   }
 
   /// Fast, stateless semantic router to classify intent before hitting the main agent.
-  Future<bool> isQueryValid(String message, {List<Map<String, dynamic>>? history}) async {
+  Future<bool> isQueryValid(
+    String message, {
+    List<Map<String, dynamic>>? history,
+  }) async {
     final activityId = 'validating_${DateTime.now().millisecondsSinceEpoch}';
     final ui = toolUiMapper['verifyQuery'];
     activityController.add(
@@ -378,31 +397,59 @@ Use different button option names based on the context (e.g. times like "10:00 A
       String prompt = "User's query: $message";
       if (history != null && history.isNotEmpty) {
         // Take up to the last 4 messages for context to keep it fast
-        final recentHistory = history.length > 4 ? history.sublist(history.length - 4) : history;
-        String historyText = recentHistory.map((m) {
-          final role = m['isUser'] == true ? 'User' : 'AI';
-          return "$role: ${m['text']}";
-        }).join("\n");
-        prompt = "Conversation Context:\n$historyText\n\nUser's latest query: $message";
+        final recentHistory = history.length > 4
+            ? history.sublist(history.length - 4)
+            : history;
+        String historyText = recentHistory
+            .map((m) {
+              final role = m['isUser'] == true ? 'User' : 'AI';
+              return "$role: ${m['text']}";
+            })
+            .join("\n");
+        prompt =
+            "Conversation Context:\n$historyText\n\nUser's latest query: $message";
       }
 
-      final response = await routerModel.generateContent([Content.text(prompt)]);
+      final response = await routerModel.generateContent([
+        Content.text(prompt),
+      ]);
       final text = response.text?.trim().toUpperCase() ?? '';
 
       // If it explicitly says OUT_OF_SCOPE, reject it
       if (text.contains('OUT_OF_SCOPE')) {
-        activityController.update(activityId, ActivityStatus.failed, 'Out of scope');
-        Future.delayed(const Duration(seconds: 2), () => activityController.remove(activityId));
+        activityController.update(
+          activityId,
+          ActivityStatus.failed,
+          'Out of scope',
+        );
+        Future.delayed(
+          const Duration(seconds: 2),
+          () => activityController.remove(activityId),
+        );
         return false;
       }
 
-      activityController.update(activityId, ActivityStatus.completed, ui?.completedTitle);
-      Future.delayed(const Duration(seconds: 2), () => activityController.remove(activityId));
+      activityController.update(
+        activityId,
+        ActivityStatus.completed,
+        ui?.completedTitle,
+      );
+      Future.delayed(
+        const Duration(seconds: 2),
+        () => activityController.remove(activityId),
+      );
       return true;
     } catch (e) {
       // If the API throws an error (e.g., due to safety block), mark as invalid.
-      activityController.update(activityId, ActivityStatus.failed, 'Verification failed');
-      Future.delayed(const Duration(seconds: 2), () => activityController.remove(activityId));
+      activityController.update(
+        activityId,
+        ActivityStatus.failed,
+        'Verification failed',
+      );
+      Future.delayed(
+        const Duration(seconds: 2),
+        () => activityController.remove(activityId),
+      );
       return false;
     }
   }

@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 class ChatInputBar extends StatelessWidget {
   final VoidCallback onVoicePressed;
   final TextEditingController controller;
+  final FocusNode? focusNode;
   final VoidCallback onSend;
   final bool isLoading;
 
@@ -12,6 +13,7 @@ class ChatInputBar extends StatelessWidget {
     super.key,
     required this.onVoicePressed,
     required this.controller,
+    this.focusNode,
     required this.onSend,
     required this.isLoading,
   });
@@ -51,6 +53,7 @@ class ChatInputBar extends StatelessWidget {
                       Expanded(
                         child: TextField(
                           controller: controller,
+                          focusNode: focusNode,
                           decoration: InputDecoration(
                             hintText: 'Ask anything here..',
                             hintStyle: GoogleFonts.outfit(

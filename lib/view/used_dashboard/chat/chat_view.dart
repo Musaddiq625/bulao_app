@@ -32,6 +32,7 @@ class _ChatViewState extends State<ChatView> {
   late final chatController = Provider.of<ChatController>(context);
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  final FocusNode _focusNode = FocusNode();
 
   @override
   void initState() {
@@ -40,7 +41,17 @@ class _ChatViewState extends State<ChatView> {
       // WidgetsBinding.instance.addPostFrameCallback((_) => _autoOpenVoice());
     }
     _scrollController.addListener(_onScroll);
+    _focusNode.addListener(_onFocusChange);
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+  }
+
+  void _onFocusChange() {
+    if (_focusNode.hasFocus) {
+      // Keyboard is appearing, scroll to bottom after a short delay
+      Future.delayed(const Duration(milliseconds: 300), () {
+        _scrollToBottom();
+      });
+    }
   }
 
   bool _isAutoScrolling = false;
@@ -49,14 +60,17 @@ class _ChatViewState extends State<ChatView> {
   void _onScroll() {
     if (!_isAutoScrolling) {
       final currentMax = _scrollController.position.maxScrollExtent;
-      if (currentMax != _lastMaxScrollExtent && currentMax > _lastMaxScrollExtent) {
+      if (currentMax != _lastMaxScrollExtent &&
+          currentMax > _lastMaxScrollExtent) {
         _lastMaxScrollExtent = currentMax;
         _isAutoScrolling = true;
-        _scrollController.animateTo(
-          currentMax,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        ).then((_) => _isAutoScrolling = false);
+        _scrollController
+            .animateTo(
+              currentMax,
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOut,
+            )
+            .then((_) => _isAutoScrolling = false);
       }
     }
   }
@@ -171,6 +185,7 @@ class _ChatViewState extends State<ChatView> {
   void dispose() {
     _controller.dispose();
     _scrollController.dispose();
+    _focusNode.dispose();
     chatController.resetStatus();
     super.dispose();
   }
@@ -277,6 +292,8 @@ class _ChatViewState extends State<ChatView> {
                             final isUser = msg['isUser'];
                             final content = msg['text'];
                             final isTrace = msg['isTrace'] ?? false;
+                            final disableView =
+                                msgIndex != chatController.messages.length - 1;
 
                             if (isUser) {
                               return Padding(
@@ -314,16 +331,26 @@ class _ChatViewState extends State<ChatView> {
                                   ),
                                   if (msg['surfaceId'] != null) ...[
                                     const SizedBox(height: 12),
-                                    Surface(
-                                      surfaceContext: chatController
-                                          .surfaceController
-                                          .contextFor(msg['surfaceId']),
-                                      actionDelegate: ChatActionDelegate(
-                                        onAction: (text) {
-                                          chatController.handleUserMessage(
-                                            text,
-                                          );
-                                        },
+                                    Opacity(
+                                      opacity: disableView ? 0.3 : 1.0,
+                                      child: AbsorbPointer(
+                                        absorbing: disableView,
+                                        child: Surface(
+                                          surfaceContext: chatController
+                                              .surfaceController
+                                              .contextFor(msg['surfaceId']),
+                                          actionDelegate: ChatActionDelegate(
+                                            onAction: (text) {
+                                              chatController.handleUserMessage(
+                                                text,
+                                              );
+                                              WidgetsBinding.instance
+                                                  .addPostFrameCallback(
+                                                    (_) => _scrollToBottom(),
+                                                  );
+                                            },
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -345,6 +372,7 @@ class _ChatViewState extends State<ChatView> {
                 ),
                 ChatInputBar(
                   controller: _controller,
+                  focusNode: _focusNode,
                   onVoicePressed: _showVoiceRecordingSheet,
                   isLoading: chatController.status == ChatStatus.processing,
                   onSend: () {

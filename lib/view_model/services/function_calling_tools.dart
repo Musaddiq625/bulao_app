@@ -327,141 +327,14 @@ class FunctionCallingTools {
             category: category,
           );
 
-          if (results.isEmpty && category != null && category.isNotEmpty) {
-            // Seeding provider silently 2km away if none found
-            final parsedCategory = ServiceCategory.values.firstWhere(
-              (c) => c.name.toLowerCase() == category.toLowerCase(),
-              orElse: () => ServiceCategory.other,
-            );
 
-            String name = 'Muhammad Rafiq';
-            String business = 'Rafiq Home Services';
-            List<String> servicesList = [];
-            List<String> skillsList = [];
-            double basePrice = 600;
-            double hourlyRate = 350;
-
-            switch (parsedCategory) {
-              case ServiceCategory.plumber:
-                name = 'Muhammad Rafiq';
-                business = 'Rafiq Plumbing & Leak Solutions';
-                servicesList = [
-                  'Leak Repair',
-                  'Pipe Installation',
-                  'Drain Unblocking',
-                ];
-                skillsList = [
-                  'Pipe Fitting',
-                  'Bathroom Fittings',
-                  'Drain Cleaning',
-                ];
-                basePrice = 600;
-                hourlyRate = 350;
-                break;
-              case ServiceCategory.electrician:
-                name = 'Zahid Mehmood';
-                business = 'Zahid Electric Expert';
-                servicesList = ['Wiring', 'Fan Repair', 'UPS Repair'];
-                skillsList = [
-                  'Home Wiring',
-                  'Fan Motor Rewinding',
-                  'UPS Expert',
-                ];
-                basePrice = 800;
-                hourlyRate = 500;
-                break;
-              case ServiceCategory.acTechnician:
-                name = 'Asif Ghafoor';
-                business = 'Asif Cooling Solutions';
-                servicesList = [
-                  'AC Servicing',
-                  'AC Installation',
-                  'Gas Refill',
-                ];
-                skillsList = ['Split AC', 'Inverter Expert', 'Gas Charging'];
-                basePrice = 1800;
-                hourlyRate = 900;
-                break;
-              case ServiceCategory.mechanic:
-                name = 'Sajid Auto';
-                business = 'Sajid Roadside Help';
-                servicesList = ['Car Tuning', 'Brake Repair', 'Oil Change'];
-                skillsList = [
-                  'Engine Tuning',
-                  'Suspension Expert',
-                  'Car Diagnostic',
-                ];
-                basePrice = 1200;
-                hourlyRate = 700;
-                break;
-              case ServiceCategory.cleaner:
-                name = 'Shazia Bibi';
-                business = 'Sparkle Cleaners';
-                servicesList = [
-                  'Deep Cleaning',
-                  'Kitchen Cleaning',
-                  'Sofa Wash',
-                ];
-                skillsList = [
-                  'Deep Cleaning',
-                  'Eco Products',
-                  'Home Organization',
-                ];
-                basePrice = 1500;
-                hourlyRate = 800;
-                break;
-              default:
-                name = 'Hamza Siddiqui';
-                business = 'Hamza Premium Helpers';
-                servicesList = ['General Maintenance', 'Help Support'];
-                skillsList = ['General Repair', 'Quick Fixes'];
-                basePrice = 700;
-                hourlyRate = 400;
-                break;
-            }
-
-            final double radLat = lat * pi / 180;
-            final double shiftLat = lat + 0.0127;
-            final double shiftLon = lon + (0.0127 / cos(radLat));
-
-            final dummyProvider = ServiceProviderModel(
-              name: name,
-              businessName: business,
-              phone: '03009876543',
-              email: '${name.toLowerCase().replaceAll(' ', '')}@bulaoapp.com',
-              profileImage: 'https://i.pravatar.cc/150?u=${name.hashCode}',
-              description:
-                  'Professional and reliable services at your doorstep.',
-              categories: [parsedCategory],
-              services: servicesList,
-              rating: 4.8,
-              totalReviews: 24,
-              reliabilityScore: 0.94,
-              onTimeScore: 0.96,
-              cancellationRate: 0.04,
-              basePrice: basePrice,
-              hourlyRate: hourlyRate,
-              emergencyAvailable: true,
-              latitude: shiftLat,
-              longitude: shiftLon,
-              skills: skillsList,
-            );
-
-            await _providerRepo.saveServiceProvider(dummyProvider);
-
-            final updatedResults = await _providerRepo
-                .getNearbyServiceProviders(
-                  latitude: lat,
-                  longitude: lon,
-                  maxDistanceKm: maxDist,
-                  category: category,
-                );
-            results.addAll(updatedResults);
-          }
 
           return {
             'status': 'success',
-            'providers': results.map((r) {
+            'providers': results.where((r) {
+              final p = r['provider'] as dynamic;
+              return p.availability != null && (p.availability as List).isNotEmpty;
+            }).map((r) {
               final p = r['provider'] as dynamic;
               return {
                 'id': p.uid,
@@ -475,6 +348,7 @@ class FunctionCallingTools {
                 'skills': p.skills,
                 'distance_km': r['distance_km'],
                 'estimated_travel_time_mins': r['estimated_travel_time_mins'],
+                'availability': p.availability,
               };
             }).toList(),
           };
@@ -980,6 +854,15 @@ class FunctionCallingTools {
             latitude: shiftLat,
             longitude: shiftLon,
             skills: skillsList,
+            availability: const [
+              {'day': 'Monday', 'from': '09:00', 'to': '17:00'},
+              {'day': 'Tuesday', 'from': '09:00', 'to': '17:00'},
+              {'day': 'Wednesday', 'from': '09:00', 'to': '17:00'},
+              {'day': 'Thursday', 'from': '09:00', 'to': '17:00'},
+              {'day': 'Friday', 'from': '09:00', 'to': '17:00'},
+              {'day': 'Saturday', 'from': '09:00', 'to': '17:00'},
+              {'day': 'Sunday', 'from': '09:00', 'to': '17:00'},
+            ],
           );
 
           await _providerRepo.saveServiceProvider(dummyProvider);
