@@ -117,7 +117,7 @@ class _AdminBookingOversightViewState extends State<AdminBookingOversightView> {
           timeline: timeline,
           currentStep: currentStep,
           isAlert: isAlert,
-          createdAt: booking.scheduledAt,
+          scheduledAt: booking.scheduledAt,
           providerId: booking.providerId,
         ),
       ),
@@ -131,11 +131,11 @@ class _AdminBookingOversightViewState extends State<AdminBookingOversightView> {
     required List<String> timeline,
     required int currentStep,
     bool isAlert = false,
-    required DateTime createdAt,
+    required DateTime scheduledAt,
     required String providerId,
   }) {
-    String date = '${createdAt.day}/${createdAt.month}/${createdAt.year}';
-    int hour = createdAt.hour;
+    String date = '${scheduledAt.day}/${scheduledAt.month}/${scheduledAt.year}';
+    int hour = scheduledAt.hour;
     String period = 'AM';
 
     if (hour >= 12) {
@@ -147,7 +147,7 @@ class _AdminBookingOversightViewState extends State<AdminBookingOversightView> {
       hour = 12;
     }
 
-    String minute = createdAt.minute.toString().padLeft(2, '0');
+    String minute = scheduledAt.minute.toString().padLeft(2, '0');
     String time = '$hour:$minute $period';
     String dateAndTime = '$date - $time';
 

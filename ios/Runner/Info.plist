@@ -77,5 +77,8 @@
 	<string>This app needs access to your location to track booking status and set your service address.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Bulao AI needs microphone access to let you speak your service request and get it booked instantly.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>This app requires calendar access to add booking reminders.</string>
+
 </dict>
 </plist>

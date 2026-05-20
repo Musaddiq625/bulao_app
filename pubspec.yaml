@@ -60,6 +60,7 @@ dependencies:
   flutter_tts: ^4.2.5
   delightful_toast: ^1.1.0
   confetti: ^0.8.0
+  add_2_calendar: ^3.0.1
 
 dev_dependencies:
   flutter_test:

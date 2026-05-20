@@ -1,3 +1,4 @@
+import 'package:add_2_calendar/add_2_calendar.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -98,8 +99,64 @@ class BookingDetailView extends StatelessWidget {
     final statusColor = _getStatusColor(booking.status);
     final icon = _getIconForService(booking.serviceName);
 
+    void addReminderToCalendar() {
+      DateTime datetime = booking.scheduledAt;
+
+      String date = '${datetime.day}/${datetime.month}/${datetime.year}';
+      int hour = datetime.hour;
+      String period = 'AM';
+
+      if (hour >= 12) {
+        period = 'PM';
+        if (hour > 12) {
+          hour = hour - 12;
+        }
+      } else if (hour == 0) {
+        hour = 12;
+      }
+
+      String minute = datetime.minute.toString().padLeft(2, '0');
+      String time = '$hour:$minute $period';
+      final Event event = Event(
+        title: booking.serviceName,
+        description: 'Your booking is scheduled for $date at $time.',
+        startDate: datetime,
+        endDate: datetime,
+        iosParams: IOSParams(reminder: Duration(minutes: 30)),
+      );
+
+      Add2Calendar.addEvent2Cal(event);
+    }
+
     return Scaffold(
       backgroundColor: AppColors.background,
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16).copyWith(bottom: 50),
+            child: SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                onPressed: addReminderToCalendar,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blueAccent,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  'Add to Calendar',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [
