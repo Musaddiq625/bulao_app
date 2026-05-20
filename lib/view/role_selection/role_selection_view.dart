@@ -22,11 +22,7 @@ class RoleSelectionView extends StatelessWidget {
     if (context.mounted) {
       // Kick off location in background (same as before)
       location.fetchUserLocation(context, session);
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        RouteConstants.home,
-        (route) => false,
-      );
+      Navigator.pushNamed(context, RouteConstants.home);
     }
   }
 
@@ -46,11 +42,7 @@ class RoleSelectionView extends StatelessWidget {
   Future<void> _continueAsAdmin(BuildContext context) async {
     await context.read<SessionController>().initAsAdmin();
     if (context.mounted) {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        RouteConstants.adminDashboard,
-        (route) => false,
-      );
+      Navigator.pushNamed(context, RouteConstants.adminDashboard);
     }
   }
 
@@ -199,6 +191,35 @@ class _RoleCard extends StatelessWidget {
 
 // ─── Provider Selection Bottom Sheet ────────────────────────────────────────
 
+String _getCategoryDisplayName(ServiceCategory category) {
+  switch (category) {
+    case ServiceCategory.plumber:
+      return 'Plumber';
+    case ServiceCategory.electrician:
+      return 'Electrician';
+    case ServiceCategory.acTechnician:
+      return 'AC Technician';
+    case ServiceCategory.mechanic:
+      return 'Mechanic';
+    case ServiceCategory.cleaner:
+      return 'Cleaner';
+    case ServiceCategory.tutor:
+      return 'Tutor';
+    case ServiceCategory.beautician:
+      return 'Beautician';
+    case ServiceCategory.carpenter:
+      return 'Carpenter';
+    case ServiceCategory.painter:
+      return 'Painter';
+    case ServiceCategory.driver:
+      return 'Driver';
+    case ServiceCategory.applianceRepair:
+      return 'Appliance Repair';
+    case ServiceCategory.other:
+      return 'Other';
+  }
+}
+
 class _ProviderSelectionSheet extends StatefulWidget {
   const _ProviderSelectionSheet();
 
@@ -222,10 +243,7 @@ class _ProviderSelectionSheetState extends State<_ProviderSelectionSheet> {
     final nav = Navigator.of(context);
     nav.pop(); // close sheet first
     await context.read<SessionController>().initAsProvider(provider);
-    nav.pushNamedAndRemoveUntil(
-      RouteConstants.providerDashboard,
-      (route) => false,
-    );
+    nav.pushNamed(RouteConstants.providerDashboard);
   }
 
   @override
@@ -317,18 +335,60 @@ class _ProviderSelectionSheetState extends State<_ProviderSelectionSheet> {
                         ),
                       );
                     }
-                    return ListView.separated(
+
+                    // Group providers by their primary category
+                    final grouped = <String, List<ServiceProviderModel>>{};
+                    for (var p in providers) {
+                      final label = p.categories.isNotEmpty
+                          ? _getCategoryDisplayName(p.categories.first)
+                          : 'General';
+                      grouped.putIfAbsent(label, () => []).add(p);
+                    }
+
+                    final sortedCategories = grouped.keys.toList()..sort();
+
+                    return ListView.builder(
                       controller: scrollController,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 8,
                       ),
-                      itemCount: providers.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 8),
-                      itemBuilder: (_, i) => _ProviderTile(
-                        provider: providers[i],
-                        onTap: () => _selectProvider(providers[i]),
-                      ),
+                      itemCount: sortedCategories.length,
+                      itemBuilder: (_, catIndex) {
+                        final category = sortedCategories[catIndex];
+                        final categoryProviders = grouped[category]!;
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                left: 8,
+                                top: 16,
+                                bottom: 8,
+                              ),
+                              child: Text(
+                                category.toUpperCase(),
+                                style: GoogleFonts.outfit(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textSecondary,
+                                  letterSpacing: 1.2,
+                                ),
+                              ),
+                            ),
+                            ...categoryProviders.map(
+                              (p) => Padding(
+                                padding: const EdgeInsets.only(bottom: 8.0),
+                                child: _ProviderTile(
+                                  provider: p,
+                                  onTap: () => _selectProvider(p),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     );
                   },
                 ),
@@ -352,20 +412,7 @@ class _ProviderTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final categoryLabel = provider.categories.isNotEmpty
-        ? provider.categories
-              .map(
-                (c) => c.name
-                    .replaceAllMapped(RegExp(r'[A-Z]'), (m) => ' ${m.group(0)}')
-                    .trim()
-                    .split(' ')
-                    .map(
-                      (w) => w.isEmpty
-                          ? ''
-                          : '${w[0].toUpperCase()}${w.substring(1)}',
-                    )
-                    .join(' '),
-              )
-              .join(', ')
+        ? provider.categories.map((c) => _getCategoryDisplayName(c)).join(', ')
         : 'General';
 
     return Material(
