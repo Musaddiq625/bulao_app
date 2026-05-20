@@ -518,8 +518,13 @@ class ChatController extends ChangeNotifier {
   Future<void> handleUserMessage(String text) async {
     if (text.trim().isEmpty) return;
 
-    debugPrint('User sent message: $text');
-    _messages.add({"text": text, "isUser": true});
+    String processedText = text.trim();
+
+    // Normalize input (e.g. convert Hindi script to Urdu script)
+    processedText = await _aiService.normalizeInput(processedText);
+
+    debugPrint('User sent message: $processedText');
+    _messages.add({"text": processedText, "isUser": true});
 
     // Add a placeholder message for the AI's response that we will stream text into
     final int responseIndex = _messages.length;
@@ -534,7 +539,7 @@ class ChatController extends ChangeNotifier {
       // Pass the history excluding the newly added empty AI response placeholder
       final historyContext = _messages.sublist(0, responseIndex);
       final isValid = await _aiService.isQueryValid(
-        text,
+        processedText,
         history: historyContext,
       );
       if (!isValid) {
@@ -548,7 +553,7 @@ class ChatController extends ChangeNotifier {
       _statusMessage = "Thinking...";
       notifyListeners();
 
-      final responseStream = _aiService.sendMessageStream(text);
+      final responseStream = _aiService.sendMessageStream(processedText);
       String accumulatedText = "";
 
       await for (final chunk in responseStream) {

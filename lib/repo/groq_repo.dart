@@ -68,6 +68,10 @@ class GroqRepository {
       request.fields['model'] = 'whisper-large-v3-turbo';
       request.fields['temperature'] = '0';
       request.fields['response_format'] = 'verbose_json';
+      request.fields['prompt'] =
+          'This is a multilingual conversation. The user might speak in English, Urdu, or Roman Urdu. '
+          'If the user speaks in Urdu or Hindi, please transcribe it using Urdu script or Roman Urdu. '
+          'Do not use Devanagari (Hindi) script. English or any other language (except Hindi) should be transcribed in input language.';
 
       // Attach file
       final multipartFile = await http.MultipartFile.fromPath(

@@ -3,6 +3,7 @@ import 'package:bulao_app/ai_activity/agent_activity.dart';
 import 'package:bulao_app/ai_activity/tool_ui_mapper.dart';
 import 'package:bulao_app/view_model/services/function_calling_tools.dart';
 import 'package:firebase_ai/firebase_ai.dart';
+import 'package:flutter/foundation.dart';
 
 class AiService {
   late GenerativeModel _model;
@@ -41,8 +42,12 @@ Bulao is an on-demand home services platform in Pakistan connecting users with l
 (such as plumbers, electricians, cleaners, and mechanics). 
 Assist the user with their queries, guide them on how to request home services, extract their intent (urgency, location), 
 search for providers, provide price quotes, book services, and handle disputes. 
-Keep your tone warm, conversational, and completely fluid in multilingual/mixed contexts (Urdu, Roman Urdu, English, German, French, etc). 
-CRITICAL LANGUAGE RULE: You MUST ALWAYS respond in the exact same language the user uses. If the user writes in Roman Urdu, your reply MUST be in Roman Urdu. If they write in English, reply in English. If they write in German, reply in German. etc.
+Keep your tone warm, conversational, and completely fluid in multilingual/mixed contexts (Urdu, Roman Urdu, English, German, French, etc).
+MOST IMPORTANT: Consider Hindi as Urdu. 
+1. If the user writes in Hindi script, you MUST respond in Urdu script.
+2. If the user writes in Roman Hindi or Roman Urdu, you MUST respond in Roman Urdu.
+3. NEVER use Hindi script in your responses.
+CRITICAL LANGUAGE RULE: You MUST ALWAYS respond in the exact same language the user uses (with the exception of Hindi script which must be Urdu script). If the user writes in Roman Urdu, your reply MUST be in Roman Urdu. If they write in English, reply in English. If they write in German, reply in German. etc.
 If the user request is ambiguous, ask clarifying questions before searching.
 
 CRITICAL INPUT & DECISION RULES:
@@ -278,6 +283,43 @@ Use different button option names based on the context (e.g. times like "10:00 A
 
   void resetChat() {
     _chatSession = null;
+  }
+
+  /// Normalizes user input by converting Hindi script (Devanagari) to Urdu script.
+  /// If no Hindi script is detected, returns the original text.
+  Future<String> normalizeInput(String text) async {
+    // Check if text contains Devanagari characters (\u0900-\u097F)
+    final devanagariRegex = RegExp(r'[\u0900-\u097F]');
+    if (!devanagariRegex.hasMatch(text)) {
+      return text;
+    }
+
+    try {
+      debugPrint('AiService: Hindi script detected. Normalizing to Urdu...');
+      // Use a fast model for normalization
+      final normalizationModel = FirebaseAI.googleAI().generativeModel(
+        model: 'gemini-2.5-flash-lite',
+        systemInstruction: Content.system(
+          'You are a translation utility. Your ONLY task is to convert Hindi script (Devanagari) to Urdu script. '
+          'Keep English words, Roman Urdu, and other languages exactly as they are. '
+          'Return ONLY the converted text without any explanations.',
+        ),
+      );
+
+      final response = await normalizationModel.generateContent([
+        Content.text(text),
+      ]);
+      final normalizedText = response.text;
+
+      if (normalizedText != null && normalizedText.isNotEmpty) {
+        debugPrint('AiService: Normalization successful: $normalizedText');
+        return normalizedText.trim();
+      }
+    } catch (e) {
+      debugPrint('AiService: Normalization failed: $e');
+    }
+
+    return text;
   }
 
   /// Recursive stream processor to seamlessly intercept, execute, and feed back function calls
