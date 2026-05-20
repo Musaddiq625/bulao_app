@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/models/booking_model.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:bulao_app/repo/service_provider_repo.dart';
@@ -19,7 +20,10 @@ class BookingDetailView extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           GestureDetector(
-            onTap: () => Navigator.pop(context),
+            onTap: () {
+              HapticsUtils.lightImpact();
+              Navigator.pop(context);
+            },
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
@@ -485,6 +489,7 @@ class _ExpandableProviderCardState extends State<_ExpandableProviderCard> {
             data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
             child: ExpansionTile(
               onExpansionChanged: (expanded) {
+                HapticsUtils.lightImpact();
                 setState(() {
                   _isExpanded = expanded;
                 });

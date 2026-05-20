@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'dart:ui';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/utils/toast_utils.dart';
 
 class BookingView extends StatelessWidget {
@@ -176,6 +177,7 @@ class _BookingViewViewState extends State<_BookingViewView> {
                   ),
                   onPressed: (_selectedDate != null && _selectedSlot != null)
                       ? () {
+                          HapticsUtils.heavyImpact();
                           final date = _selectedDate!;
                           final start = _selectedSlot!.start;
                           final scheduledAt = DateTime(
@@ -264,6 +266,7 @@ class _BookingViewViewState extends State<_BookingViewView> {
                   ),
                 ),
                 onPressed: () async {
+                  HapticsUtils.lightImpact();
                   final now = DateTime.now();
                   final picked = await showDatePicker(
                     context: context,

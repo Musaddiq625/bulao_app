@@ -1,5 +1,6 @@
 import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:bulao_app/repo/service_provider_repo.dart';
 import 'package:bulao_app/view_model/controllers/location_controller.dart';
@@ -138,7 +139,10 @@ class _RoleCard extends StatelessWidget {
       color: color,
       borderRadius: BorderRadius.circular(24),
       child: InkWell(
-        onTap: onTap,
+        onTap: () {
+          HapticsUtils.mediumImpact();
+          onTap();
+        },
         borderRadius: BorderRadius.circular(24),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
@@ -419,7 +423,10 @@ class _ProviderTile extends StatelessWidget {
       color: AppColors.background,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
-        onTap: onTap,
+        onTap: () {
+          HapticsUtils.lightImpact();
+          onTap();
+        },
         borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

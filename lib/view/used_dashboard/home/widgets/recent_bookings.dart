@@ -1,5 +1,6 @@
 import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/view_model/controllers/booking_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -87,6 +88,7 @@ class _RecentBookingsState extends State<RecentBookings> {
         ),
         GestureDetector(
           onTap: () {
+            HapticsUtils.lightImpact();
             Navigator.pushNamed(context, RouteConstants.bookings);
           },
           child: Text(
@@ -161,6 +163,7 @@ class _RecentBookingsState extends State<RecentBookings> {
 
             return GestureDetector(
               onTap: () {
+                HapticsUtils.lightImpact();
                 Navigator.pushNamed(
                   context,
                   RouteConstants.bookingDetail,

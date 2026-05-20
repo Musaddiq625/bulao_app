@@ -3,6 +3,7 @@ import 'package:bulao_app/models/dispute_model.dart';
 import 'package:bulao_app/repo/dispute_repo.dart';
 import 'package:bulao_app/repo/user_repo.dart';
 import 'package:flutter/material.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/utils/toast_utils.dart';
 
 class ProviderDisputeResponseView extends StatefulWidget {
@@ -68,6 +69,7 @@ class _ProviderDisputeResponseViewState
                   ElevatedButton(
                     onPressed: () async {
                       if (_responseController.text.trim().isEmpty) return;
+                      HapticsUtils.mediumImpact();
                       // Move to underReview once provider responds
                       await _disputeRepo.updateDisputeStatus(
                         disputeId,

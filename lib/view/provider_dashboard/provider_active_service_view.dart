@@ -1,4 +1,5 @@
 import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/models/booking_model.dart';
 import 'package:bulao_app/repo/booking_repo.dart';
 import 'package:bulao_app/repo/user_repo.dart';
@@ -86,6 +87,7 @@ class _ProviderActiveServiceViewState extends State<ProviderActiveServiceView> {
                 if (_currentStep < _steps.length - 1)
                   ElevatedButton(
                     onPressed: () {
+                      HapticsUtils.mediumImpact();
                       setState(() {
                         _currentStep++;
                       });
@@ -133,6 +135,7 @@ class _ProviderActiveServiceViewState extends State<ProviderActiveServiceView> {
                       const SizedBox(height: 16),
                       ElevatedButton(
                         onPressed: () async {
+                          HapticsUtils.heavyImpact();
                           await _bookingRepo.updateBookingStatus(
                             bookingId,
                             BookingStatus.completed,

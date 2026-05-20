@@ -1,4 +1,5 @@
 import 'package:bulao_app/models/service_provider_model.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui';
 
@@ -77,7 +78,10 @@ class AvailabilitySlotList extends StatelessWidget {
               return Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  onTap: () => onSlotSelected(slot),
+                  onTap: () {
+                    HapticsUtils.selectionClick();
+                    onSlotSelected(slot);
+                  },
                   borderRadius: BorderRadius.circular(16),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),

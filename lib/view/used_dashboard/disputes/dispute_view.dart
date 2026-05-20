@@ -1,4 +1,5 @@
 import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/models/dispute_model.dart';
 import 'package:bulao_app/view_model/controllers/dispute_controller.dart';
 import 'package:bulao_app/view_model/services/session_controller.dart';
@@ -171,7 +172,10 @@ class _DisputeViewState extends State<DisputeView> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         GestureDetector(
-          onTap: () => Navigator.pop(context),
+          onTap: () {
+            HapticsUtils.lightImpact();
+            Navigator.pop(context);
+          },
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(

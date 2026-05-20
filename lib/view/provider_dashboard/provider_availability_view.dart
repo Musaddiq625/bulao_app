@@ -1,4 +1,5 @@
 import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:bulao_app/view_model/services/session_controller.dart';
 import 'package:flutter/material.dart';
@@ -144,14 +145,17 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                                     flex: 5,
                                     child: isAvailable
                                         ? InkWell(
-                                            onTap: () => _editTimeSlot(
-                                              context,
-                                              session,
-                                              provider,
-                                              day,
-                                              fromTime,
-                                              toTime,
-                                            ),
+                                            onTap: () {
+                                              HapticsUtils.lightImpact();
+                                              _editTimeSlot(
+                                                context,
+                                                session,
+                                                provider,
+                                                day,
+                                                fromTime,
+                                                toTime,
+                                              );
+                                            },
                                             borderRadius: BorderRadius.circular(
                                               8,
                                             ),
@@ -213,6 +217,7 @@ class _ProviderAvailabilityViewState extends State<ProviderAvailabilityView> {
                                     value: isAvailable,
                                     activeTrackColor: AppColors.accent,
                                     onChanged: (bool val) {
+                                      HapticsUtils.selectionClick();
                                       _toggleAvailability(
                                         context,
                                         session,

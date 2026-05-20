@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/config/routes/route_constants.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 
 class BookingsView extends StatefulWidget {
   const BookingsView({super.key});
@@ -30,7 +31,10 @@ class _MyBookingsViewState extends State<BookingsView> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           GestureDetector(
-            onTap: () => Navigator.pop(context),
+            onTap: () {
+              HapticsUtils.lightImpact();
+              Navigator.pop(context);
+            },
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
@@ -96,7 +100,10 @@ class _MyBookingsViewState extends State<BookingsView> {
                           Text(provider.error ?? 'Something went wrong'),
                           const SizedBox(height: 16),
                           ElevatedButton(
-                            onPressed: () => provider.fetchUserBookings(),
+                            onPressed: () {
+                              HapticsUtils.lightImpact();
+                              provider.fetchUserBookings();
+                            },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,
@@ -188,6 +195,7 @@ class _BookingCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
+        HapticsUtils.lightImpact();
         Navigator.pushNamed(
           context,
           RouteConstants.bookingDetail,

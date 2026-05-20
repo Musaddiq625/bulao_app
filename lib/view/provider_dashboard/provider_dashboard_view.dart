@@ -1,4 +1,5 @@
 import 'package:bulao_app/config/routes/route_constants.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/models/booking_model.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
@@ -149,6 +150,7 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         onTap: () {
+          HapticsUtils.lightImpact();
           Navigator.pushNamed(context, RouteConstants.providerAvailability);
         },
         borderRadius: BorderRadius.circular(16),
@@ -360,7 +362,10 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
     List<BookingModel> allBookings,
   ) {
     return InkWell(
-      onTap: () => _showAllBookingsSheet(context, allBookings, 'All Bookings'),
+      onTap: () {
+        HapticsUtils.mediumImpact();
+        _showAllBookingsSheet(context, allBookings, 'All Bookings');
+      },
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -446,6 +451,7 @@ class _ProviderDashboardViewState extends State<ProviderDashboardView> {
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: () {
+            HapticsUtils.lightImpact();
             Navigator.pushNamed(
               context,
               RouteConstants.providerBookingDetail,

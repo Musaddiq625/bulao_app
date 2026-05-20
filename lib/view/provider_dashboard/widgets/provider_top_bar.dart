@@ -1,4 +1,5 @@
 import 'package:bulao_app/components/network_image_widget.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/view_model/services/session_controller.dart';
@@ -56,6 +57,7 @@ class ProviderTopBar extends StatelessWidget {
               children: [
                 GestureDetector(
                   onTap: () {
+                    HapticsUtils.lightImpact();
                     Navigator.pushNamed(
                       context,
                       RouteConstants.providerProfile,
@@ -85,6 +87,7 @@ class ProviderTopBar extends StatelessWidget {
                 const SizedBox(width: 12),
                 GestureDetector(
                   onTap: () {
+                    HapticsUtils.heavyImpact();
                     sessionController.clearSession();
                     Navigator.pushNamedAndRemoveUntil(
                       context,

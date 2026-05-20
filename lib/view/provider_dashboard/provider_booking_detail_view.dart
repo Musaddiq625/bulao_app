@@ -7,6 +7,7 @@ import 'package:bulao_app/repo/user_repo.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/utils/toast_utils.dart';
 
 class ProviderBookingDetailView extends StatefulWidget {
@@ -27,7 +28,10 @@ class _ProviderBookingDetailViewState extends State<ProviderBookingDetailView> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           GestureDetector(
-            onTap: () => Navigator.pop(context),
+            onTap: () {
+              HapticsUtils.lightImpact();
+              Navigator.pop(context);
+            },
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
@@ -354,6 +358,7 @@ class _ProviderBookingDetailViewState extends State<ProviderBookingDetailView> {
                               Expanded(
                                 child: OutlinedButton(
                                   onPressed: () async {
+                                    HapticsUtils.heavyImpact();
                                     await _bookingRepo.updateBookingStatus(
                                       bookingId,
                                       BookingStatus.cancelled,
@@ -385,6 +390,7 @@ class _ProviderBookingDetailViewState extends State<ProviderBookingDetailView> {
                               Expanded(
                                 child: ElevatedButton(
                                   onPressed: () async {
+                                    HapticsUtils.mediumImpact();
                                     if (DateTime.now().isBefore(
                                       booking.scheduledAt,
                                     )) {
@@ -435,6 +441,7 @@ class _ProviderBookingDetailViewState extends State<ProviderBookingDetailView> {
                             width: double.infinity,
                             child: ElevatedButton(
                               onPressed: () {
+                                HapticsUtils.mediumImpact();
                                 Navigator.pushNamed(
                                   context,
                                   RouteConstants.providerActiveService,

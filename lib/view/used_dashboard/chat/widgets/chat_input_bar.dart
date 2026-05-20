@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'package:bulao_app/config/theme/app_theme.dart';
 import 'package:bulao_app/repo/groq_repo.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/view/used_dashboard/chat/widgets/siri_orb_painter.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -14,23 +15,33 @@ enum _InputMode { text, voice }
 
 enum _VoiceState { starting, recording, transcribing }
 
+class ChatInputBarController {
+  void Function()? _stopRecording;
+
+  void stopRecording() {
+    _stopRecording?.call();
+  }
+}
+
 class ChatInputBar extends StatefulWidget {
-  final TextEditingController controller;
+  final TextEditingController textController;
   final FocusNode? focusNode;
   final VoidCallback onSend;
   final Function(String) onVoiceTranscribed;
   final bool isLoading;
   final bool autoStartVoice;
+  final ChatInputBarController? controller;
   final ValueChanged<bool>? onVoiceRecordingChanged;
 
   const ChatInputBar({
     super.key,
-    required this.controller,
+    required this.textController,
     this.focusNode,
     required this.onSend,
     required this.onVoiceTranscribed,
     required this.isLoading,
     this.autoStartVoice = false,
+    this.controller,
     this.onVoiceRecordingChanged,
   });
 
@@ -59,6 +70,8 @@ class _ChatInputBarState extends State<ChatInputBar>
       duration: const Duration(milliseconds: 1500),
     )..repeat();
 
+    widget.controller?._stopRecording = _stopRecordingExternally;
+
     if (widget.autoStartVoice) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _onMicTapped());
     }
@@ -66,6 +79,7 @@ class _ChatInputBarState extends State<ChatInputBar>
 
   @override
   void dispose() {
+    widget.controller?._stopRecording = null;
     _orbController.dispose();
     _amplitudeTimer?.cancel();
     _recorder.dispose();
@@ -77,6 +91,7 @@ class _ChatInputBarState extends State<ChatInputBar>
     if (!mounted) return;
 
     if (hasPermission) {
+      HapticsUtils.mediumImpact();
       setState(() {
         _mode = _InputMode.voice;
         _voiceState = _VoiceState.starting;
@@ -85,6 +100,12 @@ class _ChatInputBarState extends State<ChatInputBar>
       await _startRecording();
     } else {
       _showPermissionDialog();
+    }
+  }
+
+  void _stopRecordingExternally() {
+    if (_mode == _InputMode.voice) {
+      _cancelVoice();
     }
   }
 
@@ -118,6 +139,7 @@ class _ChatInputBarState extends State<ChatInputBar>
   }
 
   Future<void> _cancelVoice() async {
+    HapticsUtils.lightImpact();
     _amplitudeTimer?.cancel();
     _amplitudeTimer = null;
     try {
@@ -239,7 +261,15 @@ class _ChatInputBarState extends State<ChatInputBar>
               ),
               const SizedBox(width: 12),
               GestureDetector(
-                onTap: _mode == _InputMode.text ? widget.onSend : _sendVoice,
+                onTap: _mode == _InputMode.text
+                    ? () {
+                        HapticsUtils.mediumImpact();
+                        widget.onSend();
+                      }
+                    : () {
+                        HapticsUtils.mediumImpact();
+                        _sendVoice();
+                      },
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: const BoxDecoration(
@@ -275,7 +305,7 @@ class _ChatInputBarState extends State<ChatInputBar>
         const SizedBox(width: 8),
         Expanded(
           child: TextField(
-            controller: widget.controller,
+            controller: widget.textController,
             focusNode: widget.focusNode,
             decoration: InputDecoration(
               hintText: 'Ask anything here..',

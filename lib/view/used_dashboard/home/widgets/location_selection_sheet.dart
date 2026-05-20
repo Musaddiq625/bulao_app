@@ -1,4 +1,5 @@
 import 'package:bulao_app/config/theme/app_theme.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/view_model/controllers/location_controller.dart';
 import 'package:bulao_app/view_model/services/session_controller.dart';
 import 'package:flutter/material.dart';
@@ -179,6 +180,7 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
             // Option 1: Use Current Location
             InkWell(
               onTap: () async {
+                HapticsUtils.lightImpact();
                 Navigator.pop(context); // Close bottom sheet
                 // Trigger GPS Fetch
                 await locationController.fetchUserLocation(
@@ -252,6 +254,7 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
             // Option 2: Choose from Map
             InkWell(
               onTap: () {
+                HapticsUtils.lightImpact();
                 setState(() {
                   _showMap = true;
                 });
@@ -351,6 +354,7 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
               _mapController = controller;
             },
             onTap: (latLng) {
+              HapticsUtils.selectionClick();
               setState(() {
                 _selectedLatLng = latLng;
               });
@@ -390,6 +394,7 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
               children: [
                 GestureDetector(
                   onTap: () {
+                    HapticsUtils.lightImpact();
                     setState(() {
                       _showMap = false;
                     });
@@ -556,6 +561,7 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
                       onPressed: _isReversingGeocode
                           ? null
                           : () async {
+                              HapticsUtils.mediumImpact();
                               if (_selectedLatLng != null) {
                                 // Set coordinates manually
                                 await locationController.setManualLocation(

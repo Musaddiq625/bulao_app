@@ -15,6 +15,7 @@ import 'package:bulao_app/view_model/controllers/chat_controller.dart';
 import 'package:bulao_app/models/service_provider_model.dart';
 import 'package:bulao_app/config/routes/route_constants.dart';
 import 'package:genui/genui.dart';
+import 'package:bulao_app/utils/haptics_utils.dart';
 import 'package:bulao_app/utils/toast_utils.dart';
 import 'package:confetti/confetti.dart';
 
@@ -35,6 +36,8 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final FocusNode _focusNode = FocusNode();
+  final ChatInputBarController _chatInputBarController =
+      ChatInputBarController();
   int _lastMessageCount = 0;
   bool _isVoiceRecording = false;
   late final List<String> _suggestedPrompts;
@@ -160,7 +163,10 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
           elevation: 0,
           scrolledUnderElevation: 0,
           leading: IconButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () {
+              HapticsUtils.lightImpact();
+              Navigator.pop(context);
+            },
             icon: const Icon(
               Icons.arrow_back_ios_new,
               size: 20,
@@ -382,6 +388,10 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                             children: _suggestedPrompts.map((prompt) {
                               return GestureDetector(
                                 onTap: () {
+                                  HapticsUtils.selectionClick();
+                                  if (_isVoiceRecording) {
+                                    _chatInputBarController.stopRecording();
+                                  }
                                   chatController.handleUserMessage(prompt);
                                   WidgetsBinding.instance.addPostFrameCallback(
                                     (_) => _scrollToBottom(),
@@ -403,8 +413,9 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                         ),
                       ],
                       ChatInputBar(
-                        controller: _controller,
+                        textController: _controller,
                         focusNode: _focusNode,
+                        controller: _chatInputBarController,
                         autoStartVoice: widget.autoOpenVoice,
                         isLoading:
                             chatController.status == ChatStatus.processing,
@@ -417,6 +428,7 @@ class _ChatViewState extends State<ChatView> with TickerProviderStateMixin {
                         },
                         onSend: () {
                           if (_controller.text.trim().isNotEmpty) {
+                            HapticsUtils.mediumImpact();
                             chatController.handleUserMessage(
                               _controller.text.trim(),
                             );
