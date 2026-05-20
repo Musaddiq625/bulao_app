@@ -1,96 +1,108 @@
-# Bulao AI: Semi-Autonomous Agentic Service Coordination Platform
+# Bulao AI: Autonomous Agentic Service Coordination Platform
 ### Hackathon Submission Document — Challenge 2: AI Service Orchestrator for the Informal Economy
 **Team Member email:** mudasir7t1@gmail.com
 
 ---
 
 ## 📌 1. Project Overview & Positioning Statement
-**Bulao AI** is a **Semi-Autonomous, AI-Powered Service Coordination Platform** optimized for the informal service economy of Pakistan. Instead of building a traditional search-and-filter marketplace app, Bulao AI acts as an autonomous conversational coordinator. It automates the entire service lifecycle—from natural language multi-lingual discovery and map-based geofencing to dynamic price-quoting, scheduling conflict resolution, atomic booking switches, quality loops, and dispute registration.
+**Bulao AI** is a **Fully Autonomous, AI-Powered Service Coordination Platform** optimized for the informal service economy of Pakistan. Moving beyond standard directories and manual search lists, Bulao AI implements a complete end-to-end autonomous service lifecycle. It manages natural language multi-lingual discovery, voice-transcription matching, dynamic PK pricing, slot availability matching, double-booking prevention, atomic rescheduling, and dispute handling.
 
-The system is built entirely on the **Google Antigravity Think-Act-Observe orchestration model**, ensuring that the AI agent has absolute, real-time control over reasoning, execution traces, planning, and dynamic Generative UI (GenUI) adjustments.
+The platform is designed around the **Google Antigravity Think-Act-Observe orchestration model**, empowering the central AI agent with complete control over reasoning loops, visual Generative UI (GenUI) generation, and real-time execution tracking.
 
 ---
 
-## 🏗️ 2. System Architecture & Tech Stack
+## 📱 2. Three-Sided Platform Ecosystem
 
-### High-Level Architecture Flow
+Unlike simple prototypes, Bulao AI is a production-grade **three-sided portal** supporting Customers, Service Providers, and Administrators in a single codebase:
+
 ```text
-      [User Multilingual Input] 
-                 │
-                 ▼
-     [Stateless Router Classifier] ──(Out of Scope?)──► [Rejection Widget]
-                 │
-                 ▼ (Valid)
-     [Language Normalizer Agent] ──(Devanagari to Urdu)
-                 │
-                 ▼
-         [Bulao AI Agent] ◄────────────────────────────────────────┐
-                 │                                                 │
-      [Think-Act-Observe Loop] (Antigravity Trace)                 │
-                 │                                                 │
-                 ├─► [GenUI Layout Generator]                      │
-                 │     (Visual Provider & Receipt Cards)           │
-                 │                                                 │
-                 └─► [13 Function-Calling Tools]                   │
-                       │                                           │
-                       ├─► [Firestore DB]                          │
-                       ├─► [Map Picker Location Sheet] ────────────┘
-                       └─► [Booking Conflict & Reschedule Engine]
+                  ┌──────────────────────────────┐
+                  │      Role Selection View     │
+                  └──────────────┬───────────────┘
+                                 │
+         ┌───────────────────────┼───────────────────────┐
+         ▼                       ▼                       ▼
+┌──────────────────┐   ┌──────────────────┐   ┌──────────────────┐
+│  Customer Portal │   │  Provider Portal │   │   Admin Portal   │
+│  (used_dashboard)│   │  (provider_dash) │   │  (admin_dashboard│
+└────────┬─────────┘   └────────┬─────────┘   └────────┬─────────┘
+         │                      │                      │
+         ├─► AI Agent Chat      ├─► Availability Slots ├─► Provider Metrics
+         ├─► Siri Orb Voice     ├─► Booking Details    ├─► Booking Oversight
+         ├─► Map Geolocator     ├─► Active Services    ├─► Dispute Manager
+         └─► Dispute Filings    └─► Dispute Responses  └─► Stats Dashboard
 ```
 
-### Technical Stack
-*   **Mobile Client Framework:** Flutter (Dart) compiled natively to APK, with **Provider** state management.
-*   **Orchestration & AI Core:** Powered by the **Firebase AI SDK** implementing **Gemini 3.1 Flash-Lite** (primary model for 90% of low-latency interactions) and **Gemini 3.1 Pro** (automatic reasoning fallback during rate limits or overload).
-*   **State & Database Layer:** Firebase Firestore (storing active provider indexes, bookings, dispute collections, and switch feedback reports).
-*   **GenUI Engine:** Centralized JSON layout parser that dynamically translates LLM visual instructions into native Dart widgets (such as `ProviderCard`, `ReceiptCard`, and selections button wraps).
+### A. Customer Portal (`used_dashboard`)
+*   **Conversational AI Assistant:** Guides customers through the service cycle without rigid form-filling.
+*   **GenUI Interface:** Renders dynamic provider recommendation widgets (`ProviderCard`), custom receipts (`ReceiptCard`), and button wraps.
+*   **Microphone & voice-transcription input:** Features a premium voice recording sheet animated with a high-fidelity **Siri Orb visualizer** for natural speech coordination.
+*   **Map Geolocator:** Seamlessly coordinates with the device maps (`choose_from_map`) to lock coordinates for nearby discovery.
+
+### B. Service Provider Portal (`provider_dashboard`)
+*   **Active Service View:** Displays in-progress bookings, address coordinates, complexity grades, and customer details.
+*   **Availability Management:** Provides an interactive interface to configure days (Monday–Sunday) and hourly slots (`from` / `to` times) synced directly in Firestore.
+*   **Dispute Responses:** Lets providers see dispute cases assigned to them and respond to complaints contextually.
+
+### C. Admin Portal (`admin_dashboard`)
+*   **Booking Oversight View:** Shows active, cancelled, completed, and disputed bookings across Pakistan in real-time.
+*   **Provider Performance Monitoring:** Aggregates metrics (ratings, cancellation rates, on-time scores, total reviews) to maintain service safety.
+*   **Dispute Resolution Panel:** Assigns dispute tickets, handles refunds, and scales escalations.
 
 ---
 
-## 🤖 3. Core AI Agents & Antigravity Role
-Google Antigravity acts as the central brain and orchestrator of the entire platform. Rather than using fixed-rule APIs, the system delegates active reasoning tasks to specialized agents:
-
-1.  **Fast Stateless Router Agent (`isQueryValid`):** A lightweight classifier running on Gemini 3.1 Flash-Lite. It analyzes user inputs in under 300ms, filtering out-of-scope discussions (politics, scripting, off-topic) before the main session begins.
-2.  **Input Normalizer Agent (`normalizeInput`):** Intercepts Devanagari Hindi text and transliterates it contextually into clean Urdu script, ensuring linguistic alignment for subsequent models.
-3.  **Active Slot-Filling Agent:** Guides the conversational flow to gather required parameters (service category, day, urgency) step-by-step, blocking guessing or database hallucination.
-4.  **Generative UI (GenUI) Layout Planner:** Dynamically designs visual layouts in real-time, deciding exactly when to present interactive selection wraps or render rich receipts.
+## 🎙️ 3. Siri Orb Multimodal Voice Input (Groq Whisper Integration)
+To serve informal workers who may prefer speaking over typing, Bulao AI implements a **multimodal voice transcription pipeline**:
+- **Whisper Integration:** Transcribes raw client voice messages using Groq's **Whisper-large-v3-turbo** model.
+- **Transliteration Security Prompts:** The transcribing model runs under a strict prompt instructing it to prevent Devanagari (Hindi) script outputs, returning only clean Roman Urdu, Urdu script, or English depending on how the user spoke.
+- **Siri Orb Painter:** Uses a custom visualizer (`siri_orb_painter.dart`) to paint real-time wave oscillations on the client screen during audio capture.
 
 ---
 
-## ⚙️ 4. Challenge 2: Intelligent Match-Making & Dynamic Pricing
-Rather than simple sorting or proximity lists, Bulao AI scores and coordinates providers dynamically using six distinct factors:
+## 🤖 4. Autonomous Agents & Antigravity Role
+Google Antigravity serves as the primary orchestrator, managing intent, matching factors, scheduling, and tool calls:
 
-1.  **Proximity & Travel Geofencing:** Utilizes coordinates generated from the client-side map picker to analyze exact distances (`distance_km`) and travel delays (`estimated_travel_time_mins`).
-2.  **Strict Slot Availability Enforcement:** Reconciles the booking weekday with the provider's active calendar data. If no slots overlap, the agent is strictly prohibited from guessing and must prompt the user for alternate dates.
-3.  **Provider Trust & Score Indexing:** Computes an aggregated score based on historical ratings, total reviews, `reliabilityScore` (ratio of job completion), and `cancellationRate`.
-4.  **Urgency & Surge Pricing:** Urgent requests (High Urgency) automatically trigger a **30% surge surcharge** on top of the provider's base fee.
+1.  **Fast Router Sub-Agent (`isQueryValid`):** A lightweight classifier running on Gemini 3.1 Flash-Lite. It analyzes user messages in under 300ms, filtering out out-of-scope discussions (politics, scripting) before the main session begins.
+2.  **Input Normalizer Agent (`normalizeInput`):** Auto-detects Devanagari text and translates it contextually to Urdu script to preserve linguistic alignment.
+3.  **Active Slot-Filling Agent:** Gathers required details (category, day, urgency) step-by-step, blocking guessing or database hallucination.
+4.  **Generative UI (GenUI) Layout Planner:** Dynamically generates visual JSON widgets (`ProviderCard`, `ReceiptCard`) that render directly inside the Flutter chat list, providing the AI with absolute agency over the interface.
+
+---
+
+## ⚙️ 5. Intelligent Match-Making & Dynamic Pricing
+
+Bulao AI dynamically scores and coordinates providers using six distinct factors:
+1.  **Proximity & Travel Geofencing:** Utilizes spatial coordinates from the map picker to analyze exact distances (`distance_km`) and travel delays (`estimated_travel_time_mins`).
+2.  **Strict Slot Availability Matching:** Reconciles the booking weekday with the provider's active calendar data. The agent will never book off-hours or make assumptions.
+3.  **Provider Trust & Score Indexing:** Computes an aggregated score based on historical ratings, total reviews, `reliabilityScore` (completion rate), and `cancellationRate`.
+4.  **Urgency & Surge Pricing:** Bookings marked as "High Urgency" automatically apply a **30% surge fee** to the base price.
 5.  **Complexity Surcharges:** Evaluates task descriptions and classifies the job as `basic` (base rate), `intermediate` (adds 50% hourly rate), or `complex` (adds 100% hourly rate).
-6.  **Loyalty System Discounting:** Cross-references the database for past transactions. Repeat customers automatically receive a **5% loyalty discount** on the invoice total.
+6.  **Loyalty System Discounting:** Repeat customers with past bookings automatically receive a **5% loyalty discount** on their final estimated totals.
 
 ---
 
-## 🛠️ 5. The Agentic Toolset (13 Specialized Tools)
-The Bulao AI agent communicates with the client, databases, and device features through a robust, registered toolset:
+## 🛠️ 6. The Autonomous Toolset (13 Specialized Tools)
 
-| Tool Name | Realized Action & DB Operations |
-| :--- | :--- |
-| `find_providers` | Performs geofenced query returning nearby provider cards, reliability scores, and weekly working slots. |
-| `calculate_price_quote` | Runs multi-factor pricing formulas (base fee, distance surcharge, complexity, surge, loyalty). |
-| `book_service` | Confirms booking and schedules the session, enforcing scheduling buffers. |
-| `check_booking_conflicts` | Detects overlapping bookings within 1 hour on the user's active calendar. |
-| `switch_booking` | Atomically cancels a conflicting job and registers the new booking in a single database transaction. |
-| `cancel_booking` | Safely marks a scheduled booking status to cancelled. |
-| `complete_service_and_rate` | Completes active bookings, applies stars, and flags past switching histories. |
-| `record_switch_feedback` | Captures and logs customer reasoning (e.g., lower price, better rating) after a provider switch. |
-| `request_user_location` | Intercepts conversation to launch the native map sheet (`choose_from_map`) for precise user geocoding. |
-| `get_recent_bookings` | Retrieves last 5 user bookings contextually, preventing the AI from ever asking for a Booking ID. |
-| `get_current_time` | Fetches local system time (PK Offset) to easily resolve terms like "tomorrow at 5 PM". |
-| `trigger_confetti` | Triggers high-fidelity visual particle animations on the client screen upon scheduling success. |
+The agent coordinates databases and device features through a robust, registered toolset:
+
+- `find_providers`: Geofenced query returning provider credentials, rating profiles, and weekly working slots.
+- `calculate_price_quote`: Multi-factor dynamic pricing calculator (base, complexity, travel, surge, loyalty).
+- `book_service`: Schedules a new service booking in Firestore.
+- `check_booking_conflicts`: Detects overlapping appointments within the user's active booking calendar.
+- `switch_booking`: Atomic migration tool that cancels a conflicting job and registers a new provider booking in a single database transaction.
+- `cancel_booking`: Safely cancels a scheduled booking.
+- `complete_service_and_rate`: Marks a job as finished and updates provider ratings.
+- `record_switch_feedback`: Captures and logs customer reasoning (e.g., lower price, better rating) after a provider switch.
+- `request_user_location`: Opens the native interactive map picker.
+- `get_recent_bookings`: Contextually retrieves the user's last 5 bookings to resolve disputes or cancellations without ever asking for a Booking ID.
+- `get_current_time`: Fetches local system time (PK Offset) to accurately translate relative terms like "tomorrow" or "next Monday".
+- `trigger_confetti`: Invokes a celebratory particles animation on the client screen upon scheduling success.
 
 ---
 
-## 📊 6. Provider Dataset Schema
-Each provider document in Firestore has a comprehensive schema to enable intelligent AI matching:
+## 📊 7. Database Entity Schemas
 
+### A. Provider Schema
 ```json
 {
   "uid": "String (Unique identifier)",
@@ -115,10 +127,25 @@ Each provider document in Firestore has a comprehensive schema to enable intelli
 }
 ```
 
+### B. Booking Schema
+```json
+{
+  "bookingId": "String (Unique Booking ID)",
+  "userId": "String (Customer UID)",
+  "providerId": "String (Provider UID)",
+  "serviceName": "String (Category type description)",
+  "status": "String (confirmed, completed, cancelled, disputed)",
+  "address": "String (Physical address)",
+  "scheduledAt": "Timestamp (ISO8601)",
+  "createdAt": "Timestamp",
+  "hasDispute": "Boolean"
+}
+```
+
 ---
 
-## 🛡️ 7. Robustness Evidence & Edge Cases
-Bulao AI was engineered specifically to handle real-world operational errors and recover seamlessly without crashing or confusing the user:
+## 🛡️ 8. Robustness Evidence & Failovers
+Bulao AI was engineered specifically to handle real-world operational errors and recover seamlessly:
 
 1.  **Low-Confidence / Misspelled Input Fallback:** When a query is highly ambiguous, the agent asks single clarifying questions and regenerates contextual selection buttons instead of proceeding blindly.
 2.  **Scheduling Overlaps & Traveling Buffers:** When a booking is submitted, the matching logic enforces a **90-minute safety buffer** (60 min job time + 30 min travel gap). If a collision occurs, it rejects the booking and suggests two conflict-free slots.
@@ -130,7 +157,7 @@ Bulao AI was engineered specifically to handle real-world operational errors and
 
 ---
 
-## 📈 8. Cost, Latency, & 10x/100x Scalability Discussion
+## 📈 9. Cost, Latency, & 10x/100x Scalability Discussion
 
 ### Latency Estimates
 - **Stateless Router Classification:** ~300ms.
@@ -151,7 +178,7 @@ To handle traffic spikes to 100,000+ simultaneous bookings, Bulao AI's architect
 
 ---
 
-## ⚖️ 9. Baseline Comparison: Non-Agentic vs Bulao AI
+## ⚖️ 10. Baseline Comparison: Non-Agentic vs Bulao AI
 
 | Operational Feature | Traditional Database Systems | Bulao AI (Agentic System) |
 | :--- | :--- | :--- |
@@ -163,14 +190,14 @@ To handle traffic spikes to 100,000+ simultaneous bookings, Bulao AI's architect
 
 ---
 
-## ⏳ 10. Assumptions & Safety/Privacy Note
+## ⏳ 11. Assumptions & Safety/Privacy Note
 - **Timezone Awareness:** The agent executes relative time calculations (e.g., "tomorrow morning") by calling the system timezone metadata context (`get_current_time`), translating it relative to UTC+5 (PKT).
 - **Safety Filtering:** The core model includes strict safety filters against Harassment, Hate Speech, and Dangerous Content.
 - **Data Privacy:** Spatial coordinates and user addresses are transiently scoped inside active chat contexts and only written securely to authorized booking collections on Firestore—never shared with external LLM third parties.
 
 ---
 
-## 🚀 11. Setup & Installation Instructions
+## 🚀 12. Setup & Installation Instructions
 
 ### Prerequisites
 - Flutter SDK (v3.19.0 or later)
