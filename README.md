@@ -1,4 +1,7 @@
 # Bulao AI: Autonomous Agentic Service Coordination Platform
+
+**Voice AI agent** for bookings and workflow automation — LLM function calling, guardrails, dynamic database queries and Google Maps integration in Flutter with Groq inference. Regional Finalist (top 3% national) at the AISeekho Google Antigravity hackathon.
+
 ### Hackathon Submission Document — Challenge 2: AI Service Orchestrator for the Informal Economy
 **Team Member email:** mudasir7t1@gmail.com
 
